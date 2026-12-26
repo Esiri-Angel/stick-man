@@ -428,7 +428,13 @@ const WEAPONS=[
  {name:'Harbor Twins',enchant:'cross',kind:'dual',grade:'Common',cost:320,damage:1.11,reach:5,color:'#e7d5ff'},
  {name:'Rope Dart',enchant:'weight',kind:'rope',grade:'Rare',cost:680,damage:1.13,reach:20,color:'#ade6c2'},
  {name:'Iron Staff',enchant:'brace',kind:'staff',grade:'Common',cost:380,damage:1.13,reach:13,color:'#f4cb93'},
- ...ROUTE_SETS.map(s=>({...s,name:s.weapon,cost:null}))
+ ...ROUTE_SETS.map(s=>({...s,name:s.weapon,cost:null})),
+ // Saves store a weapon's position in this list, so new weapons always go at the end.
+ {name:'Alley Nunchucks',enchant:'rhythm',kind:'nunchaku',grade:'Common',cost:350,damage:1.10,reach:9,color:'#d99a5b'},
+ {name:'Rookery Sai',enchant:'opening',kind:'sai',grade:'Common',cost:300,damage:1.10,reach:8,color:'#d3dceb'},
+ {name:'Storm Fans',enchant:'gale',kind:'fans',grade:'Rare',cost:520,damage:1.14,reach:9,color:'#c3a6f2'},
+ {name:'Foundry Axes',enchant:'quake',kind:'axes',grade:'Rare',cost:640,damage:1.18,reach:9,color:'#c9d2e0'},
+ {name:'Moon Chain Sickle',enchant:'crack',kind:'sickle',grade:'Rare',cost:720,damage:1.15,reach:16,color:'#a9b8d8'}
 ];
 const ARMORS=[
  {name:'Plated Vest',grade:'Common',cost:0,color:'#717b9d',guard:.045},
@@ -464,7 +470,12 @@ const ENCHANTMENTS={
  copper:{name:'Copper Circuit',text:'Every third weapon hit sends a small electrical pulse through nearby foes.'},
  silk:{name:'Silk Bind',text:'Reeling a foe in slows their movement longer, giving you time to follow up.'},
  ember:{name:'Cinderbrand',text:'Maul strikes set enemies alight for four seconds, dealing a little damage each second.'},
- chime:{name:'Afterchime',text:'Land a Crescent Cut or Cleave to send a piercing blade echo forward.'}
+ chime:{name:'Afterchime',text:'Land a Crescent Cut or Cleave to send a piercing blade echo forward.'},
+ rhythm:{name:'Rolling Rhythm',text:'Once your combo reaches 8 hits, every strike lands 20% harder until it drops.'},
+ opening:{name:'Prong Catch',text:'Hit a foe during its wind-up for 50% extra damage.'},
+ gale:{name:'Gale Fold',text:'Heavy fan strikes throw a gust that shoves everyone in front of you.'},
+ quake:{name:'Roof Shaker',text:'Heavy chops shake the roof and knock down foes standing close by.'},
+ crack:{name:'Iron Moon',text:'Hits with the far end of the chain chip 50% more armor.'}
 };
 
 function applyBurn(enemy,damage,ticks){
@@ -530,6 +541,23 @@ function weaponContact(weapon,move,target,tip,pull,hpBefore,plateBefore){
  if(weapon.enchant==='silk'&&pull)target.snared=2.25;
  if(weapon.enchant==='chime'&&(move==='crescentCut'||move==='cleave')&&!p.signatureUsed){
   p.signatureUsed=true;sendBladeEcho(10*str(),490);sfx('glass');
+ }
+}
+/* Fan gusts and axe tremors reach foes the swing itself missed. */
+function heavyTrait(weapon,hits){
+ const p=P,quake=weapon.enchant==='quake';
+ if(p.signatureUsed||!(weapon.enchant==='gale'||quake&&p.y>GROUND-45))return;
+ p.signatureUsed=true;
+ const x=p.x+p.face*40;
+ if(quake){
+  G.shake=Math.max(G.shake,10);G.rings.push({x,y:GROUND-3,r:8,max:105,life:.45,c:'#ffe0a8',flat:true});
+  for(let i=0;i<14;i++)G.parts.push({x:x+rr(-20,20),y:GROUND-2,vx:rr(-170,170),vy:rr(-330,-90),life:rr(.4,.8),max:.8,c:i%2?'#5b6076':'#8a90a8',s:rr(2,4.5),g:1});
+ }else{G.gusts.push({x:p.x,y:p.y-35,face:p.face,reach:120,life:.48,charge:0});sfx('wind')}
+ for(const e of foes()){
+  if(hits.has(e)||e.hidden||['kneel','down','getup'].includes(e.state))continue;
+  const forward=(e.x-p.x)*p.face;
+  if(quake?e.y>GROUND-20&&Math.abs(e.x-x)<95:forward>0&&forward<130&&Math.abs(e.y-p.y)<70)
+   damageFoe(e,(quake?7:5)*str(),quake?Math.sign(e.x-x||p.face)*130:p.face*330,0,{quiet:true,knock:quake});
  }
 }
 function drawBurning(enemy){
@@ -602,7 +630,7 @@ function initAudio(){if(AC)return;try{AC=new(window.AudioContext||window.webkitA
 function setMute(m){save.muted=m;persist();if(master)master.gain.value=m?0:.55}
 function tone(f,d,type='square',v=.15,slide=0,delay=0){if(!AC)return;const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,f+slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
 function noise(d,v,freq=2000,type='bandpass',delay=0){if(!AC)return;const t=AC.currentTime+delay,s=AC.createBufferSource();s.buffer=AC._noise;const f=AC.createBiquadFilter();f.type=type;f.frequency.value=freq;const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f);f.connect(g);g.connect(master);s.start(t,R()*1.5);s.stop(t+d+.02)}
-const weaponHitSound={katana:'bladeHit',dual:'twinHit',rope:'dartHit',staff:'staffHit'};
+const weaponHitSound={katana:'bladeHit',dual:'twinHit',rope:'dartHit',staff:'staffHit',nunchaku:'staffHit',sai:'twinHit',fans:'twinHit',axes:'staffHit',sickle:'dartHit'};
 const SFX={
   bladeHit(){noise(.10,.25,4100,'highpass');tone(1350,.10,'triangle',.10,-620)},
   twinHit(){noise(.065,.27,4950,'bandpass');tone(1620,.062,'triangle',.11,-380)},
@@ -961,6 +989,36 @@ const WEAPON_STYLES={
   delayed:['staffThrust','staffBack','staffCrush','staffWheel'],
   mixed:['staffThrust','front','staffLift','staffWheel'],dash:'staffVault',counter:'staffReversal',air:'staffFall',
   tip:'Back Sweep and Wheel hit on both sides. Pause after two strikes for Skullbreaker, a heavy armor-breaking blow.'
+ },
+ nunchaku:{
+  title:'Nunchucks',quick:['chainWhip','chainReturn','chainFlurry','chainBreaker'],
+  delayed:['chainWhip','chainReturn','chainLift','chainBreaker'],
+  mixed:['chainWhip','front','chainLift','chainBreaker'],dash:'chainRush',counter:'chainSnap',air:'chainFall',
+  tip:'Never stop spinning. Figure Eight hits twice. Pause after two strikes for a rising launcher.'
+ },
+ sai:{
+  title:'Sai',quick:['saiThrust','saiCross','saiRake','saiLance'],
+  delayed:['saiThrust','saiCross','saiToss','saiLance'],
+  mixed:['saiThrust','front','saiToss','saiLance'],dash:'saiSlip',counter:'saiCatch',air:'saiStoop',
+  tip:'Fast, exact thrusts. Pause after two strikes to hook a foe and throw it overhead.'
+ },
+ fans:{
+  title:'War fans',quick:['fanCut','fanSweep','fanDance','fanBloom'],
+  delayed:['fanCut','fanSweep','fanGust','fanBloom'],
+  mixed:['fanCut','front','fanDance','fanBloom'],dash:'fanGlide',counter:'fanFold',air:'fanFall',
+  tip:'Fan Dance spins and hits both sides twice. Pause after two strikes for a wide gust.'
+ },
+ axes:{
+  title:'Double axes',quick:['axeChop','axeCross','axeWheel','axeQuake'],
+  delayed:['axeChop','axeCross','axeHeave','axeQuake'],
+  mixed:['axeChop','front','axeHeave','axeQuake'],dash:'axeCharge',counter:'axeHook',air:'axeDrop',
+  tip:'Slow and brutal. Axe Wheel hits both sides twice. Pause after two strikes to heave a foe into the air.'
+ },
+ sickle:{
+  title:'Chain sickle',quick:['ballCast','ballArc','ballReel','ballOrbit'],
+  delayed:['ballCast','ballArc','sickleRise','ballOrbit'],
+  mixed:['ballCast','front','ballReel','ballOrbit'],dash:'sickleRush',counter:'sickleHook',air:'ballDrop',
+  tip:'Strike from far out with the iron ball, then reel ordinary foes into the sickle. Pause after two strikes for a rising cut.'
  }
 };
 const WEAPON_MOVES={
@@ -995,8 +1053,49 @@ const WEAPON_MOVES={
  staffCrush:    {label:'Skullbreaker',      kind:'staff',dur:.49,a:[.19,.30],dmg:26,kb:240,reach:69,lunge:38,heavy:true,plateDamage:1.5,groundedHit:true},
  staffVault:    {label:'Vault Strike',      kind:'staff',dur:.37,a:[.099,.2],dmg:18,kb:120,reach:64,lunge:165,up:290,launch:true},
  staffReversal: {label:'Staff Reversal',    kind:'staff',dur:.39,a:[.113,.215],dmg:21,kb:275,reach:69,rear:56,lunge:79,heavy:true,plateDamage:1.25},
- staffFall:     {label:'Falling Staff',     kind:'staff',dur:.31,a:[.065,.24],dmg:20,kb:220,reach:58,rear:42,lunge:145,heavy:true,plateDamage:1.25,air:true}
+ staffFall:     {label:'Falling Staff',     kind:'staff',dur:.31,a:[.065,.24],dmg:20,kb:220,reach:58,rear:42,lunge:145,heavy:true,plateDamage:1.25,air:true},
+ chainWhip:     {label:'Chain Whip',        kind:'nunchaku',dur:.24,a:[.064,.125],dmg:9,kb:90,reach:49,lunge:85},
+ chainReturn:   {label:'Return Whip',       kind:'nunchaku',dur:.25,a:[.07,.135],dmg:10,kb:100,reach:50,lunge:75},
+ chainFlurry:   {label:'Figure Eight',      kind:'nunchaku',dur:.36,a:[.075,.135],second:[.18,.25],dmg:9,kb:70,reach:50,lunge:95},
+ chainLift:     {label:'Rising Chain',      kind:'nunchaku',dur:.38,a:[.11,.20],dmg:16,kb:80,reach:49,lunge:60,up:420,launch:true},
+ chainBreaker:  {label:'Chain Breaker',     kind:'nunchaku',dur:.44,a:[.15,.25],dmg:22,kb:300,reach:56,lunge:105,heavy:true},
+ chainRush:     {label:'Rolling Rush',      kind:'nunchaku',dur:.34,a:[.06,.12],second:[.15,.225],dmg:9,kb:95,reach:52,lunge:195},
+ chainSnap:     {label:'Snap Counter',      kind:'nunchaku',dur:.36,a:[.09,.19],dmg:19,kb:280,reach:60,lunge:150,heavy:true},
+ chainFall:     {label:'Falling Chain',     kind:'nunchaku',dur:.30,a:[.07,.24],dmg:18,kb:230,reach:50,lunge:240,heavy:true,air:true},
+ saiThrust:     {label:'Prong Thrust',      kind:'sai',dur:.21,a:[.056,.112],dmg:9,kb:80,reach:45,lunge:110},
+ saiCross:      {label:'Reverse Thrust',    kind:'sai',sw:'b',dur:.23,a:[.063,.122],dmg:10,kb:105,reach:49,lunge:125},
+ saiRake:       {label:'Double Rake',       kind:'sai',dur:.32,a:[.072,.128],second:[.165,.235],dmg:9,kb:80,reach:47,lunge:110},
+ saiToss:       {label:'Hook and Throw',    kind:'sai',dur:.40,a:[.115,.205],dmg:17,kb:-40,reach:45,lunge:60,up:460,launch:true},
+ saiLance:      {label:'Twin Lance',        kind:'sai',dur:.42,a:[.135,.23],dmg:22,kb:320,reach:58,lunge:190,spin:true,heavy:true},
+ saiSlip:       {label:'Slipping Thrust',   kind:'sai',dur:.32,a:[.066,.155],dmg:16,kb:190,reach:56,lunge:220},
+ saiCatch:      {label:'Catch and Drive',   kind:'sai',dur:.36,a:[.07,.13],second:[.17,.245],dmg:11,kb:140,reach:52,lunge:150,lastHeavy:true},
+ saiStoop:      {label:'Stooping Prongs',   kind:'sai',dur:.29,a:[.06,.24],dmg:19,kb:200,reach:47,lunge:300,heavy:true,air:true},
+ fanCut:        {label:'Open Fan',          kind:'fans',dur:.22,a:[.06,.118],dmg:9,kb:80,reach:45,lunge:100},
+ fanSweep:      {label:'Fan Sweep',         kind:'fans',sw:'b',dur:.24,a:[.066,.126],dmg:10,kb:95,reach:46,lunge:95},
+ fanDance:      {label:'Fan Dance',         kind:'fans',dur:.44,a:[.10,.165],second:[.23,.31],dmg:10,kb:110,reach:51,rear:42,lunge:105,whirl:true},
+ fanGust:       {label:'Folding Gust',      kind:'fans',dur:.47,a:[.165,.265],dmg:15,kb:330,reach:88,lunge:20,heavy:true},
+ fanBloom:      {label:'Night Bloom',       kind:'fans',dur:.44,a:[.14,.235],dmg:21,kb:240,up:240,reach:52,lunge:115,heavy:true},
+ fanGlide:      {label:'Gliding Cut',       kind:'fans',dur:.34,a:[.062,.12],second:[.15,.225],dmg:9,kb:85,reach:50,lunge:200},
+ fanFold:       {label:'Folding Counter',   kind:'fans',dur:.37,a:[.095,.20],dmg:18,kb:290,reach:57,rear:40,lunge:120,whirl:true,heavy:true},
+ fanFall:       {label:'Falling Petal',     kind:'fans',dur:.31,a:[.055,.115],second:[.14,.25],dmg:11,kb:115,reach:47,lunge:250,air:true,lastHeavy:true},
+ axeChop:       {label:'Chop',              kind:'axes',dur:.33,a:[.115,.195],dmg:15,kb:150,reach:48,lunge:95},
+ axeCross:      {label:'Cross Chop',        kind:'axes',sw:'b',dur:.34,a:[.118,.20],dmg:16,kb:165,reach:49,lunge:100},
+ axeWheel:      {label:'Axe Wheel',         kind:'axes',dur:.52,a:[.14,.205],second:[.27,.355],dmg:14,kb:170,reach:55,rear:46,lunge:75,whirl:true,lastHeavy:true},
+ axeHeave:      {label:'Heave',             kind:'axes',dur:.48,a:[.155,.25],dmg:22,kb:85,reach:48,lunge:55,up:460,launch:true,heavy:true},
+ axeQuake:      {label:'Roofbreaker',       kind:'axes',dur:.58,a:[.215,.325],dmg:31,kb:260,reach:58,lunge:120,heavy:true,plateDamage:1.3,groundedHit:true},
+ axeCharge:     {label:'Bull Rush',         kind:'axes',dur:.40,a:[.10,.21],dmg:20,kb:300,reach:52,lunge:230,heavy:true},
+ axeHook:       {label:'Hooking Counter',   kind:'axes',dur:.42,a:[.12,.225],dmg:23,kb:290,reach:58,lunge:120,heavy:true,plateDamage:1.25},
+ axeDrop:       {label:'Double Drop',       kind:'axes',dur:.33,a:[.08,.26],dmg:23,kb:230,reach:50,lunge:150,heavy:true,plateDamage:1.25,air:true},
+ ballCast:      {label:'Ball Cast',         kind:'sickle',dur:.34,a:[.12,.205],dmg:11,kb:85,reach:88,lunge:28,tip:true},
+ ballArc:       {label:'Falling Moon',      kind:'sickle',dur:.36,a:[.13,.215],dmg:13,kb:110,reach:84,lunge:30,tip:true,groundedHit:true},
+ ballReel:      {label:'Reel and Reap',     kind:'sickle',dur:.38,a:[.10,.17],second:[.215,.295],dmg:9,kb:200,reach:90,lunge:26,pull:true},
+ sickleRise:    {label:'Rising Sickle',     kind:'sickle',sw:'b',dur:.40,a:[.125,.215],dmg:17,kb:75,reach:50,lunge:90,up:420,launch:true},
+ ballOrbit:     {label:'Iron Orbit',        kind:'sickle',dur:.48,a:[.165,.285],dmg:21,kb:270,reach:92,rear:60,lunge:20,whirl:true,heavy:true,tip:true},
+ sickleRush:    {label:'Reaping Rush',      kind:'sickle',sw:'b',dur:.34,a:[.085,.185],dmg:16,kb:190,reach:55,lunge:225},
+ sickleHook:    {label:'Hook Counter',      kind:'sickle',dur:.38,a:[.115,.225],dmg:18,kb:250,reach:96,lunge:50,pull:true,heavy:true},
+ ballDrop:      {label:'Meteor Chain',      kind:'sickle',dur:.33,a:[.08,.25],dmg:18,kb:220,reach:80,lunge:140,heavy:true,tip:true,air:true}
 };
+const TAU=PI*2;
 /* Key poses each weapon strike passes through (first = wind-up). whirl: a full turn during the strike. */
 const N2=[.35,2.6],T2={two:1,tw:5},S2={two:1,tw:12};
 const WEAPON_PATHS={
@@ -1031,12 +1130,54 @@ const WEAPON_PATHS={
  staffCrush:[Q('leap',-.3,-.45,[2.8,3.2],N2,4.3,0,{...S2,lift:12}),Q('deep',.85,.45,[1.3,1.2],N2,1.35,0,S2)],
  staffVault:[Q('crouch',.7,.3,[1.1,.9],N2,.35,0,S2),Q('leap',-.1,-.3,[2.1,2.3],N2,2.45,0,{...S2,lift:12})],
  staffReversal:[Q('back',.1,.3,[.4,1.0],N2,-1.2,0,S2),Q('wide',.1,0,[1.5,1.8],N2,2.2),Q('deep',.5,.1,[1.55,1.5],N2,1.45+PI*2,0,S2)],
- staffFall:[Q('leap',-.25,-.35,[2.8,3.2],N2,4.2,0,{...S2,g:0}),Q('leap',.95,.35,[1.3,1.2],N2,1.0,0,{...S2,g:0})]
+ staffFall:[Q('leap',-.25,-.35,[2.8,3.2],N2,4.2,0,{...S2,g:0}),Q('leap',.95,.35,[1.3,1.2],N2,1.0,0,{...S2,g:0})],
+ chainWhip:[Q('back',-.1,-.2,[2.6,3.3],N2,3.6,4.5),Q('lunge',.45,.2,[1.45,1.4],[-.2,1.8],1.4,1.15)],
+ chainReturn:[Q('guard',.35,.25,[.2,-.2],N2,-.4,-1.8),Q('wide',.05,-.15,[1.8,2.0],[-.4,1.4],2.0,2.6)],
+ chainFlurry:[Q('guard',.2,.1,[2.2,2.9],N2,3.0,4.0),Q('lunge',.4,.15,[1.2,1.2],[-.3,1.6],1.0,-.4),Q('lunge',.45,.05,[1.6,1.7],[-.5,1.3],1.6,-4.7)],
+ chainLift:[Q('crouch',.7,.4,[-.5,-.8],N2,-1.2,-2.4),Q('up',-.2,-.35,[2.7,3.0],[-.8,-.2],3.0,3.2,{lift:5})],
+ chainBreaker:[Q('leap',-.25,-.4,[2.9,3.5],N2,4.0,5.6,{lift:10}),Q('deep',.85,.4,[1.2,1.0],[-1.2,-1.4],1.1,.9)],
+ chainRush:[Q('crouch',.5,.25,[2.4,3.1],N2,3.5,4.6),Q('deep',.7,.2,[1.5,1.5],[-.8,.8],1.5,1.5),Q('deep',.85,.2,[1.3,1.5],[-1.0,.2],1.4,1.5+TAU)],
+ chainSnap:[Q('back',-.1,.2,[.5,-.3],[.4,2.4],-.8,-2.6),Q('deep',.45,-.05,[1.7,1.75],[-1.2,-1.0],1.75,1.8)],
+ chainFall:[Q('leap',-.2,-.3,[2.8,3.4],N2,3.9,5.3,{g:0}),Q('leap',.95,.3,[1.25,1.1],[-1,-.6],1.05,.85,{g:0})],
+ saiThrust:[Q('back',0,-.1,[-.3,1.9],[.5,2.4],1.9,2.5),Q('lunge',.45,.12,[1.57,1.57],[-.1,2.2],1.57,2.4)],
+ saiCross:[Q('back',-.1,-.2,[.9,2.4],[-.9,1.5],2.6,1.6),Q('deep',.65,.12,[-.3,1.9],[1.57,1.57],2.2,1.57)],
+ saiRake:[Q('up',-.2,-.35,[2.7,3.3],[2.2,2.9],3.8,3.3,{lift:4}),Q('lunge',.55,.3,[1.25,1.05],[2.1,2.6],.95,2.9),Q('deep',.7,.35,[.2,.5],[1.3,1.1],.9,1.0)],
+ saiToss:[Q('crouch',.6,.35,[.9,.7],[.7,.5],.8,.5),Q('up',-.3,-.45,[2.8,3.1],[2.5,2.9],3.3,3.0,{lift:5})],
+ saiLance:[Q('crouch',.3,.35,[.2,2.6],[0,2.5],2.4,2.2),Q('deep',.7,.05,[1.57,1.57],[1.35,1.5],1.57,1.5)],
+ saiSlip:[Q('crouch',.5,.3,[.2,2.4],[.8,2.3],2.2,2.4),Q('deep',1.0,.05,[1.55,1.57],[1.0,2.2],1.57,2.2)],
+ saiCatch:[Q('back',-.25,-.2,[1.6,2.7],[1.4,2.6],3.0,2.9),Q('crouch',.5,.3,[1.0,.8],[.8,.7],.7,.6),Q('deep',.8,.1,[1.55,1.57],[1.4,1.5],1.57,1.5)],
+ saiStoop:[Q('leap',.2,.1,[2.4,3.0],[2.2,2.9],3.2,3.0,{g:0}),Q('leap',1.05,.1,[1.2,1.15],[1.0,1.0],1.1,1.0,{g:0})],
+ fanCut:[Q('back',.1,.1,[1.0,3.3],[-.6,-1.2],3.9,-1.6),Q('wide',.3,0,[1.6,1.45],[-1.1,-1.7],1.0,-1.9)],
+ fanSweep:[Q('guard',.2,.1,[-.3,-1.0],[.2,-.4],-1.2,-1.0),Q('lunge',.3,-.1,[-1.0,-1.7],[1.65,1.9],-1.9,2.5)],
+ fanDance:[Q('up',.05,0,[1.4,1.7],[-1.4,-1.7],1.6,-1.6,{lift:3}),Q('crane',-.05,-.2,[1.7,1.8],[-1.7,-1.8],1.7,-1.7,{lift:5}),Q('wide',.2,-.1,[1.6,1.5],[-1.5,-1.7],1.4,-1.8)],
+ fanGust:[Q('back',-.3,-.3,[-.9,.2],[-1.2,-.2],-1.0,-1.3),Q('deep',.6,.2,[1.6,1.6],[1.35,1.45],1.7,1.4)],
+ fanBloom:[Q('crouch',.6,.4,[-.3,-.7],[-.8,-1.2],-1.2,-1.7),Q('leap',-.1,-.35,[2.4,2.6],[1.7,1.9],2.9,2.2,{lift:11})],
+ fanGlide:[Q('crouch',.5,.3,[2.2,3.0],[-.9,-1.4],3.5,-1.6),Q('lunge',.5,.1,[1.4,1.3],[-1.2,-1.6],1.0,-1.8,{lift:7}),Q('lunge',.35,0,[-.9,-1.4],[1.6,1.8],-1.6,2.3)],
+ fanFold:[Q('crouch',.4,.5,[1.2,2.8],[1.0,2.7],3.0,2.8),Q('wide',.1,-.2,[1.65,1.7],[-1.65,-1.7],1.6,-1.6)],
+ fanFall:[Q('leap',-.1,-.3,[2.6,3.0],[-2.0,-2.4],3.6,-2.6,{g:0}),Q('leap',.7,.1,[1.3,1.2],[-1.4,-1.8],1.0,-2.0,{g:0}),Q('leap',.9,.1,[-.6,-1.0],[1.4,1.3],-1.2,1.1,{g:0})],
+ axeChop:[Q('back',-.25,-.3,[2.8,3.5],[.3,1.3],4.2,2.0),Q('lunge',.65,.35,[1.25,1.1],[-.6,.2],1.15,1.5)],
+ axeCross:[Q('guard',.1,-.2,[-.2,.8],[2.8,3.5],1.4,4.2),Q('deep',.7,.35,[-.9,-.7],[1.3,1.2],-1.3,1.2)],
+ axeWheel:[Q('crouch',.3,.2,[1.2,1.6],[-1.0,-1.2],1.6,-1.5),Q('wide',.1,0,[1.6,1.6],[-1.55,-1.6],1.6,-1.6),Q('deep',.45,.2,[1.5,1.5],[-1.3,-1.5],1.45,-1.6)],
+ axeHeave:[Q('crouch',.6,.3,[.8,1.3],[.6,1.1],1.2,.95),Q('up',-.25,-.45,[2.7,3.0],[2.4,2.7],3.2,2.9,{lift:5})],
+ axeQuake:[Q('leap',-.4,-.6,[3.1,3.8],[2.9,3.6],4.6,4.4,{lift:18}),Q('deep',1.05,.5,[1.35,1.2],[1.2,1.05],1.38,1.2)],
+ axeCharge:[Q('crouch',.6,.35,[2.5,3.2],[2.2,2.9],3.9,3.6),Q('deep',.75,.1,[1.5,1.5],[1.3,1.4],1.7,1.5)],
+ axeHook:[Q('back',.1,.4,[.3,.2],[.8,2.3],-.8,2.4),Q('deep',.35,-.05,[1.9,2.0],[-1.2,-1.0],2.2,-1.4)],
+ axeDrop:[Q('leap',-.35,-.5,[2.9,3.6],[2.7,3.4],4.4,4.2,{g:0}),Q('leap',.95,.45,[1.25,1.0],[1.05,.85],.95,.75,{g:0})],
+ ballCast:[Q('back',-.25,-.2,[2.4,3.0],[.6,2.0],3.9,1.9,{cL:20}),Q('lunge',.5,.15,[1.55,1.55],[-.3,1.6],1.5,1.6,{cL:58})],
+ ballArc:[Q('guard',-.2,-.3,[2.7,3.2],[.4,2.0],4.3,1.9,{cL:40}),Q('lunge',.55,.3,[1.35,1.3],[-.5,1.4],1.2,1.6,{cL:58})],
+ ballReel:[Q('back',-.1,-.1,[2.4,3.0],[.5,2.0],3.9,1.9,{cL:26}),Q('lunge',.5,.1,[1.55,1.55],[-1.0,-.2],1.5,-1.2,{cL:64}),Q('deep',.45,.25,[-.7,.8],[1.45,1.5],1.2,1.35,{cL:16})],
+ sickleRise:[Q('crouch',.7,.4,[.6,1.6],[-.5,-.6],.6,-1.1,{cL:10}),Q('up',-.15,-.4,[-.5,0],[2.7,3.0],-.4,3.1,{cL:14,lift:5})],
+ ballOrbit:[Q('crouch',.2,.1,[1.4,2.0],[.3,1.9],1.6,1.9,{cL:34}),Q('wide',.05,-.1,[1.7,1.75],[-.9,-.2],1.6,-.6,{cL:64})],
+ sickleRush:[Q('crouch',.6,.3,[.8,2.0],[2.6,3.2],1.2,4.0,{cL:9}),Q('deep',.85,.2,[-1.1,-.7],[1.35,1.2],-1.1,1.1,{cL:9})],
+ sickleHook:[Q('back',-.2,-.2,[2.7,3.3],[.6,2.0],4.3,1.9,{cL:26}),Q('deep',.6,.15,[1.55,1.55],[.9,1.8],1.5,1.8,{cL:70}),Q('back',.1,.2,[-1.0,.3],[1.4,1.5],1.2,1.4,{cL:16})],
+ ballDrop:[Q('leap',-.1,-.2,[2.8,3.4],[.6,2.0],4.0,1.9,{g:0,cL:20}),Q('leap',.85,.2,[1.2,1.1],[2.2,2.8],1.05,3.0,{g:0,cL:50})]
 };
+/* Kinds with something in the back hand too. */
+const PAIRED=new Set(['dual','sai','fans','axes','sickle']);
 const WHIRLS=['crescentCut','twinSpiral','dartWhirl','staffWheel'];
 for(const [key,move] of Object.entries(WEAPON_MOVES)){
- move.K=WEAPON_PATHS[key];move.whirl=WHIRLS.includes(key);
- move.sw=move.kind==='dual'&&key!=='twinJab'?'ab':'a';
+ move.K=WEAPON_PATHS[key];move.whirl||=WHIRLS.includes(key);
+ move.sw||=PAIRED.has(move.kind)&&move.kind!=='sickle'&&!['twinJab','saiThrust','saiSlip','fanCut','axeChop','axeHook'].includes(key)?'ab':move.kind==='sickle'&&move.second?'ab':'a';
  MOVES[key]=move;
 }
 /* How each weapon is held at rest and on the run. */
@@ -1044,7 +1185,12 @@ const GRIPS={
  katana:{guard:Q('back',.1,.05,[.7,1.85],N2,2.35,0,T2),run:{fA:-.5,fF:-.9,wA:-1.75}},
  dual:{guard:Q('crouch',.38,.22,[.75,2.1],[.3,1.9],.9,1.1),run:{fA:-.9,fF:-.7,bA:-1.1,bF:-.8,wA:-1.3,wB:-1.5}},
  staff:{guard:Q('back',.05,0,[.6,1.5],N2,2.55,0,S2),run:{fA:-.4,fF:-.6,wA:-1.2}},
- rope:{guard:Q('back',.08,.05,[1.2,2.2],[.2,2.0],0,0,{cL:15}),spin:11,run:{fA:-.4,fF:.3,bA:.4,bF:1.8,wA:-1.2,cL:9}}
+ rope:{guard:Q('back',.08,.05,[1.2,2.2],[.2,2.0],0,0,{cL:15}),spin:11,spins:'wA',run:{fA:-.4,fF:.3,bA:.4,bF:1.8,wA:-1.2,cL:9}},
+ nunchaku:{guard:Q('guard',.12,.1,[.7,2.1],[.3,2.4],2.5,0),spin:13,spins:'wB',run:{fA:-.3,fF:.4,wA:.9}},
+ sai:{guard:Q('back',.08,.05,[.9,2.4],[.3,2.5],2.7,2.6),run:{fA:-.8,fF:-.5,bA:-1.0,bF:-.7,wA:-1.2,wB:-1.4}},
+ fans:{guard:Q('crane',.02,-.1,[1.3,2.2],[-1.0,-1.9],2.2,-2.2),run:{fA:-.8,fF:-1.1,bA:-1.2,bF:-1.6,wA:-1.4,wB:-1.8}},
+ axes:{guard:Q('wide',.2,.15,[.5,1.4],[.1,1.2],2.2,2.4),run:{fA:-.5,fF:-.3,bA:-.8,bF:-.6,wA:-1.4,wB:-1.7}},
+ sickle:{guard:Q('back',.08,.05,[1.2,2.2],[.2,2.0],0,1.9,{cL:15}),spin:11,spins:'wA',run:{fA:-.4,fF:.3,bA:.4,bF:1.8,wA:-1.2,wB:1.9,cL:9}}
 };
 function armedKind(){const kind=loadout().weapon.kind;return G?.type==='chase'||!GRIPS[kind]?null:kind}
 function armedStyle(){return WEAPON_STYLES[loadout().weapon.kind]}
@@ -1055,7 +1201,7 @@ function comboMoves(chain,route,style){
 
 /* ================= ANIMATION LAYER =================
    Every body keeps the pose it last showed (disp). A new state blends out of that pose instead of popping. */
-const TAU=PI*2,outC=u=>1-Math.pow(1-clamp(u,0,1),3),outB=u=>{u=clamp(u,0,1)-1;return 1+2.4*u*u*u+1.4*u*u};
+const outC=u=>1-Math.pow(1-clamp(u,0,1),3),outB=u=>{u=clamp(u,0,1)-1;return 1+2.4*u*u*u+1.4*u*u};
 const TURNING=['fA','fF','bA','bF','wA','wB','crot','yaw'];
 function near(a,b){const o={...a};for(const k of TURNING)o[k]=twist(o[k],b[k]);return o}
 function animTo(e,key,target,dur,back){
@@ -1067,7 +1213,7 @@ function animTo(e,key,target,dur,back){
 function restPose(kind,clock){
  const grip=GRIPS[kind],b={...(grip?grip.guard:POSE.guard)},s=Math.sin(clock*3.4);
  b.sp+=.05*s;b.lean+=.03*s;b.fT+=.05*s;b.fS-=.05*s;b.fA+=.06*s;b.bA+=.07*Math.sin(clock*3.4+1);
- if(grip?.spin)b.wA=clock*grip.spin;
+ if(grip?.spin)b[grip.spins]=clock*grip.spin;
  return b;
 }
 function runFor(kind,ph,k){
@@ -1096,10 +1242,12 @@ function movePose(key,t,entry=POSE.guard,link=false){
  return p;
 }
 /* Inner and outer point of whatever is cutting the air. */
-const BLADE={katana:36,dual:20,staff:34};
+const BLADE={katana:36,dual:20,staff:34,sai:18,fans:18,axes:24,sickle:15};
+const CHAINED=['rope','sickle'];
 function edgeOf(J,kind,sw){
  const po=J.po;
- if(kind&&sw==='a'){const L=kind==='rope'?po.cL+8:BLADE[kind];return[along(J.fh,po.wA,L*(kind==='rope'?.72:.3)),along(J.fh,po.wA,L)]}
+ if(kind==='nunchaku'){const b=along(J.fh,po.wA,10);return[along(J.fh,po.wA,5),along(b,po.wB,17)]}
+ if(kind&&sw==='a'){const roped=CHAINED.includes(kind),L=roped?po.cL+(kind==='rope'?8:4):BLADE[kind];return[along(J.fh,po.wA,L*(roped?.72:.3)),along(J.fh,po.wA,L)]}
  if(kind&&sw==='b')return[along(J.bh,po.wB,BLADE[kind]*.3),along(J.bh,po.wB,BLADE[kind])];
  const[a,b]={fh:[J.fe,J.fh],bh:[J.be,J.bh],ff:[J.fk,J.ff],bf:[J.bk,J.bf],bk:[J.hip,J.bk]}[sw]||[J.fe,J.fh];
  return[[lerp(a[0],b[0],.45),lerp(a[1],b[1],.45)],[lerp(a[0],b[0],1.35),lerp(a[1],b[1],1.35)]];
@@ -1133,7 +1281,7 @@ function drawGhost(c,g){
  c.save();c.globalAlpha*=g.alpha*g.life/g.max;c.strokeStyle=c.fillStyle=g.col;c.lineWidth=4;c.lineCap=c.lineJoin='round';c.beginPath();
  const L=(...q)=>q.forEach((v,i)=>i?c.lineTo(...X(v)):c.moveTo(...X(v)));
  L(J.fh,J.fe,J.sh,J.be,J.bh);L(J.neck,J.mid,J.hip);L(J.ff,J.fk,J.hip,J.bk,J.bf);
- if(g.kind){L(...edgeOf(J,g.kind,'a'));if(g.kind==='dual')L(...edgeOf(J,g.kind,'b'))}
+ if(g.kind){L(...edgeOf(J,g.kind,'a'));if(PAIRED.has(g.kind))L(...edgeOf(J,g.kind,'b'))}
  c.stroke();c.beginPath();c.arc(...X(J.head),6.6,0,7);c.fill();c.restore();
 }
 /* Needle-thin hit flares, speed streaks and four-point glints. */
@@ -1472,7 +1620,7 @@ function startAir(c){
  p.airHit=new Set();p.strikePhase=-1;p.chargedStrike=false;p.equipProc=false;p.signatureUsed=false;
  const weaponMove=WEAPON_MOVES[p.air];
  if(weaponMove){
-  p.vx=p.face*weaponMove.lunge;p.vy=Math.max(p.vy,weaponMove.kind==='rope'?165:275);
+  p.vx=p.face*weaponMove.lunge;p.vy=Math.max(p.vy,['rope','sickle'].includes(weaponMove.kind)?165:275);
   sub(weaponMove.label,.85);
  }else if(p.air==='comet'){p.vx=p.face*430;p.vy=Math.max(p.vy,390)}
  else{p.vx=p.face*75;p.vy=800}
@@ -1568,13 +1716,16 @@ function strikeWindow(key,age,hits){
   const kickback=M.kb*(pull?-dir:dir)*(tip?1.30:1);
   const enchant=M.kind&&weapon.enchant;
   const paired=enchant==='cross'&&p.firstBladeHits?.has(e);
-  const armorBonus=enchant==='brace'&&heavy?1.3:enchant==='glass'&&p.counter>0?1.5:1;
+  const armorBonus=enchant==='brace'&&heavy?1.3:enchant==='glass'&&p.counter>0||enchant==='crack'&&tip?1.5:1;
+  const opening=enchant==='opening'&&['windup','slashW','shardW','ready'].includes(e.state);
+  const traitBonus=opening?1.5:enchant==='rhythm'&&G.combo>=8?1.2:1;
   const burnDamage=enchant==='ember'?((save.weaponUp[save.weapon]||0)>=4?3:2):0;
   const hp=e.hp,plate=e.plate;
   hitFlare(key,age,(M.air?p.airEntry:p.moveEntry)||POSE.guard,e,p.face,heavy,p.counter>0?'#ffcf6b':'#ffefb0');
-  damageFoe(e,M.dmg*str()*gear.damage*(tip?1.30:1)*(paired?1.36:1),kickback,M.air?150:M.up||0,
+  damageFoe(e,M.dmg*str()*gear.damage*(tip?1.30:1)*(paired?1.36:1)*traitBonus,kickback,M.air?150:M.up||0,
    {byPlayer:true,knock:M.knock,heavy,weapon:M.kind,plateDamage:(M.plateDamage||1)*armorBonus,tint:M.kind?color:null,burnDamage,burnTicks:4});
   if(enchant)weaponContact(weapon,key,e,tip,pull,hp,plate);
+  if(opening&&(e.hp<hp||e.plate<plate))addNum(e.x,e.y-86,'CAUGHT',color);
   if(paired&&e.hp<hp)addNum(e.x,e.y-86,'TWIN BITE',color);
   if(pull&&e.hp>0&&e.state==='hurt'){
    const edge=G.lock||{l:G.camX,r:G.camX+W};
@@ -1585,6 +1736,7 @@ function strikeWindow(key,age,hits){
    spark(e.x,e.y-38,color,7);
   }
  }
+ if(heavy&&M.kind)heavyTrait(weapon,hits);
  if(heavy&&!isKick&&!p.equipProc){
   p.equipProc=true;
   if(setActive('spark'))shockEnemies(68,7*str(),115);
@@ -2071,7 +2223,7 @@ function grantRewards(){const r={coins:0,xp:0,unlock:null,level:false,extra:[]};
    const {set,piece}=G.def;
    const pieces=save.routePieces[set]||(save.routePieces[set]=[]);
    if(!pieces.includes(piece)){pieces.push(piece);r.extra.push('Earned '+ROUTE_SETS[set].name+' · '+piece)}
-   if(piece==='Weapon')save.weapons[WEAPONS.length-ROUTE_SETS.length+set]=true;
+   if(piece==='Weapon')save.weapons[WEAPONS.findIndex(w=>w.name===ROUTE_SETS[set].weapon)]=true;
    if(piece==='Mantle')save.armors[ARMORS.length-ROUTE_SETS.length+set]=true;
   }
   else if(G.mode==='chase'){r.coins=50+Math.round(G.timeLeft*3);r.xp=90;const tm=+G.chaseT.toFixed(2);if(!save.best.chase||tm<save.best.chase){save.best.chase=tm;r.extra.push('New best time!')}}
@@ -2139,13 +2291,14 @@ function gearScreen(){
    const desc=ability?'<strong>'+ability.name+'</strong> · '+ability.text+'<br>'+WEAPON_STYLES[item.kind].tip+(item.effect?'<br>Set bonus · '+ROUTE_EFFECTS[item.effect]:''):item.effect?ROUTE_EFFECTS[item.effect]:group==='armorItem'?'Reduces incoming damage.':'';
    return '<div class="pw"><b>'+item.name+'</b><span class="st">'+(item.grade||'')+(upgrade!=null&&i!==0?' '+stars(upgrade):'')+
     '</span><span class="d">'+desc+'</span><div class="gear-actions">'+buttons+'</div></div>';
-  }).join('');
+  });
  }
+ const weaponRows=itemRows(WEAPONS,'weapon'),order=WEAPONS.map((w,i)=>i).sort((a,b)=>(WEAPONS[a].cost??1e9)-(WEAPONS[b].cost??1e9)||a-b);
  showOv('<div class="card wide"><h2>Equipment and characters</h2><p class="note">'+save.coins+'¢</p>'+
   '<div class="row"><button class="b pri" data-a="trial">Try '+esc(loadout().weapon.name)+' in Power Trial</button></div>'+
-  '<h3>Weapons</h3><div class="list">'+itemRows(WEAPONS,'weapon')+'</div>'+
-  '<h3>Armor</h3><div class="list">'+itemRows(ARMORS,'armorItem')+'</div>'+
-  '<h3>Characters</h3><div class="list">'+itemRows(OUTFITS,'outfit')+'</div>'+
+  '<h3>Weapons</h3><div class="list">'+order.map(i=>weaponRows[i]).join('')+'</div>'+
+  '<h3>Armor</h3><div class="list">'+itemRows(ARMORS,'armorItem').join('')+'</div>'+
+  '<h3>Characters</h3><div class="list">'+itemRows(OUTFITS,'outfit').join('')+'</div>'+
   '<div class="row"><button class="b" data-a="shop">Safehouse</button></div></div>');
 }
 function gearAction(action,group,index){
@@ -2317,7 +2470,7 @@ function captainOpts(){
  return {armor:save.showArmor?(save.armorItem?armor.color:save.glassSet?'#9fe8f7':save.armor>0?armor.color:null):null,
  scarf:outfit.scarf?'#34d399':null,scarfD:'#0d9488',wraps:true,wrapCol:outfit.wrap,rimC:outfit.color,
  eyeCol:P&&P.counter>0?'#ffcf6b':'#f8fafc',velX:P?P.vx:0,
- back:weapon.kind!=='dual'||G?.type==='chase'?null:(c,J,p,m)=>drawGear(c,J,weapon,m,'back'),
+ back:!PAIRED.has(weapon.kind)||G?.type==='chase'?null:(c,J,p,m)=>drawGear(c,J,weapon,m,'back'),
  front:weapon.kind==='none'||G?.type==='chase'?null:(c,J,p,m)=>drawGear(c,J,weapon,m)};
 }
 const LIMB={...Object.fromEntries(Object.keys(WEAPON_MOVES).map(k=>[k,'fh'])),jab:'fh',cross:'bh',hook:'fh',backfist:'fh',uppercut:'bh',front:'ff',heel:'bf',round:'ff',sweep:'ff',bodyStraight:'bh',overhand:'bh',snapKick:'ff',sideKick:'bf',axeKick:'ff',flyingKnee:'bk',palmStrike:'fh',tornadoKick:'ff',comet:'fh',meteor:'ff'};
@@ -2442,6 +2595,27 @@ function drawSignatureEffects(){
  }
  ctx.restore();
 }
+/* Hand-held shapes, drawn along +y from the grip. */
+function pairedShape(c,kind,color,flat,back){
+ const tone=x=>flat?color:x;
+ if(kind==='sai'){
+  seg(c,[0,-5],[0,2],2.2,2.2,tone('#6a2f3a'));seg(c,[0,2],[0,18],2.4,.6,color);
+  c.strokeStyle=color;c.lineWidth=1.4;c.lineCap='round';c.beginPath();c.moveTo(-4.6,8.5);c.quadraticCurveTo(-4.4,2.5,0,2.5);c.quadraticCurveTo(4.4,2.5,4.6,8.5);c.stroke();
+ }else if(kind==='axes'){
+  seg(c,[0,-6],[0,23],2.4,2.4,tone('#6b4a33'));c.fillStyle=color;
+  c.beginPath();c.moveTo(0,13);c.quadraticCurveTo(5,12,10.5,9);c.quadraticCurveTo(13,16.5,10.5,24);c.quadraticCurveTo(5,21,0,20.5);c.closePath();c.fill();
+  if(!flat){c.strokeStyle='#fff';c.lineWidth=1;c.beginPath();c.moveTo(10.5,9);c.quadraticCurveTo(13,16.5,10.5,24);c.stroke();c.fillStyle='#8c94a8';c.beginPath();c.moveTo(0,14);c.lineTo(-4,16.5);c.lineTo(0,19);c.fill()}
+ }else if(kind==='fans'){
+  const n=6,open=.78,rib=i=>-open+2*open*i/n;c.fillStyle=tone(back?'#8f73c4':color);c.beginPath();c.moveTo(0,0);
+  for(let i=0;i<=n;i++){const a=rib(i),b=a+open/n;c.lineTo(Math.sin(a)*18,Math.cos(a)*18);if(i<n)c.lineTo(Math.sin(b)*16.2,Math.cos(b)*16.2)}
+  c.closePath();c.fill();
+  if(!flat){c.strokeStyle='#f3eeff';c.lineWidth=.8;c.beginPath();for(let i=0;i<=n;i++){c.moveTo(0,0);c.lineTo(Math.sin(rib(i))*18,Math.cos(rib(i))*18)}c.stroke();
+   c.strokeStyle='#d8b45a';c.lineWidth=1.3;c.beginPath();c.arc(0,0,11.5,PI/2-open,PI/2+open);c.stroke()}
+ }else{
+  seg(c,[0,-6],[0,13],2.4,2.4,tone('#4a3550'));c.fillStyle=color;
+  c.beginPath();c.moveTo(-1.5,12);c.quadraticCurveTo(9,12,15,3);c.quadraticCurveTo(12,17,-1.5,16);c.closePath();c.fill();
+ }
+}
 function drawGear(c,J,weapon,monoColor,layer){
  const po=J.po;
  const color=monoColor?'#e0d7ec':weapon.color;
@@ -2477,6 +2651,22 @@ function drawGear(c,J,weapon,monoColor,layer){
     c.restore();
    }
   }
+ }
+ if(weapon.kind==='nunchaku'){
+  const wood=monoColor?color:'#5a3b2c',a=along(J.fh,po.wA,-3),b=along(J.fh,po.wA,10),j=along(b,po.wB,4),t=along(j,po.wB,13);
+  seg(c,a,b,3.2,3.2,wood);seg(c,b,j,1.3,1.3,monoColor?color:'#cfd6e2');seg(c,j,t,3.2,3.4,wood);
+  if(!monoColor){dot(c,b,1.8,color);dot(c,j,1.8,color);dot(c,t,1.8,color)}
+ }
+ if(['sai','fans','axes'].includes(weapon.kind)||(weapon.kind==='sickle'&&layer==='back')){
+  const back=layer==='back',hand=back?J.bh:J.fh;
+  c.save();c.translate(...hand);c.rotate(-(back?po.wB:po.wA));pairedShape(c,weapon.kind,color,monoColor,back);c.restore();
+ }
+ if(weapon.kind==='sickle'&&layer!=='back'){
+  const ball=along(J.fh,po.wA,po.cL),sag=Math.max(0,20-po.cL*.35);
+  c.save();c.strokeStyle=color;c.lineWidth=1.5;c.setLineDash([2.4,1.3]);c.beginPath();c.moveTo(...J.bh);
+  c.quadraticCurveTo((J.fh[0]+J.bh[0])/2,(J.fh[1]+J.bh[1])/2+9,...J.fh);
+  c.quadraticCurveTo((J.fh[0]+ball[0])/2,(J.fh[1]+ball[1])/2+sag,...ball);c.stroke();c.restore();
+  dot(c,ball,4.4,monoColor?color:'#4b5263');if(!monoColor)dot(c,[ball[0]-1.3,ball[1]-1.4],1.4,color);
  }
  if(weapon.kind==='rope'){
   const tip=along(J.fh,po.wA,po.cL),sag=Math.max(0,20-po.cL*.35);
