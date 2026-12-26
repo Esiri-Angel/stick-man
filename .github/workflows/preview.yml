@@ -11,7 +11,7 @@ on:
 
 permissions:
   contents: write
-  pages: write
+  pages: read
   pull-requests: write
 
 concurrency:
@@ -45,7 +45,6 @@ jobs:
           path: site
 
       - name: Update the preview folder
-        id: push
         working-directory: site
         env:
           ACTION: ${{ github.event.action }}
@@ -71,16 +70,11 @@ jobs:
             fi
             git commit -q -m "Preview for pull request $PR ($ACTION)"
             if git push -q origin HEAD:playtest; then
-              echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
               exit 0
             fi
             sleep 3
           done
           exit 1
-
-      - name: Rebuild the website
-        if: steps.push.outputs.sha
-        run: gh api -X POST "repos/$REPO/pages/builds" --silent
 
       - name: Wait until the link works
         if: github.event.action != 'closed'
