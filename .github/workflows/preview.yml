@@ -1,0 +1,117 @@
+# Gives every pull request into main its own test link on the game's website:
+#   <site>/preview/pr-<number>/
+# The website is built from the playtest branch, so previews live there in a
+# preview/ folder. The real game at the top of the site is never touched.
+name: Preview link
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: write
+  pages: write
+  pull-requests: write
+
+concurrency:
+  group: preview-${{ github.event.number }}
+
+env:
+  GH_TOKEN: ${{ github.token }}
+  REPO: ${{ github.repository }}
+  PR: ${{ github.event.number }}
+  FOLDER: preview/pr-${{ github.event.number }}
+
+jobs:
+  preview:
+    # Only branches of this repository, never copies made by other people.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Get the pull request's version
+        if: github.event.action != 'closed'
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: game
+          persist-credentials: false
+
+      - name: Get the website branch
+        uses: actions/checkout@v4
+        with:
+          ref: playtest
+          path: site
+
+      - name: Update the preview folder
+        id: push
+        working-directory: site
+        env:
+          ACTION: ${{ github.event.action }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for try in 1 2 3 4 5; do
+            git fetch -q origin playtest
+            git reset -q --hard origin/playtest
+            rm -rf "$FOLDER"
+            if [ "$ACTION" != closed ]; then
+              mkdir -p "$FOLDER"
+              cp ../game/index.html ../game/*.webp "$FOLDER/"
+              # A separate save, so testing never changes real progress.
+              sed -i "s/const SKEY='\([^']*\)'/const SKEY='\1-preview-$PR'/" "$FOLDER/index.html"
+              grep -q "const SKEY='[^']*-preview-$PR'" "$FOLDER/index.html"
+              sed -i "s/<title>/<title>TEST $PR · /" "$FOLDER/index.html"
+            fi
+            git add -A preview 2>/dev/null || true
+            if git diff --cached --quiet; then
+              echo "Nothing changed."
+              exit 0
+            fi
+            git commit -q -m "Preview for pull request $PR ($ACTION)"
+            if git push -q origin HEAD:playtest; then
+              echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            sleep 3
+          done
+          exit 1
+
+      - name: Rebuild the website
+        if: steps.push.outputs.sha
+        run: gh api -X POST "repos/$REPO/pages/builds" --silent
+
+      - name: Wait until the link works
+        if: github.event.action != 'closed'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          site=$(gh api "repos/$REPO/pages" --jq .html_url)
+          url="${site%/}/$FOLDER/"
+          for try in $(seq 60); do
+            if curl -fsS "$url?v=$HEAD_SHA-$try" -o live.html && cmp -s live.html "site/$FOLDER/index.html"; then
+              echo "url=$url" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "The site did not show this version in time."
+          exit 1
+
+      - name: Post the link on the pull request
+        if: github.event.action != 'closed'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          mark='<!-- preview-link -->'
+          body="$mark
+          ### 🎮 [Play this version]($url)
+          Now showing \`${HEAD_SHA:0:7}\`. The link stays the same and updates when this pull request changes. It uses its own save, so your real progress is safe. It is removed when the pull request is closed."
+          body=$(printf '%s\n' "$body" | sed 's/^ *//')
+          id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" --jq ".[] | select(.body | startswith(\"$mark\")) | .id" | head -1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$REPO/issues/comments/$id" -f body="$body" --silent
+          else
+            gh api -X POST "repos/$REPO/issues/$PR/comments" -f body="$body" --silent
+          fi
