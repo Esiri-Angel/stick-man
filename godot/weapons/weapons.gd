@@ -21,7 +21,7 @@ const LIST: Array[Dictionary] = [
 	{name = "Rookery Sai", kind = &"sai", grade = "Common", damage = 1.1, reach = 8.0, colour = Color("#d3dceb"), power = &"opening", about = "Punishes enemies who are about to attack. The dummy never does."},
 	{name = "Storm Fans", kind = &"fans", grade = "Rare", damage = 1.14, reach = 9.0, colour = Color("#c3a6f2"), power = &"gale", about = "Heavy strikes blow a gust of wind."},
 	{name = "Foundry Axes", kind = &"axes", grade = "Rare", damage = 1.18, reach = 9.0, colour = Color("#c9d2e0"), power = &"quake", about = "Heavy strikes shake the ground."},
-	{name = "Moon Chain Sickle", kind = &"sickle", grade = "Rare", damage = 1.15, reach = 16.0, colour = Color("#a9b8d8"), power = &"crack", about = "Tip hits crack armour, which the dummy does not wear."},
+	{name = "Moon Chain Sickle", kind = &"sickle", grade = "Rare", damage = 1.15, reach = 16.0, colour = Color("#a9b8d8"), power = &"crack", about = "The iron ball and the sickle strike together, and big hits shake the ground."},
 ]
 
 ## The strikes of each kind. combos() below puts them in order.
@@ -92,18 +92,43 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 		flurry = &"timber_storm", flip = &"meteor_flip", rise = &"forge_eruption",
 	},
 	&"sickle": {
-		title = "Chain sickle", tip = "Strike from far out with the iron ball, then reel them into the blade.",
+		title = "Chain sickle", tip = "Ball and blade never rest. Drag them in with the chain, then reap.",
 		quick = [&"ball_cast", &"ball_arc", &"ball_reel", &"ball_orbit"],
 		slow = [&"ball_cast", &"ball_arc", &"sickle_rise", &"ball_orbit"],
 		dash = &"sickle_rush", counter = &"sickle_hook", air = &"ball_drop",
 		rush = &"harvest_rush", turning = &"turning_reaper", cyclone = &"moon_ring",
 		flurry = &"falling_stars", flip = &"eclipse_flip", rise = &"crescent_rise",
+		## This kind has its own, longer combos.
+		chains = {
+			&"punch": {
+				quick = [&"ball_cast", &"ball_arc", &"falling_stars", &"sickle_rise", &"ball_reel", &"moon_ring", &"ball_orbit"],
+				slow = [&"ball_cast", &"ball_arc", &"sickle_hook", &"harvest_rush", &"moon_ring", &"eclipse_flip"],
+			},
+			&"punch_front": {
+				quick = [&"sickle_rush", &"harvest_rush", &"ball_reel", &"moon_ring", &"falling_stars", &"eclipse_flip"],
+				slow = [&"sickle_rush", &"harvest_rush", &"sickle_rise", &"turning_reaper", &"falling_stars", &"crescent_rise"],
+			},
+			&"punch_back": {
+				quick = [&"sickle_hook", &"turning_reaper", &"ball_arc", &"moon_ring", &"sickle_rise", &"falling_stars", &"crescent_rise"],
+				slow = [&"sickle_hook", &"turning_reaper", &"harvest_rush", &"ball_reel", &"moon_ring", &"ball_orbit"],
+			},
+			&"mix": {
+				quick = [&"ball_cast", &"front_kick", &"falling_stars", &"roundhouse", &"moon_ring", &"ball_orbit"],
+				slow = [&"ball_cast", &"front_kick", &"sickle_rise", &"moon_ring", &"harvest_rush", &"crescent_rise"],
+			},
+			&"mix_kick": {
+				quick = [&"front_kick", &"ball_arc", &"heel_kick", &"harvest_rush", &"falling_stars", &"eclipse_flip"],
+				slow = [&"front_kick", &"ball_arc", &"sickle_rise", &"ball_reel", &"moon_ring", &"crescent_rise"],
+			},
+		},
+		air_chain = [&"ball_cast", &"ball_reel", &"harvest_rush", &"turning_reaper", &"moon_ring", &"ball_drop"],
 	},
 }
 
 ## The words are explained in moves.gd. Extra ones for weapons:
 ## limb: "blade_f" is the weapon in the front hand, "blade_b" the one in the back hand
 ## both: both weapons cut at once      rear: how far behind the Captain it also hits
+## quake: shakes the ground      wave: sends out a crescent of wind
 ## pull: drags the enemy closer        tip: hits harder at the far end
 const MOVES: Dictionary[StringName, Dictionary] = {
 	&"draw_cut": {name = "Draw Cut", damage = 10, push = 105, reach = 53, step = 85, limb = &"blade_f", head = true, high = 75},
@@ -170,14 +195,14 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 	&"axe_charge": {name = "Bull Rush", damage = 20, push = 300, reach = 52, step = 230, limb = &"blade_f", heavy = true, both = true, head = true, high = 75},
 	&"axe_hook": {name = "Hooking Counter", damage = 23, push = 290, reach = 58, step = 120, limb = &"blade_f", heavy = true, head = true, high = 75},
 	&"axe_drop": {name = "Double Drop", damage = 23, push = 230, reach = 50, step = 150, limb = &"blade_f", heavy = true, both = true, head = true, high = 75},
-	&"ball_cast": {name = "Ball Cast", damage = 11, push = 85, reach = 88, step = 28, limb = &"blade_f", tip = true, high = 75},
-	&"ball_arc": {name = "Falling Moon", damage = 13, push = 110, reach = 84, step = 30, limb = &"blade_f", hits_down = true, tip = true, high = 75},
-	&"ball_reel": {name = "Reel and Reap", damage = 9, push = 200, reach = 90, step = 26, limb = &"blade_f", pull = true, limbs = [&"blade_f", &"blade_b"], small = {heavy = false, up = 0}, high = 75},
-	&"sickle_rise": {name = "Rising Sickle", damage = 17, push = 75, reach = 50, step = 90, limb = &"blade_b", launch = true, up = 470, high = 75},
-	&"ball_orbit": {name = "Iron Orbit", damage = 21, push = 270, reach = 92, step = 20, limb = &"blade_f", heavy = true, rear = 60, tip = true, high = 130, finisher = true, hits_down = true},
-	&"sickle_rush": {name = "Reaping Rush", damage = 16, push = 190, reach = 55, step = 225, limb = &"blade_b", high = 75},
-	&"sickle_hook": {name = "Hook Counter", damage = 18, push = 250, reach = 96, step = 50, limb = &"blade_f", heavy = true, pull = true, high = 75},
-	&"ball_drop": {name = "Meteor Chain", damage = 18, push = 220, reach = 80, step = 140, limb = &"blade_f", heavy = true, tip = true, high = 75},
+	&"ball_cast": {name = "Ball Cast", limb = &"blade_f", limbs = [&"blade_f", &"blade_b"], reach = 78, damage = 14, push = 90, step = 120, pull = true, head = true, small = {push = 35, heavy = false, up = 0, damage = 11}, high = 130, hits_down = true},
+	&"ball_arc": {name = "Falling Moon", limb = &"blade_b", limbs = [&"blade_b", &"blade_f"], reach = 78, damage = 17, push = 80, step = 130, heavy = true, pull = true, head = true, small = {push = 35, heavy = false, up = 0, damage = 11}, high = 130, hits_down = true},
+	&"ball_reel": {name = "Reel and Reap", limb = &"blade_f", limbs = [&"blade_f", &"blade_b", &"blade_b"], reach = 78, damage = 18, push = 80, step = 120, heavy = true, pull = true, head = true, small = {push = 60, heavy = false, up = 0, damage = 10}, high = 130, hits_down = true},
+	&"sickle_rise": {name = "Rising Sickle", limb = &"blade_f", limbs = [&"blade_f", &"blade_b"], reach = 78, damage = 19, push = 60, step = 130, heavy = true, launch = true, up = 470, head = true, small = {push = 35, heavy = false, up = 0, damage = 11}, high = 130, hits_down = true},
+	&"ball_orbit": {name = "Iron Orbit", limb = &"blade_b", limbs = [&"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_f"], reach = 78, damage = 36, push = 320, step = 140, rear = 60, heavy = true, finisher = true, both = true, quake = true, small = {push = 12, heavy = false, up = 0, damage = 9, finisher = false}, high = 130, hits_down = true},
+	&"sickle_rush": {name = "Reaping Rush", limb = &"blade_b", limbs = [&"blade_b", &"blade_b", &"blade_f"], reach = 78, damage = 15, push = 120, step = 260, pull = true, head = true, small = {push = 90, heavy = false, up = 0, damage = 10}, high = 130, hits_down = true},
+	&"sickle_hook": {name = "Hook Counter", limb = &"blade_b", limbs = [&"blade_b", &"blade_f"], reach = 78, damage = 22, push = 110, step = 150, rear = 50, heavy = true, pull = true, head = true, small = {push = 35, heavy = false, up = 0, damage = 13}, high = 130, hits_down = true},
+	&"ball_drop": {name = "Meteor Chain", limb = &"blade_b", limbs = [&"blade_b", &"blade_f"], reach = 78, damage = 22, push = 220, step = 150, heavy = true, both = true, small = {push = 35, heavy = false, up = 0, damage = 12}, high = 75, hits_down = true},
 	&"rain_step": {name = "Rain Step", damage = 8, push = 110, reach = 68, step = 260, limb = &"blade_f", limbs = [&"blade_f", &"blade_f", &"blade_f"], small = {push = 70}, high = 130, hits_down = true},
 	&"turning_cut": {name = "Turning Cut", damage = 17, push = 120, reach = 68, step = 130, limb = &"blade_f", rear = 45, head = true, high = 130, hits_down = true},
 	&"blade_cyclone": {name = "Blade Cyclone", damage = 9, push = 130, reach = 68, step = 110, limb = &"blade_f", limbs = [&"blade_f", &"blade_f", &"blade_f"], rear = 50, small = {push = 30}, high = 130, hits_down = true},
@@ -226,12 +251,12 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 	&"timber_storm": {name = "Timber Storm", damage = 8, push = 120, reach = 58, step = 120, limb = &"blade_f", limbs = [&"blade_f", &"blade_b", &"blade_f", &"blade_f", &"blade_f"], small = {push = 25}, high = 130, hits_down = true},
 	&"meteor_flip": {name = "Meteor Flip", damage = 21, push = 300, reach = 58, step = 120, limb = &"blade_f", limbs = [&"blade_f", &"blade_f"], finisher = true, heavy = true, hits_down = true, small = {push = 10, up = 300, heavy = false, finisher = false}, high = 130},
 	&"forge_eruption": {name = "Forge Eruption", damage = 16, push = 190, reach = 58, step = 110, limb = &"blade_b", limbs = [&"blade_b", &"blade_b", &"blade_f"], up = 430, rear = 50, finisher = true, heavy = true, hits_down = true, small = {push = 10, up = 200, heavy = false, finisher = false}, high = 130},
-	&"harvest_rush": {name = "Harvest Rush", damage = 8, push = 110, reach = 88, step = 260, limb = &"blade_b", limbs = [&"blade_b", &"blade_f", &"blade_b"], small = {push = 70}, high = 130, hits_down = true},
-	&"turning_reaper": {name = "Turning Reaper", damage = 17, push = 120, reach = 88, step = 130, limb = &"blade_f", rear = 45, head = true, high = 130, hits_down = true},
-	&"moon_ring": {name = "Moon Ring", damage = 9, push = 130, reach = 88, step = 110, limb = &"blade_f", limbs = [&"blade_f", &"blade_f", &"blade_f"], rear = 50, small = {push = 30}, high = 130, hits_down = true},
-	&"falling_stars": {name = "Falling Stars", damage = 7, push = 120, reach = 88, step = 120, limb = &"blade_f", limbs = [&"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f"], small = {push = 25}, high = 130, hits_down = true},
-	&"eclipse_flip": {name = "Eclipse Flip", damage = 19, push = 300, reach = 88, step = 120, limb = &"blade_b", limbs = [&"blade_b", &"blade_f"], finisher = true, heavy = true, hits_down = true, small = {push = 10, up = 300, heavy = false, finisher = false}, high = 130},
-	&"crescent_rise": {name = "Crescent Rise", damage = 14, push = 190, reach = 88, step = 110, limb = &"blade_f", limbs = [&"blade_f", &"blade_f", &"blade_b"], up = 430, rear = 50, finisher = true, heavy = true, hits_down = true, small = {push = 10, up = 200, heavy = false, finisher = false}, high = 130},
+	&"harvest_rush": {name = "Harvest Rush", limb = &"blade_b", limbs = [&"blade_b", &"blade_b", &"blade_f", &"blade_b"], reach = 78, damage = 16, push = 110, step = 300, heavy = true, head = true, small = {push = 80, heavy = false, up = 0, damage = 9}, high = 130, hits_down = true},
+	&"turning_reaper": {name = "Turning Reaper", limb = &"blade_b", limbs = [&"blade_b", &"blade_f", &"blade_b"], reach = 78, damage = 18, push = 100, step = 160, rear = 55, heavy = true, head = true, small = {push = 35, heavy = false, up = 0, damage = 11}, high = 130, hits_down = true},
+	&"moon_ring": {name = "Moon Ring", limb = &"blade_b", limbs = [&"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f"], reach = 78, damage = 18, push = 110, step = 130, rear = 60, heavy = true, small = {push = 15, heavy = false, up = 0, damage = 7}, high = 130, hits_down = true},
+	&"falling_stars": {name = "Falling Stars", limb = &"blade_b", limbs = [&"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f"], reach = 78, damage = 24, push = 110, step = 150, heavy = true, head = true, quake = true, small = {push = 15, heavy = false, up = 0, damage = 6}, high = 130, hits_down = true},
+	&"eclipse_flip": {name = "Eclipse Flip", limb = &"blade_b", limbs = [&"blade_b", &"blade_f", &"blade_f"], reach = 78, damage = 38, push = 300, step = 130, heavy = true, finisher = true, both = true, quake = true, small = {push = 10, heavy = false, up = 300, damage = 13, finisher = false}, high = 130, hits_down = true},
+	&"crescent_rise": {name = "Crescent Rise", limb = &"blade_b", limbs = [&"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_f"], reach = 78, damage = 34, push = 190, up = 440, step = 120, rear = 60, heavy = true, finisher = true, both = true, wave = true, small = {push = 10, heavy = false, up = 170, damage = 9, finisher = false}, high = 130, hits_down = true},
 }
 
 ## Changes that turn a ground strike into part of an air combo.
@@ -257,6 +282,9 @@ static func combos(kind: StringName) -> Dictionary:
 		return Moves.COMBOS
 	var s := STYLES[kind]
 	var all := Moves.COMBOS.duplicate()
+	if s.has("chains"):
+		all.merge(s.chains, true)
+		return all
 	var late: StringName = s.slow[2]
 	all[&"punch"] = {
 		quick = [s.quick[0], s.quick[1], s.flurry, s.quick[2], s.quick[3]],
@@ -286,5 +314,5 @@ static func air_combos(kind: StringName) -> Dictionary:
 		return Moves.AIR
 	var s := STYLES[kind]
 	var all := Moves.AIR.duplicate()
-	all[&"punch"] = [s.quick[0], s.quick[1], s.rush, s.turning, s.cyclone, s.air]
+	all[&"punch"] = s.air_chain if s.has("air_chain") else [s.quick[0], s.quick[1], s.rush, s.turning, s.cyclone, s.air]
 	return all

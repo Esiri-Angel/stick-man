@@ -6,7 +6,7 @@ class_name WeaponArt
 const DARK := Color("2c253c")
 const WOOD := Color("6b4a33")
 const LONG: Dictionary[StringName, float] = {
-	&"katana": 37.0, &"dual": 21.0, &"staff": 34.0, &"sai": 19.0, &"fans": 19.0, &"axes": 24.0, &"sickle": 15.0,
+	&"katana": 37.0, &"dual": 21.0, &"staff": 34.0, &"sai": 19.0, &"fans": 19.0, &"axes": 24.0, &"sickle": 21.0,
 }
 const PAIRED: Array[StringName] = [&"dual", &"sai", &"fans", &"axes", &"sickle"]
 
@@ -153,10 +153,13 @@ static func _fan(b: Brush, cloth: Color) -> void:
 
 
 static func _sickle(b: Brush, metal: Color) -> void:
-	b.bar(Vector2(0, -7), Vector2(0, 13), 1.5, 1.4, Color("4a3550"))
-	b.shape(PackedVector2Array([Vector2(-1.5, 11.5), Vector2(5, 11.6), Vector2(10.5, 8.5), Vector2(15.5, 2), Vector2(14.4, 9), Vector2(10.5, 14), Vector2(4.5, 16.6), Vector2(-1.5, 16)]), metal)
+	b.bar(Vector2(0, -9), Vector2(0, 17), 1.7, 1.6, Color("6a4a63"))
+	b.bar(Vector2(0, 13), Vector2(0, 17), 2.3, 2.3, Color("d8b45a"))
+	# The blade curves forward and down, ready to reap.
+	b.shape(PackedVector2Array([Vector2(2, 15), Vector2(-7, 15.4), Vector2(-14.5, 11.5), Vector2(-21, 2.5), Vector2(-19.8, 12), Vector2(-14.5, 19), Vector2(-6, 22.6), Vector2(2, 21.5)]), metal)
 	if not b.plain:
-		b.path(PackedVector2Array([Vector2(5, 11.6), Vector2(10.5, 8.5), Vector2(15.5, 2)]), 0.9, Color.WHITE)
+		b.shape(PackedVector2Array([Vector2(2, 18.5), Vector2(-6.5, 19), Vector2(-13.5, 16), Vector2(-14.5, 19), Vector2(-6, 22.6), Vector2(2, 21.5)]), metal.darkened(0.35))
+		b.path(PackedVector2Array([Vector2(-7, 15.4), Vector2(-14.5, 11.5), Vector2(-21, 2.5)]), 1.2, Color.WHITE)
 
 
 static func _nunchucks(b: Brush, j: Dictionary[StringName, Vector2], metal: Color) -> void:

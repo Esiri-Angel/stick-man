@@ -6,6 +6,9 @@ enum State { IDLE, HURT, AIR, DOWN, GET_UP }
 
 @export var gravity := 1500.0
 
+## Small hits cannot lift anyone above this.
+const JUGGLE_HEIGHT := 95.0
+
 var state := State.IDLE
 var facing := -1.0
 
@@ -13,6 +16,7 @@ var _state_time := 0.0
 var _flash := 0.0
 var _bounced := false
 var _burn := 0.0
+var _ground := 0.0
 var _slammed := false
 ## Launched enemies hang in the air a little longer.
 var _pull := 1.0
@@ -46,9 +50,14 @@ func take_hit(_damage: int, push: float, up: float, on_head: bool, knock: bool) 
 	_flash = 0.12
 	velocity.x = push
 	_slammed = up < 0.0
+	if is_on_floor():
+		_ground = global_position.y
 	_pull = 0.75 if up >= 450.0 or (state == State.AIR and up > 0.0 and _pull < 1.0) else 1.0
 	if up != 0.0 or knock or state == State.AIR or absf(push) >= 300.0:
 		velocity.y = -up if up != 0.0 else (-145.0 if knock else (-235.0 if state == State.AIR else -210.0))
+		if state == State.AIR and up >= 0.0 and up < 250.0 and global_position.y < _ground - JUGGLE_HEIGHT:
+			# High enough: small hits only hold them there.
+			velocity.y = maxf(velocity.y, -70.0)
 		_start_fall(push)
 	else:
 		_go(State.HURT)

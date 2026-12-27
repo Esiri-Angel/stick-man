@@ -540,6 +540,8 @@ func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {
 	if Weapons.MOVES.has(move):
 		_data.damage *= weapon.damage
 		_data.reach += maxf(0.0, weapon.reach - 7.0) + (13.0 if weapon.power == &"edge" and move == &"pass_cut" else 0.0)
+	if extra.has("small") and _data.has("small"):
+		extra = extra.merged({small = _data.small.merged(extra.small, true)}, true)
 	_data.merge(extra, true)
 	_power_used = false
 	_first_hits.clear()
@@ -593,6 +595,11 @@ func _tick_move(delta: float) -> void:
 			velocity.y = maxf(velocity.y, float(data.dive))
 		elif velocity.y < -60.0 or velocity.y > 200.0:
 			velocity.y = -40.0
+	elif Weapons.MOVES.has(move) and is_instance_valid(_mark) and _mark.is_airborne() and move_time <= last_hit:
+		# Leap after an enemy who was thrown up, so the combo carries on in the air.
+		var above := global_position.y - _mark.global_position.y
+		if above > 40.0 or not is_on_floor():
+			velocity.y = clampf((14.0 - above) / maxf(0.05, _next_hit() - move_time), -620.0, 500.0)
 	var leap: float = data.get("leap", 0)
 	var leap_at := figure.marker(move, &"leap") if figure.has_marker(move, &"leap") else hit - 0.04
 	if leap > 0.0 and not _leapt and move_time >= leap_at:
@@ -731,6 +738,13 @@ func _strike_foes(data: Dictionary) -> void:
 func _weapon_power(foe: Node2D, away: float, heavy: bool) -> void:
 	var chest: Vector2 = foe.global_position - Vector2(0, 36)
 	Effects.sound(&"slash")
+	if heavy and not _power_used:
+		if _data.get("quake", false) and is_on_floor():
+			_power_used = true
+			Effects.quake(global_position + Vector2(facing * 42.0, 0))
+		elif _data.get("wave", false):
+			_power_used = true
+			Effects.wave(global_position + Vector2(facing * 20.0, -50), facing, weapon.colour, 40.0)
 	match weapon.power:
 		&"storm":
 			if _clock >= _next_storm:
