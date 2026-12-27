@@ -4,7 +4,7 @@ const $=s=>document.querySelector(s);
 const ROOM=1600,HOME=800;
 
 /* The Captain's code asks for these. Here they are fixed or switched off: no levels, powers, armour or weapon traits. */
-let save={weapon:0,armorItem:0,outfit:0,armor:0,level:1,gloves:0,muted:false,showArmor:false,weaponUp:{},routePieces:{}};
+let save={weapon:0,armorItem:0,outfit:0,armor:0,level:1,gloves:0,muted:false,showArmor:false,bodyStyle:'classic',weaponUp:{},routePieces:{}};
 const str=()=>1,defMul=()=>1,DIF=()=>({dmg:1}),persist=()=>{};
 const none=()=>{},armorHit=()=>false,blessLift=()=>0,tsMinion=()=>1,availPowers=()=>[],castPose=()=>POSE.guard;
 const bossHit=none,applyBurn=none,weaponContact=none,heavyTrait=none,shockEnemies=none,shockwave=none,sendBladeEcho=none,
