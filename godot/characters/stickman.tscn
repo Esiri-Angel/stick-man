@@ -1,0 +1,104 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://characters/stickman.gd" id="1_tbqcj"]
+[ext_resource type="AnimationLibrary" path="res://characters/moves.tres" id="2_x2fee"]
+
+[node name="Stickman" type="Node2D" unique_id=300083001]
+script = ExtResource("1_tbqcj")
+
+[node name="Body" type="Skeleton2D" parent="." unique_id=316270089]
+
+[node name="Hip" type="Bone2D" parent="Body" unique_id=1093448147]
+position = Vector2(0, -27.7691)
+rest = Transform2D(1, 0, 0, 1, 0, -27.7691)
+auto_calculate_length_and_angle = false
+length = 6.0
+bone_angle = -90.0
+
+[node name="Spine" type="Bone2D" parent="Body/Hip" unique_id=1838572285]
+rotation = 0.12
+rest = Transform2D(0.99280864, 0.119712204, -0.119712204, 0.99280864, 0, 0)
+
+[node name="Chest" type="Bone2D" parent="Body/Hip/Spine" unique_id=1239337299]
+position = Vector2(0, -11)
+rotation = 0.12
+rest = Transform2D(0.99280864, 0.119712204, -0.119712204, 0.99280864, 0, -11)
+auto_calculate_length_and_angle = false
+length = 11.0
+bone_angle = -90.0
+
+[node name="Head" type="Bone2D" parent="Body/Hip/Spine/Chest" unique_id=1854967288]
+position = Vector2(0, -11)
+rest = Transform2D(1, 0, 0, 1, 0, -11)
+auto_calculate_length_and_angle = false
+length = 14.0
+bone_angle = -90.0
+
+[node name="ArmBack" type="Bone2D" parent="Body/Hip/Spine/Chest" unique_id=1649757170]
+position = Vector2(0, -8)
+rotation = -0.59
+rest = Transform2D(0.8309407, -0.556361, 0.556361, 0.8309407, 0, -8)
+
+[node name="ForearmBack" type="Bone2D" parent="Body/Hip/Spine/Chest/ArmBack" unique_id=411719523]
+position = Vector2(0, 12)
+rotation = -2.25
+rest = Transform2D(-0.62817365, -0.7780732, 0.7780732, -0.62817365, 0, 12)
+
+[node name="HandBack" type="Bone2D" parent="Body/Hip/Spine/Chest/ArmBack/ForearmBack" unique_id=755127853]
+position = Vector2(0, 12)
+rest = Transform2D(1, 0, 0, 1, 0, 12)
+auto_calculate_length_and_angle = false
+length = 4.0
+bone_angle = 90.0
+
+[node name="ArmFront" type="Bone2D" parent="Body/Hip/Spine/Chest" unique_id=379387590]
+position = Vector2(0, -8)
+rotation = -0.99
+rest = Transform2D(0.54868984, -0.836026, 0.836026, 0.54868984, 0, -8)
+
+[node name="ForearmFront" type="Bone2D" parent="Body/Hip/Spine/Chest/ArmFront" unique_id=1729045314]
+position = Vector2(0, 12)
+rotation = -1.7
+rest = Transform2D(-0.12884454, -0.9916648, 0.9916648, -0.12884454, 0, 12)
+
+[node name="HandFront" type="Bone2D" parent="Body/Hip/Spine/Chest/ArmFront/ForearmFront" unique_id=1602631681]
+position = Vector2(0, 12)
+rest = Transform2D(1, 0, 0, 1, 0, 12)
+auto_calculate_length_and_angle = false
+length = 4.0
+bone_angle = 90.0
+
+[node name="ThighBack" type="Bone2D" parent="Body/Hip" unique_id=1523044004]
+rotation = 0.45
+rest = Transform2D(0.90044713, 0.43496552, -0.43496552, 0.90044713, 0, 0)
+
+[node name="ShinBack" type="Bone2D" parent="Body/Hip/ThighBack" unique_id=2112667331]
+position = Vector2(0, 15)
+rotation = 0.3
+rest = Transform2D(0.9553365, 0.29552022, -0.29552022, 0.9553365, 0, 15)
+
+[node name="FootBack" type="Bone2D" parent="Body/Hip/ThighBack/ShinBack" unique_id=396543147]
+position = Vector2(0, 15)
+rest = Transform2D(1, 0, 0, 1, 0, 15)
+auto_calculate_length_and_angle = false
+length = 5.0
+bone_angle = 0.0
+
+[node name="ThighFront" type="Bone2D" parent="Body/Hip" unique_id=396048729]
+rotation = -0.55
+rest = Transform2D(0.8525245, -0.52268726, 0.52268726, 0.8525245, 0, 0)
+
+[node name="ShinFront" type="Bone2D" parent="Body/Hip/ThighFront" unique_id=591849316]
+position = Vector2(0, 15)
+rotation = 0.6
+rest = Transform2D(0.8253356, 0.5646425, -0.5646425, 0.8253356, 0, 15)
+
+[node name="FootFront" type="Bone2D" parent="Body/Hip/ThighFront/ShinFront" unique_id=1939248985]
+position = Vector2(0, 15)
+rest = Transform2D(1, 0, 0, 1, 0, 15)
+auto_calculate_length_and_angle = false
+length = 5.0
+bone_angle = 0.0
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1392442343]
+libraries/ = ExtResource("2_x2fee")
