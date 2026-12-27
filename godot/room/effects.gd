@@ -254,8 +254,14 @@ func blaze(at: Vector2, way: float) -> void:
 		_fires.append({at = floor_at + Vector2(way * i * 17.0, 0), wait = i * 0.035, life = 0.32 + i * 0.035})
 
 
-func tornado(foe: Node2D, seconds: float) -> void:
-	_tornados.append({foe = foe, at = foe.global_position, floor = ground_under(foe.global_position).y, life = seconds, full = seconds})
+## A small puff of wind on a hit.
+func gust(at: Vector2, way: float, colour: Color) -> void:
+	for i in 5:
+		_bits.append({at = at + Vector2(0, randf_range(-20, 20)), speed = Vector2(way * randf_range(160, 340), randf_range(-30, 10)), life = 0.3, full = 0.3, colour = Color(colour, 0.7), size = randf_range(1.2, 2.2), line = true})
+
+
+func tornado(foe: Node2D, seconds: float, size := 1.0) -> void:
+	_tornados.append({foe = foe, at = foe.global_position, floor = ground_under(foe.global_position).y, life = seconds, full = seconds, size = size})
 
 
 func snow(at: Vector2) -> void:
@@ -377,8 +383,8 @@ func _draw_glow() -> void:
 		var foot := Vector2(storm.at.x, storm.floor)
 		for i in 13:
 			var turn := _clock * 13.0 + i * 0.9
-			var wide := 7.0 + i * 3.3
-			_glow.draw_set_transform(foot + Vector2(sin(_clock * 6.0 + i * 0.55) * (2.0 + i * 0.5), -i * 11.0), 0.0, Vector2(1.0, 0.26))
+			var wide: float = (7.0 + i * 3.3) * storm.size
+			_glow.draw_set_transform(foot + Vector2(sin(_clock * 6.0 + i * 0.55) * (2.0 + i * 0.5), -i * 11.0 * storm.size), 0.0, Vector2(1.0, 0.26))
 			_glow.draw_arc(Vector2.ZERO, wide, turn, turn + 4.2, 26, Color(0.86, 0.8, 1.0, fade * (0.75 - i * 0.03)), 3.4, true)
 			_glow.draw_arc(Vector2.ZERO, wide * 0.7, -turn, -turn + 2.0, 16, Color(1, 1, 1, fade * 0.4), 2.0, true)
 		_glow.draw_set_transform_matrix(Transform2D.IDENTITY)

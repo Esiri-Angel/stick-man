@@ -97,11 +97,11 @@ func shatter() -> void:
 
 
 ## A tornado lifts this enemy up and spins them round.
-func ride_wind(seconds: float) -> void:
+func ride_wind(seconds: float, size := 1.0) -> void:
 	if is_frozen():
 		return
 	if _wind <= 0.0:
-		Effects.tornado(self, seconds)
+		Effects.tornado(self, seconds, size)
 	_wind = seconds
 	if state != State.AIR:
 		velocity = Vector2(0, -330)

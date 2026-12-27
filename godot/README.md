@@ -42,7 +42,7 @@ Some weapons have an element. The weapon list shows which:
 
 - **Fire (Cinder Maul, Wildfire Machetes):** sets enemies alight. The machetes' big hits send flames along the ground.
 - **Ice (Moon Chain Sickle):** every touch slows the enemy until they freeze solid. The combo's ending shatters the ice for extra damage.
-- **Air (Storm Fans):** big hits call a tornado that lifts the enemy.
+- **Air (Storm Fans, Iron Staff):** the fans' big hits call a tornado that lifts the enemy. The staff is lighter: small gusts, and a little whirlwind on the last blow.
 - **Earth (Foundry Axes):** big hits make stone spikes burst out of the ground.
 - **Lightning (Midnight Katana, Copper Twins):** bolts and shocks.
 

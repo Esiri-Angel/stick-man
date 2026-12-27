@@ -32,6 +32,9 @@ static func base(j: Dictionary[StringName, Vector2], kind: StringName, back := f
 
 
 ## `only` paints a silhouette when `plain` is true; `grow` makes everything a little fatter for outlines.
+const BREEZE := Color("d9f7e8")
+
+
 static func paint(c: CanvasItem, j: Dictionary[StringName, Vector2], weapon: Dictionary, back: bool, only: Color, plain: bool, grow: float, clock: float) -> void:
 	var kind: StringName = weapon.kind
 	if back and not kind in PAIRED:
@@ -140,12 +143,13 @@ static func _sai(b: Brush, metal: Color) -> void:
 
 static func _axe(b: Brush, metal: Color) -> void:
 	b.bar(Vector2(0, -7), Vector2(0, 23), 1.5, 1.5, WOOD)
-	var head := PackedVector2Array([Vector2(0, 13), Vector2(5, 12), Vector2(10.5, 8.5), Vector2(12.2, 12.5), Vector2(12.6, 16.5), Vector2(12.2, 20.5), Vector2(10.5, 24.5), Vector2(5, 21.5), Vector2(0, 20.5)])
+	# The edge faces the enemy and leads every downward chop.
+	var head := PackedVector2Array([Vector2(0, 13), Vector2(-5, 12), Vector2(-10.5, 8.5), Vector2(-12.2, 12.5), Vector2(-12.6, 16.5), Vector2(-12.2, 20.5), Vector2(-10.5, 24.5), Vector2(-5, 21.5), Vector2(0, 20.5)])
 	b.shape(head, metal)
-	b.shape(PackedVector2Array([Vector2(0, 14), Vector2(-4.5, 17), Vector2(0, 20)]), metal.darkened(0.35))
+	b.shape(PackedVector2Array([Vector2(0, 14), Vector2(4.5, 17), Vector2(0, 20)]), metal.darkened(0.35))
 	if not b.plain:
-		b.shape(PackedVector2Array([Vector2(0, 14), Vector2(5, 13.4), Vector2(5, 20), Vector2(0, 19.6)]), metal.darkened(0.3))
-		b.path(PackedVector2Array([Vector2(10.5, 8.5), Vector2(12.2, 12.5), Vector2(12.6, 16.5), Vector2(12.2, 20.5), Vector2(10.5, 24.5)]), 1.1, Color.WHITE)
+		b.shape(PackedVector2Array([Vector2(0, 14), Vector2(-5, 13.4), Vector2(-5, 20), Vector2(0, 19.6)]), metal.darkened(0.3))
+		b.path(PackedVector2Array([Vector2(-10.5, 8.5), Vector2(-12.2, 12.5), Vector2(-12.6, 16.5), Vector2(-12.2, 20.5), Vector2(-10.5, 24.5)]), 1.1, Color.WHITE)
 
 
 static func _fan(b: Brush, cloth: Color) -> void:
@@ -231,6 +235,12 @@ static func _shine(b: Brush, power: StringName, kind: StringName, clock: float) 
 				var t := fposmod(clock * 0.9 + i * 0.2, 1.0)
 				var at := b.at(Vector2(-8.0 + i * 1.5, 18)) + Vector2(sin(clock * 3.0 + i * 1.9) * 5.0, t * 14.0)
 				b.dot(at, 1.3 * (1.0 - t) + 0.2, Color(0.88, 0.98, 1.0, 1.0 - t))
+		&"breeze":
+			# A light wind curls round both ends of the staff.
+			for end: float in [-20.0, 29.0]:
+				var turn := clock * 6.0 + end
+				b.c.draw_arc(b.at(Vector2(0, end)), 6.5, turn, turn + 1.6, 9, Color(BREEZE, 0.6), 1.1, true)
+				b.c.draw_arc(b.at(Vector2(0, end)), 9.0, turn + PI, turn + PI + 1.1, 9, Color(BREEZE, 0.35), 0.9, true)
 		&"gale":
 			for i in 2:
 				var turn := clock * 7.0 + i * PI
@@ -238,7 +248,7 @@ static func _shine(b: Brush, power: StringName, kind: StringName, clock: float) 
 		&"quake":
 			for i in 3:
 				var turn := clock * 2.6 + i * TAU / 3.0
-				b.dot(b.at(Vector2(6, 17)) + Vector2(cos(turn) * 12.0, sin(turn) * 5.0), 1.5 - i * 0.25, Color("b08a5e"))
+				b.dot(b.at(Vector2(-6, 17)) + Vector2(cos(turn) * 12.0, sin(turn) * 5.0), 1.5 - i * 0.25, Color("b08a5e"))
 		&"glass", &"chime":
 			var t := fposmod(clock * 0.9, 1.6)
 			if t < 1.0:

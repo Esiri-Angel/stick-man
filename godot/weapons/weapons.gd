@@ -11,7 +11,7 @@ const LIST: Array[Dictionary] = [
 	{name = "Midnight Katana", kind = &"katana", grade = "Rare", damage = 1.19, reach = 12.0, colour = Color("#91b9ff"), power = &"storm", element = "Lightning", about = "Every two seconds a strike calls lightning."},
 	{name = "Harbor Twins", kind = &"dual", grade = "Common", damage = 1.11, reach = 5.0, colour = Color("#e7d5ff"), power = &"cross", about = "Both blades landing in one move hit much harder."},
 	{name = "Rope Dart", kind = &"rope", grade = "Rare", damage = 1.13, reach = 20.0, colour = Color("#ade6c2"), power = &"weight", about = "Hits with the tip are stronger."},
-	{name = "Iron Staff", kind = &"staff", grade = "Common", damage = 1.13, reach = 13.0, colour = Color("#f4cb93"), power = &"brace", about = "Made to break armour, which the dummy does not wear."},
+	{name = "Iron Staff", kind = &"staff", grade = "Common", damage = 1.13, reach = 13.0, colour = Color("#f4cb93"), power = &"breeze", element = "Air", about = "Hits blow a light gust. The last blow of a combo spins up a small whirlwind."},
 	{name = "Rainglass Katana", kind = &"katana", grade = "Rare", damage = 1.25, reach = 10.0, colour = Color("#82e1f5"), power = &"glass", about = "Bursts into shards of light on every cut."},
 	{name = "Copper Twins", kind = &"dual", grade = "Rare", damage = 1.21, reach = 8.0, colour = Color("#ffac69"), power = &"copper", element = "Lightning", about = "Every third hit sends out a shock."},
 	{name = "Silkglass Dart", kind = &"rope", grade = "Epic", damage = 1.27, reach = 20.0, colour = Color("#e2caff"), power = &"silk", about = "Snares the enemies it reels in."},

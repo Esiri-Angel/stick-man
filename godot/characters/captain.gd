@@ -772,6 +772,13 @@ func _weapon_power(foe: Node2D, away: float, heavy: bool) -> void:
 			if move in [&"crescent_cut", &"cleave"] and not _power_used:
 				_power_used = true
 				Effects.wave(global_position + Vector2(facing * 26.0, -36), facing, weapon.colour, 30.0)
+		&"breeze":
+			Effects.gust(chest, away, WeaponArt.BREEZE)
+			if heavy and not _power_used:
+				_power_used = true
+				Effects.wave(global_position + Vector2(facing * 20.0, -36), facing, WeaponArt.BREEZE, 22.0)
+				if _data.get("finisher", false) and _hit_number >= _hit_times.size() - 1:
+					foe.ride_wind(0.6, 0.6)
 		&"gale":
 			var storm: bool = move == &"typhoon" and _hit_number == _hit_times.size() - 1
 			if (heavy or storm) and not _power_used:
