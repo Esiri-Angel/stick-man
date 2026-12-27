@@ -139,9 +139,21 @@ func hit(attacker: Captain, target: Node2D, damage: int, way: float, heavy: bool
 
 ## Rocks and a dust wave from the ground under a finisher.
 func _break_ground(at: Vector2) -> void:
+	_throw_rocks(Vector2(at.x, at.y + maxf(0.0, attacker_height())))
+
+
+## An enemy driven into the ground.
+func slam(at: Vector2) -> void:
+	shake = 14.0
+	zoom = maxf(zoom, 0.12)
+	focus = at
+	sound(&"heavy")
+	ring(at - Vector2(0, 3), 90.0, 0.35, TEAL, true)
+	_throw_rocks(at)
+
+
+func _throw_rocks(at: Vector2) -> void:
 	var ground := at.y
-	if attacker_height() > 0.0:
-		ground += attacker_height()
 	ring(Vector2(at.x, ground - 2.0), 130.0, 0.45, Color("e9e4ff"), true)
 	for i in 14:
 		_rocks.append({at = Vector2(at.x + randf_range(-26, 26), ground - 2.0), floor = ground - 1.5, speed = Vector2(randf_range(-150, 150), randf_range(-330, -90)), angle = randf() * TAU, spin = randf_range(-14, 14), size = randf_range(1.5, 4.2), life = randf_range(0.7, 1.2)})

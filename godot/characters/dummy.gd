@@ -12,6 +12,9 @@ var facing := -1.0
 var _state_time := 0.0
 var _flash := 0.0
 var _bounced := false
+var _slammed := false
+## Launched enemies hang in the air a little longer.
+var _pull := 1.0
 var _air_length := 1.0
 var _fell_forward := false
 @onready var _home := global_position.x
@@ -28,11 +31,18 @@ func is_down() -> bool:
 	return state == State.DOWN or state == State.GET_UP
 
 
+func is_airborne() -> bool:
+	return state == State.AIR and global_position.y < -10.0
+
+
+## A negative "up" drives the dummy down into the ground.
 func take_hit(_damage: int, push: float, up: float, on_head: bool, knock: bool) -> void:
 	_flash = 0.12
 	velocity.x = push
-	if up > 0.0 or knock or state == State.AIR or absf(push) >= 300.0:
-		velocity.y = -up if up > 0.0 else (-145.0 if knock else (-235.0 if state == State.AIR else -210.0))
+	_slammed = up < 0.0
+	_pull = 0.75 if up >= 450.0 or (state == State.AIR and up > 0.0 and _pull < 1.0) else 1.0
+	if up != 0.0 or knock or state == State.AIR or absf(push) >= 300.0:
+		velocity.y = -up if up != 0.0 else (-145.0 if knock else (-235.0 if state == State.AIR else -210.0))
 		_start_fall(push)
 	else:
 		_go(State.HURT)
@@ -43,9 +53,10 @@ func take_hit(_damage: int, push: float, up: float, on_head: bool, knock: bool) 
 
 
 func _start_fall(push: float) -> void:
-	var rise := maxf(0.0, -velocity.y)
+	var rise := -velocity.y
+	var fall := gravity * _pull
 	var drop := maxf(0.0, -global_position.y)
-	_air_length = maxf(0.16, (rise + sqrt(rise * rise + 2.0 * gravity * drop)) / gravity)
+	_air_length = maxf(0.16, (rise + sqrt(rise * rise + 2.0 * fall * drop)) / fall)
 	_fell_forward = signf(push) == facing
 	var way := 1.0 if _fell_forward else -1.0
 	var from := wrapf(figure.body.rotation, -PI, PI) if state == State.AIR else 0.0
@@ -64,7 +75,7 @@ func _physics_process(delta: float) -> void:
 		return
 	_state_time += delta
 	_flash -= delta
-	velocity.y += gravity * delta
+	velocity.y += gravity * _pull * delta
 	var falling_speed := velocity.y
 	move_and_slide()
 	match state:
@@ -75,6 +86,9 @@ func _physics_process(delta: float) -> void:
 		State.AIR:
 			if is_on_floor() and falling_speed > 0.0 and _state_time > 0.03:
 				Effects.dust(global_position)
+				if _slammed:
+					_slammed = false
+					Effects.slam(global_position)
 				if falling_speed > 420.0 and not _bounced:
 					_bounced = true
 					velocity.y = -falling_speed * 0.28

@@ -23,11 +23,11 @@ script = ExtResource("1")
 shape = SubResource("floor")
 
 [node name="Left" type="CollisionShape2D" parent="Walls"]
-position = Vector2(10, 0)
+position = Vector2(350, 0)
 shape = SubResource("left")
 
 [node name="Right" type="CollisionShape2D" parent="Walls"]
-position = Vector2(1590, 0)
+position = Vector2(1250, 0)
 shape = SubResource("right")
 
 [node name="Dummy" parent="." instance=ExtResource("3")]
@@ -39,8 +39,8 @@ position = Vector2(630, 0)
 [node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
 position = Vector2(700, -96)
 process_callback = 0
-limit_left = 0
-limit_right = 1600
+limit_left = 290
+limit_right = 1310
 script = ExtResource("4")
 target = NodePath("../Captain")
 
@@ -81,6 +81,13 @@ layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 13
 text = "Reset"
+
+[node name="CombosButton" type="Button" parent="Screen/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 13
+text = "Combos"
 
 [node name="Moves" type="Label" parent="Screen"]
 unique_name_in_owner = true
@@ -126,5 +133,26 @@ anchor_bottom = 1.0
 offset_top = -32.0
 offset_bottom = -10.0
 theme_override_font_sizes/font_size = 12
-text = "A / D run     W or Space jump     J punch     K kick     L dodge     Jump + K bicycle kick"
+text = "A / D run     W or Space jump     J punch     K kick     L dodge     Hold A or D for other combos"
 horizontal_alignment = 1
+
+[node name="Combos" type="PanelContainer" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+modulate = Color(1, 1, 1, 0.96)
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 10.0
+offset_top = 46.0
+offset_right = -10.0
+offset_bottom = 60.0
+mouse_filter = 2
+
+[node name="ComboText" type="RichTextLabel" parent="Screen/Combos"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/normal_font_size = 11
+bbcode_enabled = true
+fit_content = true
+scroll_active = false

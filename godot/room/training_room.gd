@@ -2,7 +2,9 @@ extends Node2D
 ## The practice room: plain floor, a dummy, slow motion and the names of your moves.
 
 const SPEEDS := {"normal": 1.0, "half": 0.5, "slow": 0.2}
-const ROOM := 1600
+const LEFT := 350.0
+const RIGHT := 1250.0
+const WALL_TOP := -420.0
 ## Words for long combos: hits needed, word, colour.
 const RANKS := [[5, "NICE", "7ef9e5"], [10, "GREAT", "c084fc"], [15, "EPIC", "ffd76a"], [25, "LEGENDARY", "ff7a86"]]
 
@@ -22,6 +24,8 @@ func _ready() -> void:
 	%Speed.pressed.connect(_change_speed)
 	%DummyButton.pressed.connect(_toggle_dummy)
 	%Reset.pressed.connect(_reset)
+	%CombosButton.pressed.connect(func() -> void: %Combos.visible = not %Combos.visible)
+	%ComboText.text = _combo_list()
 	%Keys.visible = not DisplayServer.is_touchscreen_available()
 	captain.move_started.connect(_on_move_started)
 	captain.hit_landed.connect(_on_hit_landed)
@@ -69,6 +73,28 @@ func _rank() -> Array:
 	return best
 
 
+## Built from moves.gd, so it is always up to date.
+func _combo_list() -> String:
+	var titles := {
+		&"punch": "Punch", &"punch_front": "Toward + Punch", &"punch_back": "Away + Punch",
+		&"kick": "Kick", &"kick_front": "Toward + Kick", &"kick_back": "Away + Kick",
+		&"mix": "Punch, then Kick", &"mix_kick": "Kick, then Punch",
+	}
+	var lines := PackedStringArray()
+	for key: StringName in titles:
+		lines.append("[color=#7ef9e5]%s[/color]  %s" % [titles[key], _names(Moves.COMBOS[key].quick)])
+		if not key.begins_with("mix"):
+			lines.append("[color=#c084fc]   pause after 2[/color]  %s" % _names(Moves.COMBOS[key].slow.slice(2)))
+	lines.append("[color=#ffd76a]In the air (punch)[/color]  %s" % _names(Moves.AIR[&"punch"]))
+	lines.append("[color=#ffd76a]In the air (kick)[/color]  %s" % _names(Moves.AIR[&"kick"]))
+	lines.append("[color=#ffd76a]Air combo:[/color] land an Uppercut or Handspring kick and keep attacking.   [color=#ffd76a]Wall:[/color] push into it, then Jump or Kick.")
+	return "\n".join(lines)
+
+
+func _names(list: Array) -> String:
+	return " › ".join(list.map(func(key: StringName) -> String: return Moves.LIST[key].name))
+
+
 func _change_speed() -> void:
 	_set_speed((_speed + 1) % SPEEDS.size())
 
@@ -105,7 +131,14 @@ func _exit_tree() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-2000, 0, ROOM + 4000, 2000), Color("3a3e4a"))
-	draw_rect(Rect2(-2000, 0, ROOM + 4000, 1.5), Color("5b6070"))
-	for x in range(0, ROOM + 1, 100):
+	draw_rect(Rect2(-2000, 0, 5600, 2000), Color("3a3e4a"))
+	# Walls to slide on, jump from and kick off.
+	for side: float in [-1.0, 1.0]:
+		var edge := LEFT if side < 0.0 else RIGHT
+		draw_rect(Rect2(edge - 1200.0 if side < 0.0 else edge, WALL_TOP, 1200, -WALL_TOP), Color("3a3e4a"))
+		draw_rect(Rect2(edge - (2.0 if side < 0.0 else 0.0), WALL_TOP, 2, -WALL_TOP), Color("6b7184"))
+		for y in range(int(WALL_TOP), 0, 60):
+			draw_rect(Rect2(edge - (14.0 if side < 0.0 else 0.0), y, 14, 1), Color("565b6b"))
+	draw_rect(Rect2(LEFT, 0, RIGHT - LEFT, 1.5), Color("5b6070"))
+	for x in range(400, int(RIGHT), 100):
 		draw_rect(Rect2(x - 0.5, 0, 1, 12 if x % 500 == 0 else 6), Color("5b6070"))
