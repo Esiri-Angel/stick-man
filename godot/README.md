@@ -8,6 +8,12 @@ Made with **Godot 4.8**. For now this is only the Captain, a plain room and a pr
 
 Keys: A/D run, W or Space jump, J punch, K kick, L dodge. A game controller works too.
 
+Big moves:
+
+- **Bicycle kick:** kick while jumping up, or press kick 6 times in a row.
+- **Hundred fists:** press punch 6 times in a row.
+- **Meteor kick:** kick while falling. **Comet dive:** punch in the air.
+
 ## Change things
 | I want to change | Open |
 |---|---|

@@ -96,7 +96,7 @@ func _physics_process(delta: float) -> void:
 	var speed := 1.0 / _air_length if state == State.AIR else 1.0
 	figure.advance(delta, speed)
 	figure.facing = facing
-	figure.flash = Color.WHITE if _flash > 0.0 else figure.shirt
+	figure.flash = Color.WHITE if _flash > 0.0 else Color(0, 0, 0, 0)
 	queue_redraw()
 
 

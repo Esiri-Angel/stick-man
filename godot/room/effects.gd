@@ -8,8 +8,17 @@ const TEAL := Color("46e6d1")
 var hitstop := 0.0
 var shake := 0.0
 var zoom := 0.0
+## Where the camera should lean in.
+var focus := Vector2.ZERO
+## Overall game speed. The training room changes it for slow motion practice.
+var base_speed := 1.0
 
 var _impact := 0.0
+var _big_impact := false
+var _slow := 0.0
+var _slow_speed := 1.0
+var _glow: Node2D
+var _rocks: Array[Dictionary] = []
 var _attacker: Captain
 var _target: Node2D
 var _impact_at := Vector2.ZERO
@@ -22,21 +31,43 @@ var _sounds: Dictionary[StringName, AudioStreamPlayer] = {}
 
 func _ready() -> void:
 	z_index = 100
-	for key: StringName in [&"whoosh", &"hit", &"heavy", &"jump", &"land"]:
+	for key: StringName in [&"whoosh", &"hit", &"heavy", &"jump", &"land", &"finisher"]:
 		var speaker := AudioStreamPlayer.new()
 		speaker.stream = load("res://sounds/%s.wav" % key)
 		speaker.volume_db = -4.0
 		speaker.max_polyphony = 3
 		add_child(speaker)
 		_sounds[key] = speaker
+	_glow = Node2D.new()
+	var shine := CanvasItemMaterial.new()
+	shine.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glow.material = shine
+	_glow.draw.connect(_draw_glow)
+	add_child(_glow)
+
+
+## Slow motion for a moment, in real seconds.
+func slow_motion(speed: float, seconds: float) -> void:
+	_slow = seconds
+	_slow_speed = speed
+
+
+func _process(delta: float) -> void:
+	_slow -= delta / maxf(Engine.time_scale, 0.01)
+	var speed := base_speed * (_slow_speed if _slow > 0.0 and hitstop <= 0.0 else 1.0)
+	if not is_equal_approx(speed, Engine.time_scale):
+		# More, smaller steps keep slow motion smooth.
+		Engine.time_scale = speed
+		Engine.physics_ticks_per_second = roundi(60.0 / speed)
 
 
 func clear() -> void:
 	hitstop = 0.0
 	_impact = 0.0
+	_slow = 0.0
 	shake = 0.0
 	zoom = 0.0
-	for list: Array in [_bits, _rings, _flares, _numbers]:
+	for list: Array in [_bits, _rings, _flares, _numbers, _rocks]:
 		list.clear()
 
 
@@ -48,43 +79,83 @@ func sound(key: StringName) -> void:
 func _physics_process(delta: float) -> void:
 	_impact -= delta
 	queue_redraw()
+	_glow.queue_redraw()
 	if hitstop > 0.0:
 		hitstop -= delta
 		return
 	shake = maxf(0.0, shake - delta * 30.0)
-	zoom = maxf(0.0, zoom - delta * 0.28)
+	zoom = maxf(0.0, zoom - delta * 0.45)
 	for bit in _bits:
 		bit.at += bit.speed * delta
 		bit.speed.x *= pow(0.96, delta * 60.0)
+	for rock in _rocks:
+		rock.speed.y += 900.0 * delta
+		rock.at += rock.speed * delta
+		rock.angle += rock.spin * delta
+		if rock.at.y > rock.floor and rock.speed.y > 0.0:
+			rock.at.y = rock.floor
+			rock.speed *= Vector2(0.5, -0.3)
+			rock.spin *= 0.4
 	for number in _numbers:
 		number.at.y -= 40.0 * delta
 	for circle in _rings:
 		circle.size = lerpf(circle.size, circle.full_size, 1.0 - exp(-8.0 * delta))
-	for list: Array in [_bits, _rings, _flares, _numbers]:
+	for list: Array in [_bits, _rings, _flares, _numbers, _rocks]:
 		for item: Dictionary in list:
 			item.life -= delta
 		list.assign(list.filter(func(item: Dictionary) -> bool: return item.life > 0.0))
 
 
 ## Everything that happens when a strike lands.
-func hit(attacker: Captain, target: Node2D, damage: int, way: float, heavy: bool, point: Vector2, angle: float) -> void:
+func hit(attacker: Captain, target: Node2D, damage: int, way: float, heavy: bool, point: Vector2, angle: float, finisher := false, flurry := false) -> void:
 	var at := target.global_position
-	hitstop = 0.115 if heavy else 0.052
-	shake = maxf(shake, 7.5 if heavy else 3.2)
-	sound(&"heavy" if heavy else &"hit")
-	_numbers.append({at = at - Vector2(0, 70), text = str(damage), colour = Color("7ef9e5") if heavy else Color.WHITE, life = 0.8})
-	_flare(point, angle + randf_range(-0.18, 0.18), 130.0 if heavy else 62.0, 14.0 if heavy else 7.0, Color("ffefb0"), 0.32 if heavy else 0.24, false)
-	_spark(point, TEAL if heavy else Color("e9e4ff"), 13 if heavy else 9)
-	for i in 4 if heavy else 2:
-		_bits.append({at = point, speed = Vector2(way * randf_range(160, 340), randf_range(-90, 90)), life = 0.16, full = 0.16, colour = Color("7ef9e5"), size = 2.2, line = true})
+	hitstop = 0.17 if finisher else (0.1 if heavy else (0.022 if flurry else 0.052))
+	shake = maxf(shake, 13.0 if finisher else (7.5 if heavy else 3.2))
+	focus = point
+	sound(&"finisher" if finisher else (&"heavy" if heavy else &"hit"))
+	var colour := Color("ffd76a") if finisher else (Color("7ef9e5") if heavy else Color.WHITE)
+	_numbers.append({at = at - Vector2(randf_range(-14, 14) if flurry else 0.0, 74), text = str(damage), colour = colour, life = 1.1 if finisher else 0.8, size = 24 if finisher else (17 if heavy else 13)})
+	_flare(point, angle + randf_range(-0.18, 0.18), 170.0 if finisher else (130.0 if heavy else 62.0), 13.0 if finisher else (14.0 if heavy else 7.0), Color("ffefb0"), 0.15 if finisher else (0.32 if heavy else 0.24), false)
+	_spark(point, TEAL if heavy else Color("e9e4ff"), 30 if finisher else (13 if heavy else 7))
+	for i in 9 if finisher else (4 if heavy else 2):
+		_bits.append({at = point, speed = Vector2(way * randf_range(160, 420), randf_range(-120, 90)), life = 0.2, full = 0.2, colour = Color("7ef9e5"), size = 2.2, line = true})
 	if heavy:
 		_flare(point, 0.2, 58.0, 9.0, Color.WHITE, 0.3, true)
 		ring(point, 48.0, 0.24, TEAL)
 		_impact = 0.075
+		_big_impact = finisher
 		_impact_at = point
 		_attacker = attacker
 		_target = target
-		zoom = 0.05
+		zoom = maxf(zoom, 0.07)
+	if finisher:
+		_impact = 0.15
+		zoom = 0.4
+		slow_motion(0.3, 0.75)
+		ring(point, 110.0, 0.26, Color("ffd76a"))
+		ring(point, 72.0, 0.3, Color("c084fc"))
+		_break_ground(attacker.global_position + Vector2(way * 24.0, 0))
+
+
+## Rocks and a dust wave from the ground under a finisher.
+func _break_ground(at: Vector2) -> void:
+	var ground := at.y
+	if attacker_height() > 0.0:
+		ground += attacker_height()
+	ring(Vector2(at.x, ground - 2.0), 130.0, 0.45, Color("e9e4ff"), true)
+	for i in 14:
+		_rocks.append({at = Vector2(at.x + randf_range(-26, 26), ground - 2.0), floor = ground - 1.5, speed = Vector2(randf_range(-150, 150), randf_range(-330, -90)), angle = randf() * TAU, spin = randf_range(-14, 14), size = randf_range(1.5, 4.2), life = randf_range(0.7, 1.2)})
+	for side: float in [-1.0, 1.0]:
+		kick_dust(Vector2(at.x + side * 14.0, ground), side * 1.8, 9)
+
+
+## How high the attacker is above the ground below.
+func attacker_height() -> float:
+	if not is_instance_valid(_attacker):
+		return 0.0
+	var ray := PhysicsRayQueryParameters2D.create(_attacker.global_position - Vector2(0, 4), _attacker.global_position + Vector2(0, 400), 1)
+	var found := get_world_2d().direct_space_state.intersect_ray(ray)
+	return found.position.y - _attacker.global_position.y if found else 0.0
 
 
 func ring(at: Vector2, size: float, life: float, colour: Color, flat := false) -> void:
@@ -118,28 +189,43 @@ func _draw() -> void:
 	if _impact > 0.0 and is_instance_valid(_attacker) and is_instance_valid(_target):
 		_draw_impact()
 		return
-	for f in _flares:
-		_draw_flare(f)
 	for bit in _bits:
-		var colour: Color = bit.colour
-		colour.a *= clampf(bit.life / bit.full, 0.0, 1.0)
-		if bit.line:
-			draw_line(bit.at, bit.at - bit.speed * 0.03, colour, bit.size, true)
-		else:
+		if not bit.line:
+			var colour: Color = bit.colour
+			colour.a *= clampf(bit.life / bit.full, 0.0, 1.0)
 			draw_circle(bit.at, bit.size * 0.6, colour, true, -1.0, true)
-	for circle in _rings:
-		var colour: Color = circle.colour
-		colour.a = clampf(circle.life * 2.0, 0.0, 1.0)
-		draw_set_transform(circle.at, 0.0, Vector2(1.0, 0.18 if circle.flat else 1.0))
-		draw_arc(Vector2.ZERO, circle.size, 0.0, TAU, 48, colour, 3.0, true)
+	for rock in _rocks:
+		draw_set_transform(rock.at, rock.angle)
+		var s: float = rock.size
+		draw_colored_polygon([Vector2(-s, -s * 0.5), Vector2(s * 0.3, -s), Vector2(s, s * 0.2), Vector2(-s * 0.2, s * 0.8)], Color(0.2, 0.21, 0.27, clampf(rock.life * 3.0, 0.0, 1.0)))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
 	var font := ThemeDB.fallback_font
 	for number in _numbers:
 		var colour: Color = number.colour
 		colour.a = minf(1.0, number.life * 2.0)
 		var at: Vector2 = number.at - Vector2(30, 0)
-		draw_string_outline(font, at, number.text, HORIZONTAL_ALIGNMENT_CENTER, 60, 13, 3, Color(0.13, 0.14, 0.17, colour.a))
-		draw_string(font, at, number.text, HORIZONTAL_ALIGNMENT_CENTER, 60, 13, colour)
+		var size: int = number.size
+		draw_string_outline(font, at, number.text, HORIZONTAL_ALIGNMENT_CENTER, 60, size, 4, Color(0.13, 0.14, 0.17, colour.a))
+		draw_string(font, at, number.text, HORIZONTAL_ALIGNMENT_CENTER, 60, size, colour)
+
+
+## Light: flashes, sparks and rings.
+func _draw_glow() -> void:
+	if _impact > 0.0:
+		return
+	for f in _flares:
+		_draw_flare(f)
+	for bit in _bits:
+		if bit.line:
+			var colour: Color = bit.colour
+			colour.a *= clampf(bit.life / bit.full, 0.0, 1.0)
+			_glow.draw_line(bit.at, bit.at - bit.speed * 0.03, colour, bit.size, true)
+	for circle in _rings:
+		var colour: Color = circle.colour
+		colour.a = clampf(circle.life * 2.0, 0.0, 1.0)
+		_glow.draw_set_transform(circle.at, 0.0, Vector2(1.0, 0.18 if circle.flat else 1.0))
+		_glow.draw_arc(Vector2.ZERO, circle.size, 0.0, TAU, 48, colour, 3.0, true)
+	_glow.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 func _draw_flare(f: Dictionary) -> void:
@@ -147,30 +233,36 @@ func _draw_flare(f: Dictionary) -> void:
 	var length: float = f.length * (1.25 - 0.25 * k) * 0.5
 	var width: float = f.width * k * k * 0.5
 	var alpha := minf(1.0, k * 2.0)
-	draw_set_transform(f.at, f.angle)
+	_glow.draw_set_transform(f.at, f.angle)
 	_needle(length, width, Color(f.colour, alpha))
 	if f.star:
-		draw_set_transform(f.at, f.angle + PI / 2.0)
+		_glow.draw_set_transform(f.at, f.angle + PI / 2.0)
 		_needle(length * 0.6, width, Color(f.colour, alpha))
 	else:
 		_needle(length * 0.7, width * 0.4, Color(1, 1, 1, alpha))
-	draw_set_transform_matrix(Transform2D.IDENTITY)
+	_glow.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
 func _needle(length: float, width: float, colour: Color) -> void:
-	draw_primitive([Vector2(-length, 0), Vector2(0, -width), Vector2(length, 0), Vector2(0, width)], [colour, colour, colour, colour], PackedVector2Array())
+	_glow.draw_primitive([Vector2(-length, 0), Vector2(0, -width), Vector2(length, 0), Vector2(0, width)], [colour, colour, colour, colour], PackedVector2Array())
 
 
 ## The one-moment picture on big hits: black background, speed lines and two silhouettes.
+## Finishers flip to a bright picture halfway.
 func _draw_impact() -> void:
-	draw_rect(Rect2(_impact_at - Vector2(3000, 3000), Vector2(6000, 6000)), Color("0c0e1a"))
-	for i in 58:
+	var bright := _big_impact and _impact < 0.07
+	draw_rect(Rect2(_impact_at - Vector2(3000, 3000), Vector2(6000, 6000)), Color("d9cff5") if bright else Color("0c0e1a"))
+	for i in 58 if not _big_impact else 90:
 		var way := Vector2.from_angle(randf() * TAU)
-		var teal := i < 36
-		var start := randf_range(20, 46) if teal else randf_range(32, 70)
-		draw_line(_impact_at + way * start, _impact_at + way * 1400.0, TEAL if teal else Color("f8fafc"), 2.2 if teal else 1.4, true)
-	_silhouette(_attacker.figure, Color("f8fafc"), TEAL)
-	_silhouette(_target.get_node(^"Stickman") as Stickman, Color("ff6b7a"), Color.WHITE)
+		var first := i % 5 < 3
+		var start := randf_range(20, 46) if first else randf_range(32, 70)
+		var colour := TEAL if first else Color("f8fafc")
+		if bright:
+			colour = Color("4c2f7d") if first else Color("0c0e1a")
+		var side := way.orthogonal() * (randf_range(3, 9) if _big_impact else randf_range(1.5, 3.5))
+		draw_primitive([_impact_at + way * start, _impact_at + way * 700.0 + side * 3.0, _impact_at + way * 700.0 - side * 3.0], [colour, colour, colour], PackedVector2Array())
+	_silhouette(_attacker.figure, Color("0c0e1a") if bright else Color("f8fafc"), TEAL)
+	_silhouette(_target.get_node(^"Stickman") as Stickman, Color("e23d57") if bright else Color("ff6b7a"), Color.WHITE)
 
 
 func _silhouette(figure: Stickman, colour: Color, rim: Color) -> void:

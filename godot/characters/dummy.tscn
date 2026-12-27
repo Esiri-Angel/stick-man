@@ -16,7 +16,15 @@ position = Vector2(0, -28)
 shape = SubResource("shape")
 
 [node name="Stickman" parent="." instance=ExtResource("2")]
-shirt = Color(0.56, 0.58, 0.65, 1)
+skin = Color(0.36, 0.38, 0.45, 1)
+shirt = Color(0.6, 0.62, 0.69, 1)
+shirt_dark = Color(0.49, 0.51, 0.58, 1)
+trousers = Color(0.47, 0.49, 0.56, 1)
+trousers_dark = Color(0.39, 0.41, 0.48, 1)
+shoe = Color(0.68, 0.7, 0.76, 1)
+shoe_dark = Color(0.54, 0.56, 0.62, 1)
+belt = Color(0.33, 0.35, 0.42, 1)
 outline = Color(0, 0, 0, 0)
+eye = Color(0, 0, 0, 0)
 has_scarf = false
 has_wraps = false

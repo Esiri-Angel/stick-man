@@ -3,6 +3,8 @@ extends Node2D
 
 const SPEEDS := {"normal": 1.0, "half": 0.5, "slow": 0.2}
 const ROOM := 1600
+## Words for long combos: hits needed, word, colour.
+const RANKS := [[5, "NICE", "7ef9e5"], [10, "GREAT", "c084fc"], [15, "EPIC", "ffd76a"], [25, "LEGENDARY", "ff7a86"]]
 
 var _speed := 0
 var _hits := 0
@@ -34,6 +36,11 @@ func _physics_process(delta: float) -> void:
 		_trail_time -= delta
 	%Moves.text = "  ›  ".join(_trail) if _trail_time > 0.0 else ""
 	%Hits.text = "%d hits" % _hits if _hits > 1 else ""
+	%Rank.text = _rank()[1]
+	%Rank.modulate = Color(_rank()[2])
+	for label: Label in [%Hits, %Rank]:
+		label.pivot_offset = label.size / 2.0
+		label.scale = label.scale.lerp(Vector2.ONE, 1.0 - exp(-12.0 * delta / Engine.time_scale))
 
 
 func _on_move_started(title: String) -> void:
@@ -47,7 +54,19 @@ func _on_move_started(title: String) -> void:
 
 func _on_hit_landed() -> void:
 	_hits += 1
-	_hit_time = 1.45
+	_hit_time = 1.6
+	%Hits.scale = Vector2.ONE * 1.35
+	for rank: Array in RANKS:
+		if rank[0] == _hits:
+			%Rank.scale = Vector2.ONE * 2.2
+
+
+func _rank() -> Array:
+	var best := [0, "", "ffffff"]
+	for rank: Array in RANKS:
+		if _hits >= rank[0]:
+			best = rank
+	return best
 
 
 func _change_speed() -> void:
@@ -57,9 +76,7 @@ func _change_speed() -> void:
 func _set_speed(index: int) -> void:
 	_speed = index
 	var title: String = SPEEDS.keys()[index]
-	# More, smaller steps keep slow motion smooth.
-	Engine.time_scale = SPEEDS[title]
-	Engine.physics_ticks_per_second = roundi(60.0 / Engine.time_scale)
+	Effects.base_speed = SPEEDS[title]
 	%Speed.text = "Speed: " + title
 
 
@@ -82,8 +99,7 @@ func _reset() -> void:
 
 
 func _exit_tree() -> void:
-	Engine.time_scale = 1.0
-	Engine.physics_ticks_per_second = 60
+	Effects.base_speed = 1.0
 	if not dummy.is_inside_tree():
 		dummy.queue_free()
 

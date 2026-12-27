@@ -38,8 +38,13 @@ const BONES: Dictionary[StringName, NodePath] = {
 @export var trousers_dark := Color("24242b")
 @export var shoe := Color("ecebf3")
 @export var shoe_dark := Color("c4c3cf")
-@export var outline := Color("e6dcff8c")
+@export var belt := Color("0f8f86")
+## Light along the upper edge.
+@export var outline := Color("d9cff5")
+## Dark line around the whole figure.
+@export var ink := Color("15131f")
 @export var eye := Color("f8fafc")
+@export var eye_glow := Color("7ef9e5")
 @export_group("Clothes")
 @export var has_scarf := true
 @export var scarf := Color("34d399")
@@ -70,6 +75,8 @@ var _blend_time := 0.0
 var _blend_age := 0.0
 var _tumble := Vector2.ZERO
 var _clock := 0.0
+var _cloth: Array[PackedVector2Array] = []
+var _cloth_before: Array[PackedVector2Array] = []
 
 @onready var body: Node2D = $Body
 @onready var hip: Node2D = $Body/Hip
@@ -87,6 +94,7 @@ func _process(_delta: float) -> void:
 	if Engine.is_editor_hint():
 		if _bones.is_empty():
 			_find_bones()
+		_hang_cloth()
 		queue_redraw()
 
 
@@ -131,6 +139,7 @@ func advance(delta: float, speed := 1.0) -> void:
 		body.position = middle - middle.rotated(angle) + Vector2(0, 33.0 * smoothstep(0.55, 1.0, u))
 	if _blend_age < _blend_time and not _from.is_empty():
 		_write_blend(1.0 - pow(1.0 - _blend_age / _blend_time, 3.0))
+	_move_cloth(delta)
 	queue_redraw()
 
 
@@ -141,6 +150,10 @@ func length_of(anim: StringName) -> float:
 ## Time of a named marker on a move, such as "hit" or "link". Markers can be dragged in the editor.
 func marker(anim: StringName, marker_name: StringName) -> float:
 	return player.get_animation(anim).get_marker_time(marker_name)
+
+
+func has_marker(anim: StringName, marker_name: StringName) -> bool:
+	return player.get_animation(anim).has_marker(marker_name)
 
 
 ## The pose on screen, as plain numbers.
@@ -219,84 +232,182 @@ func _draw() -> void:
 
 ## Draw the figure on any canvas. `one_colour` paints a silhouette when it is not see-through.
 func paint(canvas: CanvasItem, j: Dictionary[StringName, Vector2], xf: Transform2D, one_colour := Color(0, 0, 0, 0), rim := outline) -> void:
+	var plain := one_colour.a > 0.0
+	if ink.a > 0.0 and not plain:
+		_paint_cloth(canvas, xf.origin, ink, true, 0.9)
+		canvas.draw_set_transform_matrix(xf)
+		_paint_body(canvas, j, ink, true, 0.9)
 	if rim.a > 0.0:
-		canvas.draw_set_transform_matrix(Transform2D(0.0, Vector2(-1.15, -1.05)) * xf)
-		_paint_body(canvas, j, rim, true)
+		canvas.draw_set_transform_matrix(Transform2D(0.0, Vector2(-0.9, -0.9)) * xf)
+		_paint_body(canvas, j, rim, true, 0.2)
+	_paint_cloth(canvas, xf.origin, one_colour, plain, 0.0)
 	canvas.draw_set_transform_matrix(xf)
-	_paint_body(canvas, j, one_colour, one_colour.a > 0.0)
+	_paint_body(canvas, j, one_colour, plain, 0.0)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-func _paint_body(c: CanvasItem, j: Dictionary[StringName, Vector2], only: Color, plain: bool) -> void:
+func _paint_body(c: CanvasItem, j: Dictionary[StringName, Vector2], only: Color, plain: bool, grow: float) -> void:
 	var pick := func(colour: Color) -> Color: return only if plain else colour
-	var across := Vector2(-j.up.y, j.up.x)
-	if has_scarf and not plain:
-		_paint_scarf_tails(c, j, across)
-	_paint_arm(c, j.shoulder, j.elbow_b, j.hand_b, pick.call(shirt_dark), pick.call(skin))
-	_paint_leg(c, j.hip, j.knee_b, j.ankle_b, j.toe_b, pick.call(trousers_dark), pick.call(shoe_dark))
-	var bend := j.mid * 2.0 - (j.hip + j.neck) * 0.5
-	var last := j.hip
-	for i in range(1, 9):
-		var t := i / 8.0
-		var next := j.hip.lerp(bend, t).lerp(bend.lerp(j.neck, t), t)
-		_limb(c, last, next, 3.7, pick.call(shirt))
-		last = next
-	_paint_leg(c, j.hip, j.knee_f, j.ankle_f, j.toe_f, pick.call(trousers), pick.call(shoe))
-	c.draw_circle(j.head, 6.6, pick.call(skin), true, -1.0, true)
+	var front := Vector2(-j.up.y, j.up.x)
+	_paint_arm(c, j.shoulder, j.elbow_b, j.hand_b, shirt_dark, true, only, plain, grow)
+	_paint_leg(c, j.hip, j.knee_b, j.ankle_b, j.toe_b, trousers_dark, shoe_dark, only, plain, grow)
+	# Jacket: narrow waist, broad chest.
+	var chest := j.shoulder - j.up * 0.6
+	_part(c, j.hip, j.mid, 3.7 + grow, 4.1 + grow, pick.call(shirt_dark))
+	_part(c, j.mid, chest, 4.1 + grow, 5.2 + grow, pick.call(shirt_dark))
 	if not plain:
-		var at := j.head + Vector2(3.1, -0.4)
-		var tilt := j.look.angle() * 0.45
+		_part(c, j.hip + front * 0.9, j.mid + front * 0.9, 2.8, 3.2, shirt)
+		_part(c, j.mid + front * 0.9, chest + front * 0.8, 3.2, 4.3, shirt)
+		_part(c, j.hip + front * 3.0, j.neck + front * 2.2, 0.8, 1.1, skin)
+	_paint_leg(c, j.hip, j.knee_f, j.ankle_f, j.toe_f, trousers, shoe, only, plain, grow)
+	if not plain:
+		var across := Vector2(1, 0).rotated((j.mid - j.hip).angle() + PI / 2.0)
+		_part(c, j.hip - across * 3.0 + j.up, j.hip + across * 3.0 + j.up, 1.5, 1.5, belt)
+		_part(c, j.hip + across * 2.4 + j.up * 1.2, j.hip + across * 3.2 + j.up * 0.4, 1.0, 1.0, belt.lightened(0.35))
+	_part(c, j.shoulder, j.head, 2.3 + grow, 2.1 + grow, pick.call(skin))
+	_paint_head(c, j, only, plain, grow)
+	_paint_arm(c, j.shoulder, j.elbow_f, j.hand_f, shirt, false, only, plain, grow)
+
+
+func _paint_head(c: CanvasItem, j: Dictionary[StringName, Vector2], only: Color, plain: bool, grow: float) -> void:
+	var down := Vector2(-j.look.y, j.look.x)
+	_part(c, j.head - down * 0.7, j.head + down * 1.1 + j.look * 0.5, 6.7 + grow, 5.9 + grow, only if plain else skin)
+	if plain:
+		return
+	c.draw_arc(j.head - down * 0.4, 5.0, j.look.angle() - 2.5, j.look.angle() - 1.2, 10, skin.lightened(0.24), 1.3, true)
+	if eye.a > 0.0:
+		var at := j.head + j.look * 2.2
+		c.draw_circle(at + j.look * 1.6, 3.6, Color(eye_glow, 0.28), true, -1.0, true)
 		var points := PackedVector2Array()
-		for p: Vector2 in [Vector2(-2.6, -1.3), Vector2(2.7, -0.2), Vector2(1.8, 1.5), Vector2(-2.1, 1.0)]:
-			points.append(at + p.rotated(tilt))
+		for p: Vector2 in [Vector2(-2.4, -2.1), Vector2(4.4, -0.5), Vector2(3.3, 1.9), Vector2(-0.7, 1.4)]:
+			points.append(at + j.look * p.x + down * p.y)
 		c.draw_colored_polygon(points, eye)
-		if has_scarf:
-			_limb(c, j.neck - across * 4.5 + Vector2(0, 0.5), j.neck + across * 4.5 + Vector2(0, 1.5), 4.2, scarf)
-			_limb(c, j.neck - across * 3.8 + Vector2(0, 2.2), j.neck + across * 3.6 + Vector2(0, 2.8), 2.3, scarf_dark)
-	_paint_arm(c, j.shoulder, j.elbow_f, j.hand_f, pick.call(shirt), pick.call(skin))
-	if has_wraps and not plain:
-		for side: String in ["b", "f"]:
-			var elbow := j[StringName("elbow_" + side)]
-			var hand := j[StringName("hand_" + side)]
-			_limb(c, elbow.lerp(hand, 0.55), elbow.lerp(hand, 0.88), 3.7, wraps)
+		points.append(points[0])
+		c.draw_polyline(points, eye, 0.5, true)
+	if has_scarf:
+		var front := Vector2(-j.up.y, j.up.x)
+		_part(c, j.neck - front * 3.6 + j.up * 0.4, j.neck + front * 3.9 - j.up * 0.6, 2.5, 2.3, scarf)
+		_part(c, j.neck - front * 3.0 - j.up * 1.6, j.neck + front * 3.0 - j.up * 2.2, 1.0, 1.0, scarf_dark)
 
 
-func _paint_arm(c: CanvasItem, from: Vector2, elbow: Vector2, hand: Vector2, sleeve: Color, bare: Color) -> void:
-	var cuff := from.lerp(elbow, 0.6)
-	_limb(c, cuff, elbow, 3.1, bare)
-	_limb(c, elbow, hand, 3.1, bare)
-	_limb(c, from, cuff, 3.4, sleeve)
-	c.draw_circle(hand, 2.5, bare, true, -1.0, true)
+func _paint_arm(c: CanvasItem, from: Vector2, elbow: Vector2, hand: Vector2, sleeve: Color, far: bool, only: Color, plain: bool, grow: float) -> void:
+	if plain:
+		_part(c, from, elbow, 3.2 + grow, 2.4 + grow, only)
+		_part(c, elbow, hand, 2.3 + grow, 2.4 + grow, only)
+		c.draw_circle(hand, 3.0 + grow, only, true, -1.0, true)
+		return
+	var tape := wraps.darkened(0.28) if far else wraps
+	_part(c, elbow, hand, 2.2, 1.9, skin)
+	_part(c, from, elbow, 3.2, 2.5, sleeve)
+	if not far:
+		_part(c, from + Vector2(-0.6, -0.8), from.lerp(elbow, 0.7) + Vector2(-0.5, -0.5), 1.5, 1.0, sleeve.lightened(0.18))
+	if has_wraps:
+		_part(c, elbow.lerp(hand, 0.42), hand, 2.3, 2.3, tape)
+		c.draw_circle(hand, 3.0, tape, true, -1.0, true)
+		var side := (hand - elbow).normalized().orthogonal() * 2.1
+		for t: float in [0.52, 0.7, 0.88]:
+			var at := elbow.lerp(hand, t)
+			c.draw_line(at - side, at + side, tape.darkened(0.35), 0.6, true)
+	else:
+		c.draw_circle(hand, 3.0, skin, true, -1.0, true)
 
 
-func _paint_leg(c: CanvasItem, from: Vector2, knee: Vector2, ankle: Vector2, toe: Vector2, cloth: Color, boot: Color) -> void:
-	_limb(c, from, knee, 3.3, cloth)
-	_limb(c, knee, ankle, 3.3, cloth)
-	_limb(c, ankle - toe, ankle + toe * 4.6, 3.4, boot)
+func _paint_leg(c: CanvasItem, from: Vector2, knee: Vector2, ankle: Vector2, toe: Vector2, cloth: Color, boot: Color, only: Color, plain: bool, grow: float) -> void:
+	var top := knee.lerp(ankle, 0.46)
+	_part(c, from, knee, 3.9 + grow, 2.9 + grow, only if plain else cloth)
+	_part(c, knee, top, 2.9 + grow, 2.6 + grow, only if plain else cloth)
+	_part(c, top, ankle, 2.8 + grow, 2.4 + grow, only if plain else boot)
+	_part(c, ankle - toe * 1.0, ankle + toe * 4.9, 2.3 + grow, 1.7 + grow, only if plain else boot)
+	if plain:
+		return
+	_part(c, from + Vector2(-0.5, -0.4), from.lerp(knee, 0.8) + Vector2(-0.6, -0.4), 1.7, 1.1, cloth.lightened(0.12))
+	var side := (ankle - knee).normalized().orthogonal() * 2.7
+	c.draw_line(top - side, top + side, belt, 1.3, true)
+	var under := Vector2(-toe.y, toe.x) * 1.9
+	c.draw_line(ankle - toe * 2.6 + under, ankle + toe * 5.6 + under, boot.darkened(0.5), 1.1, true)
 
 
-func _paint_scarf_tails(c: CanvasItem, j: Dictionary[StringName, Vector2], across: Vector2) -> void:
-	var blow := -minf(18.0, absf(wind) * 0.035) - 4.0
-	var w1 := sin(_clock * 13.0 + position.x * 0.04) * 2.8
-	var w2 := cos(_clock * 10.0 + position.x * 0.05) * 3.4
-	var n := j.neck
-	_curve(c, n + Vector2(-across.x * 2.0, 1), n + Vector2(blow * 0.6 - 4.0, 4.0 + w1), n + Vector2(blow * 1.3 - 11.0, 9.0 + w2), 3.6, scarf_dark)
-	_curve(c, n + Vector2(-across.x * 1.5, 0.5), n + Vector2(blow * 0.5 - 3.0, 1.0 - w1 * 0.8), n + Vector2(blow * 1.15 - 9.0, 4.0 - w2 * 0.8), 3.1, scarf)
+## A rounded limb that can be thicker at one end.
+func _part(c: CanvasItem, a: Vector2, b: Vector2, wide_a: float, wide_b: float, colour: Color) -> void:
+	var side := (b - a).normalized().orthogonal()
+	var one := colour
+	c.draw_primitive([a + side * wide_a, b + side * wide_b, b - side * wide_b, a - side * wide_a], [one, one, one, one], PackedVector2Array())
+	if colour.a > 0.99:
+		c.draw_line(a + side * wide_a, b + side * wide_b, colour, 0.7, true)
+		c.draw_line(a - side * wide_a, b - side * wide_b, colour, 0.7, true)
+	c.draw_circle(a, wide_a, colour, true, -1.0, true)
+	c.draw_circle(b, wide_b, colour, true, -1.0, true)
 
 
-func _curve(c: CanvasItem, a: Vector2, b: Vector2, d: Vector2, width: float, colour: Color) -> void:
-	var last := a
-	for i in range(1, 9):
-		var t := i / 8.0
-		var next := a.lerp(b, t).lerp(b.lerp(d, t), t)
-		_limb(c, last, next, width, colour)
-		last = next
+# ---------- cloth: the scarf and the belt ends hang, swing and trail behind ----------
+
+func _cloth_roots() -> Array[Vector2]:
+	var j := solve(read_pose())
+	var xf := figure_transform()
+	var front := Vector2(-j.up.y, j.up.x)
+	return [xf * (j.neck - front * 3.4), xf * (j.neck - front * 2.4 - j.up * 1.4), xf * (j.hip - front * 3.2), xf * (j.hip - front * 2.4)]
 
 
-func _limb(c: CanvasItem, a: Vector2, b: Vector2, width: float, colour: Color) -> void:
-	c.draw_line(a, b, colour, width, true)
-	c.draw_circle(a, width * 0.5, colour, true, -1.0, true)
-	c.draw_circle(b, width * 0.5, colour, true, -1.0, true)
+## Points are kept in world positions so the cloth is left behind when the body moves.
+func _hang_cloth() -> void:
+	_cloth.clear()
+	_cloth_before.clear()
+	var roots := _cloth_roots()
+	for r in roots.size():
+		var line := PackedVector2Array()
+		var amount := 11 if r < 2 else 5
+		for i in amount:
+			line.append(global_position + roots[r] + Vector2(-facing * (2.6 if r < 2 else 0.8), 2.2 + r * 0.3) * i)
+		_cloth.append(line)
+		_cloth_before.append(line.duplicate())
+
+
+func _move_cloth(delta: float) -> void:
+	if not has_scarf or delta <= 0.0:
+		return
+	var roots := _cloth_roots()
+	if _cloth.is_empty() or _cloth[0][0].distance_to(global_position + roots[0]) > 90.0:
+		_hang_cloth()
+	for r in _cloth.size():
+		var line := _cloth[r]
+		var before := _cloth_before[r]
+		var gap := 3.9 if r < 2 else 3.0
+		var drag := pow(0.05, delta)
+		for i in range(1, line.size()):
+			var here := line[i]
+			var flutter := sin(_clock * 9.0 - i * 0.8 + r * 1.7) * (60.0 + absf(wind) * 1.6) * i / line.size()
+			var push := Vector2(-facing * (170.0 if r < 2 else 40.0), 330.0 + flutter)
+			line[i] = here + (here - before[i]) * drag + push * delta * delta
+			before[i] = here
+		line[0] = global_position + roots[r]
+		for pass_number in 8:
+			for i in range(1, line.size()):
+				var link := line[i] - line[i - 1]
+				var off := link * (1.0 - gap / maxf(link.length(), 0.01))
+				if i == 1:
+					line[i] -= off
+				else:
+					line[i] -= off * 0.5
+					line[i - 1] += off * 0.5
+		_cloth[r] = line
+		_cloth_before[r] = before
+
+
+func _paint_cloth(c: CanvasItem, at: Vector2, only: Color, plain: bool, grow: float) -> void:
+	if not has_scarf:
+		return
+	if _cloth.is_empty():
+		_hang_cloth()
+	c.draw_set_transform_matrix(Transform2D(0.0, at - global_position))
+	for r: int in [3, 2, 1, 0]:
+		var line := _cloth[r]
+		var colour: Color = [scarf, scarf_dark, belt, belt.darkened(0.25)][r]
+		for i in range(1, line.size()):
+			var t := float(i) / (line.size() - 1)
+			var fat := lerpf(2.5, 0.9, t * t) if r < 2 else lerpf(1.3, 0.7, t)
+			# Folds catch the light as the cloth turns.
+			var fold := 0.10 * sin((line[i] - line[i - 1]).angle() * 2.0 + i)
+			_part(c, line[i - 1], line[i], fat + grow, fat + grow, only if plain else (colour.lightened(fold) if fold > 0.0 else colour.darkened(-fold)))
 
 
 func _write_blend(w: float) -> void:

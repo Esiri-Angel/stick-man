@@ -37,7 +37,7 @@ position = Vector2(800, 0)
 position = Vector2(630, 0)
 
 [node name="Camera" type="Camera2D" parent="." node_paths=PackedStringArray("target")]
-position = Vector2(700, -120)
+position = Vector2(700, -96)
 process_callback = 0
 limit_left = 0
 limit_right = 1600
@@ -86,18 +86,35 @@ text = "Reset"
 unique_name_in_owner = true
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 62.0
-offset_bottom = 84.0
+offset_top = 46.0
+offset_bottom = 68.0
 theme_override_font_sizes/font_size = 13
 horizontal_alignment = 1
 
 [node name="Hits" type="Label" parent="Screen"]
 unique_name_in_owner = true
-anchors_preset = 10
+anchors_preset = 1
+anchor_left = 1.0
 anchor_right = 1.0
-offset_top = 82.0
-offset_bottom = 114.0
-theme_override_font_sizes/font_size = 22
+offset_left = -170.0
+offset_top = 74.0
+offset_right = -20.0
+offset_bottom = 108.0
+theme_override_font_sizes/font_size = 26
+horizontal_alignment = 1
+
+[node name="Rank" type="Label" parent="Screen"]
+unique_name_in_owner = true
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -170.0
+offset_top = 104.0
+offset_right = -20.0
+offset_bottom = 130.0
+theme_override_font_sizes/font_size = 20
+theme_override_constants/outline_size = 5
+theme_override_colors/font_outline_color = Color(0.08, 0.07, 0.12, 1)
 horizontal_alignment = 1
 
 [node name="Keys" type="Label" parent="Screen"]
@@ -109,5 +126,5 @@ anchor_bottom = 1.0
 offset_top = -32.0
 offset_bottom = -10.0
 theme_override_font_sizes/font_size = 12
-text = "A / D run     W or Space jump     J punch     K kick     L dodge"
+text = "A / D run     W or Space jump     J punch     K kick     L dodge     Jump + K bicycle kick"
 horizontal_alignment = 1
