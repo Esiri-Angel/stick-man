@@ -6,9 +6,9 @@ class_name WeaponArt
 const DARK := Color("2c253c")
 const WOOD := Color("6b4a33")
 const LONG: Dictionary[StringName, float] = {
-	&"katana": 37.0, &"dual": 21.0, &"staff": 34.0, &"sai": 19.0, &"fans": 19.0, &"axes": 24.0, &"sickle": 21.0,
+	&"katana": 37.0, &"dual": 21.0, &"staff": 34.0, &"sai": 19.0, &"fans": 19.0, &"axes": 24.0, &"sickle": 21.0, &"machete": 27.0,
 }
-const PAIRED: Array[StringName] = [&"dual", &"sai", &"fans", &"axes", &"sickle"]
+const PAIRED: Array[StringName] = [&"dual", &"sai", &"fans", &"axes", &"sickle", &"machete"]
 
 
 ## The end that hits.
@@ -60,6 +60,8 @@ static func paint(c: CanvasItem, j: Dictionary[StringName, Vector2], weapon: Dic
 			_fan(brush, metal.darkened(0.25) if back else metal)
 		&"axes":
 			_axe(brush, metal)
+		&"machete":
+			_machete(brush, metal)
 		&"nunchaku":
 			_nunchucks(brush, j, metal)
 		&"sickle":
@@ -70,6 +72,11 @@ static func paint(c: CanvasItem, j: Dictionary[StringName, Vector2], weapon: Dic
 				var ball := hand + dir * j.line.x
 				brush.dot(ball, 4.6, Color("4b5263"))
 				brush.dot(ball + Vector2(-1.3, -1.5), 1.5, metal)
+				if not plain:
+					# Ice spikes on the ball.
+					for i in 6:
+						var way := Vector2.from_angle(i * TAU / 6.0 + dir.angle())
+						brush.bar_at(ball + way * 4.0, ball + way * 7.6, 1.4, 0.2, metal.lightened(0.35))
 		&"rope":
 			_line(brush, j, metal, 0.8)
 			var from := hand + dir * j.line.x
@@ -109,6 +116,18 @@ static func _staff(b: Brush, metal: Color, maul: bool) -> void:
 		b.bar(Vector2(0, ends[0]), Vector2(0, ends[1]), 2.3, 2.3, metal)
 	if not b.plain:
 		b.bar(Vector2(0.7, -14), Vector2(0.7, 23), 0.4, 0.4, metal.lightened(0.2))
+
+
+static func _machete(b: Brush, metal: Color) -> void:
+	b.bar(Vector2(0, -7), Vector2(0, 3), 1.7, 1.6, DARK)
+	b.bar(Vector2(-2.6, 3.6), Vector2(2.6, 3.6), 1.0, 1.0, Color("d8b45a"))
+	# Straight back, a belly that swells toward the tip, and a clipped point.
+	b.shape(PackedVector2Array([Vector2(1.8, 4), Vector2(2.2, 20), Vector2(0.6, 27.5), Vector2(-3.8, 24.5), Vector2(-5.4, 19), Vector2(-4.0, 12), Vector2(-2.0, 4)]), Color("4d4a5c"))
+	if not b.plain:
+		b.shape(PackedVector2Array([Vector2(0.6, 27.5), Vector2(-3.8, 24.5), Vector2(-5.4, 19), Vector2(-4.0, 12), Vector2(-2.0, 4), Vector2(-0.6, 4), Vector2(-2.0, 12), Vector2(-3.0, 19), Vector2(-1.6, 23.4)]), metal)
+		b.path(PackedVector2Array([Vector2(0.6, 27.5), Vector2(-3.8, 24.5), Vector2(-5.4, 19), Vector2(-4.0, 12), Vector2(-2.0, 4)]), 1.0, Color("ffe9a8"))
+		for y: float in [8.0, 11.0]:
+			b.dot(b.at(Vector2(0.7, y)), 0.7, Color("2c253c"))
 
 
 static func _sai(b: Brush, metal: Color) -> void:
@@ -196,10 +215,30 @@ static func _shine(b: Brush, power: StringName, kind: StringName, clock: float) 
 				points.append(Vector2(sin(clock * 31.0 + i * 2.7) * 3.6 - i * 0.4, 7.0 + i * 5.6))
 			b.path(points, 1.3, Color("83d9ff"))
 		&"ember":
+			if kind == &"machete":
+				for i in 6:
+					var up := fposmod(clock * 2.4 + i * 0.17, 1.0)
+					var from := b.at(Vector2(-2.5, 8.0 + i * 3.4)) + Vector2(sin(clock * 8.0 + i * 2.0) * 1.6, -up * 10.0)
+					b.dot(from, 1.6 * (1.0 - up) + 0.2, Color("fff0a3") if i % 2 else Color("ff7a3a"))
+				return
 			for i in 5:
 				var t := fposmod(clock * 2.2 + i * 0.21, 1.0)
 				var at := b.at(Vector2(sin(i * 2.4) * 8.0, 32)) + Vector2(sin(clock * 9.0 + i) * 1.5, -3.0 - t * 13.0)
 				b.dot(at, 2.7 * (1.0 - t) + 0.5, Color("fff0a3") if i % 2 else Color("ff874a"))
+		&"frost":
+			# Cold mist sinks from the blade.
+			for i in 5:
+				var t := fposmod(clock * 0.9 + i * 0.2, 1.0)
+				var at := b.at(Vector2(-8.0 + i * 1.5, 18)) + Vector2(sin(clock * 3.0 + i * 1.9) * 5.0, t * 14.0)
+				b.dot(at, 1.3 * (1.0 - t) + 0.2, Color(0.88, 0.98, 1.0, 1.0 - t))
+		&"gale":
+			for i in 2:
+				var turn := clock * 7.0 + i * PI
+				b.c.draw_arc(b.at(Vector2(0, 12)), 13.0 + i * 3.0, turn, turn + 1.3, 10, Color(1, 1, 1, 0.45), 1.1, true)
+		&"quake":
+			for i in 3:
+				var turn := clock * 2.6 + i * TAU / 3.0
+				b.dot(b.at(Vector2(6, 17)) + Vector2(cos(turn) * 12.0, sin(turn) * 5.0), 1.5 - i * 0.25, Color("b08a5e"))
 		&"glass", &"chime":
 			var t := fposmod(clock * 0.9, 1.6)
 			if t < 1.0:

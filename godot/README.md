@@ -38,7 +38,15 @@ Each kind of weapon has its own way of standing, running and fighting. Punch use
 - **Punch in the air:** the weapon's diving attack.
 - **Air combo:** after a strike that throws the enemy up, press Jump and keep attacking.
 
-Some weapons have a power: lightning, fire, shocks, shards, gusts of wind, a ringing wave or a shaking floor.
+Some weapons have an element. The weapon list shows which:
+
+- **Fire (Cinder Maul, Wildfire Machetes):** sets enemies alight. The machetes' big hits send flames along the ground.
+- **Ice (Moon Chain Sickle):** every touch slows the enemy until they freeze solid. The combo's ending shatters the ice for extra damage.
+- **Air (Storm Fans):** big hits call a tornado that lifts the enemy.
+- **Earth (Foundry Axes):** big hits make stone spikes burst out of the ground.
+- **Lightning (Midnight Katana, Copper Twins):** bolts and shocks.
+
+The chain sickle and the machetes have their own longer combos, with six or seven strikes each.
 
 ## Change things
 | I want to change | Open |
@@ -51,4 +59,5 @@ Some weapons have a power: lightning, fire, shocks, shards, gusts of wind, a rin
 | How a weapon move looks | The same AnimationPlayer: the weapon moves are in the **armed** list |
 | How a weapon is drawn | `weapons/weapon_art.gd` |
 | Captain's colours | `characters/captain.tscn`, click **Stickman**, look at the Inspector |
-| Sparks, shake, impact picture | `room/effects.gd` |
+| Sparks, shake, impact picture, flames, spikes, tornado | `room/effects.gd` |
+| How long the ice lasts | `FREEZE_TIME` in `characters/dummy.gd` |

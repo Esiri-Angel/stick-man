@@ -18,7 +18,7 @@ func _ready() -> void:
 	var grid := GridContainer.new()
 	grid.columns = COLUMNS
 	grid.add_theme_constant_override(&"h_separation", 6)
-	grid.add_theme_constant_override(&"v_separation", 6)
+	grid.add_theme_constant_override(&"v_separation", 5)
 	add_child(grid)
 	for weapon in Weapons.LIST:
 		grid.add_child(_make_button(weapon))
@@ -32,7 +32,7 @@ func show_held(weapon: Dictionary) -> void:
 
 func _make_button(weapon: Dictionary) -> Button:
 	var button := Button.new()
-	button.custom_minimum_size = Vector2(0, 62)
+	button.custom_minimum_size = Vector2(0, 50)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.toggle_mode = true
 	button.focus_mode = Control.FOCUS_NONE
@@ -52,6 +52,8 @@ func _make_button(weapon: Dictionary) -> Button:
 
 func _draw_button(button: Button, weapon: Dictionary) -> void:
 	var middle := button.size.y / 2.0
+	# Icons are drawn a little smaller so every weapon fits.
+	button.draw_set_transform(Vector2(2, middle * 0.2), 0.0, Vector2(0.8, 0.8))
 	if weapon.kind != &"none":
 		# A pair of hands holding the weapon diagonally.
 		var way := Vector2(1, -1).normalized()
@@ -78,6 +80,7 @@ func _draw_button(button: Button, weapon: Dictionary) -> void:
 		button.draw_circle(Vector2(28, middle), 10.0, Color("e4dccf"), true, -1.0, true)
 		for i in 3:
 			button.draw_line(Vector2(21, middle - 4 + i * 4), Vector2(35, middle - 4 + i * 4), Color("9b9387"), 1.0, true)
+	button.draw_set_transform(Vector2.ZERO)
 	var font := get_theme_default_font()
 	var words: PackedStringArray = (weapon.name as String).split(" ")
 	var last := words[-1]
@@ -85,8 +88,8 @@ func _draw_button(button: Button, weapon: Dictionary) -> void:
 	var lines := PackedStringArray([last])
 	if not words.is_empty():
 		lines.insert(0, " ".join(words))
-	var y := middle - 7.0 * (lines.size() - 1)
+	var y := middle - 6.5 * (lines.size() - 1)
 	for text in lines:
 		button.draw_string(font, Vector2(54, y), text, HORIZONTAL_ALIGNMENT_LEFT, button.size.x - 56, 12, Color("f1eff8"))
-		y += 14.0
-	button.draw_string(font, Vector2(54, y + 1), weapon.grade, HORIZONTAL_ALIGNMENT_LEFT, button.size.x - 56, 10, weapon.colour)
+		y += 13.0
+	button.draw_string(font, Vector2(54, y + 1), weapon.grade + (" · " + weapon.element if weapon.has("element") else ""), HORIZONTAL_ALIGNMENT_LEFT, button.size.x - 56, 10, weapon.colour)

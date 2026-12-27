@@ -8,20 +8,21 @@ class_name Weapons
 const LIST: Array[Dictionary] = [
 	{name = "Unarmed", kind = &"none", grade = "Basic", damage = 1.0, reach = 0.0, colour = Color("#e6dcff"), power = &"", about = "Bare hands and feet."},
 	{name = "Tinline Katana", kind = &"katana", grade = "Common", damage = 1.08, reach = 9.0, colour = Color("#c0d7df"), power = &"edge", about = "Passing Cut reaches farther."},
-	{name = "Midnight Katana", kind = &"katana", grade = "Rare", damage = 1.19, reach = 12.0, colour = Color("#91b9ff"), power = &"storm", about = "Every two seconds a strike calls lightning."},
+	{name = "Midnight Katana", kind = &"katana", grade = "Rare", damage = 1.19, reach = 12.0, colour = Color("#91b9ff"), power = &"storm", element = "Lightning", about = "Every two seconds a strike calls lightning."},
 	{name = "Harbor Twins", kind = &"dual", grade = "Common", damage = 1.11, reach = 5.0, colour = Color("#e7d5ff"), power = &"cross", about = "Both blades landing in one move hit much harder."},
 	{name = "Rope Dart", kind = &"rope", grade = "Rare", damage = 1.13, reach = 20.0, colour = Color("#ade6c2"), power = &"weight", about = "Hits with the tip are stronger."},
 	{name = "Iron Staff", kind = &"staff", grade = "Common", damage = 1.13, reach = 13.0, colour = Color("#f4cb93"), power = &"brace", about = "Made to break armour, which the dummy does not wear."},
 	{name = "Rainglass Katana", kind = &"katana", grade = "Rare", damage = 1.25, reach = 10.0, colour = Color("#82e1f5"), power = &"glass", about = "Bursts into shards of light on every cut."},
-	{name = "Copper Twins", kind = &"dual", grade = "Rare", damage = 1.21, reach = 8.0, colour = Color("#ffac69"), power = &"copper", about = "Every third hit sends out a shock."},
+	{name = "Copper Twins", kind = &"dual", grade = "Rare", damage = 1.21, reach = 8.0, colour = Color("#ffac69"), power = &"copper", element = "Lightning", about = "Every third hit sends out a shock."},
 	{name = "Silkglass Dart", kind = &"rope", grade = "Epic", damage = 1.27, reach = 20.0, colour = Color("#e2caff"), power = &"silk", about = "Snares the enemies it reels in."},
-	{name = "Cinder Maul", kind = &"staff", grade = "Epic", damage = 1.35, reach = 12.0, colour = Color("#fa816c"), power = &"ember", about = "Sets enemies on fire."},
+	{name = "Cinder Maul", kind = &"staff", grade = "Epic", damage = 1.35, reach = 12.0, colour = Color("#fa816c"), power = &"ember", element = "Fire", about = "Sets enemies on fire."},
 	{name = "Quiet Chime Katana", kind = &"katana", grade = "Mythic", damage = 1.42, reach = 14.0, colour = Color("#ffe6a1"), power = &"chime", about = "Crescent Cut and Cleave send out a ringing wave."},
 	{name = "Alley Nunchucks", kind = &"nunchaku", grade = "Common", damage = 1.1, reach = 9.0, colour = Color("#d99a5b"), power = &"rhythm", about = "Hits harder once your combo reaches 8."},
 	{name = "Rookery Sai", kind = &"sai", grade = "Common", damage = 1.1, reach = 8.0, colour = Color("#d3dceb"), power = &"opening", about = "Punishes enemies who are about to attack. The dummy never does."},
-	{name = "Storm Fans", kind = &"fans", grade = "Rare", damage = 1.14, reach = 9.0, colour = Color("#c3a6f2"), power = &"gale", about = "Heavy strikes blow a gust of wind."},
-	{name = "Foundry Axes", kind = &"axes", grade = "Rare", damage = 1.18, reach = 9.0, colour = Color("#c9d2e0"), power = &"quake", about = "Heavy strikes shake the ground."},
-	{name = "Moon Chain Sickle", kind = &"sickle", grade = "Rare", damage = 1.15, reach = 16.0, colour = Color("#a9b8d8"), power = &"crack", about = "The iron ball and the sickle strike together, and big hits shake the ground."},
+	{name = "Storm Fans", kind = &"fans", grade = "Rare", damage = 1.14, reach = 9.0, colour = Color("#c3a6f2"), power = &"gale", element = "Air", about = "Big hits call a tornado that lifts enemies off their feet."},
+	{name = "Foundry Axes", kind = &"axes", grade = "Rare", damage = 1.18, reach = 9.0, colour = Color("#c9d2e0"), power = &"quake", element = "Earth", about = "Big hits make stone spikes burst out of the ground."},
+	{name = "Moon Chain Sickle", kind = &"sickle", grade = "Rare", damage = 1.15, reach = 16.0, colour = Color("#9fe3ff"), power = &"frost", element = "Ice", about = "Every touch slows them down until they freeze solid. End the combo to shatter the ice."},
+	{name = "Wildfire Machetes", kind = &"machete", grade = "Epic", damage = 1.24, reach = 9.0, colour = Color("#ff8a3c"), power = &"ember", element = "Fire", about = "Sets enemies on fire. Big hits send flames along the ground."},
 ]
 
 ## The strikes of each kind. combos() below puts them in order.
@@ -123,12 +124,41 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 		},
 		air_chain = [&"ball_cast", &"ball_reel", &"harvest_rush", &"turning_reaper", &"moon_ring", &"ball_drop"],
 	},
+	&"machete": {
+		title = "Twin machetes", tip = "Wild double chops that never let up. Everything you hit catches fire.",
+		dash = &"ember_dash", counter = &"back_draft", air = &"falling_embers",
+		## This kind has its own, longer combos.
+		chains = {
+			&"punch": {
+				quick = [&"jungle_chop", &"brush_cutter", &"wild_dance", &"flint_strike", &"firewheel", &"sky_splitter"],
+				slow = [&"jungle_chop", &"brush_cutter", &"double_down", &"wildfire_rush", &"firewheel", &"phoenix_flip"],
+			},
+			&"punch_front": {
+				quick = [&"ember_dash", &"wildfire_rush", &"brush_cutter", &"firewheel", &"wild_dance", &"phoenix_flip"],
+				slow = [&"ember_dash", &"wildfire_rush", &"flint_strike", &"smoke_turn", &"wild_dance", &"inferno_rise"],
+			},
+			&"punch_back": {
+				quick = [&"back_draft", &"smoke_turn", &"double_down", &"wild_dance", &"flint_strike", &"inferno_rise"],
+				slow = [&"back_draft", &"smoke_turn", &"jungle_chop", &"firewheel", &"wildfire_rush", &"sky_splitter"],
+			},
+			&"mix": {
+				quick = [&"jungle_chop", &"front_kick", &"wild_dance", &"roundhouse", &"firewheel", &"sky_splitter"],
+				slow = [&"jungle_chop", &"front_kick", &"flint_strike", &"firewheel", &"wildfire_rush", &"inferno_rise"],
+			},
+			&"mix_kick": {
+				quick = [&"front_kick", &"brush_cutter", &"heel_kick", &"wildfire_rush", &"wild_dance", &"phoenix_flip"],
+				slow = [&"front_kick", &"brush_cutter", &"flint_strike", &"smoke_turn", &"firewheel", &"inferno_rise"],
+			},
+		},
+		air_chain = [&"jungle_chop", &"brush_cutter", &"smoke_turn", &"wildfire_rush", &"firewheel", &"falling_embers"],
+	},
 }
 
 ## The words are explained in moves.gd. Extra ones for weapons:
 ## limb: "blade_f" is the weapon in the front hand, "blade_b" the one in the back hand
 ## both: both weapons cut at once      rear: how far behind the Captain it also hits
-## quake: shakes the ground      wave: sends out a crescent of wind
+## blaze: sends flames along the ground
+## quake: ice spikes burst out of the ground      wave: sends out a crescent of wind
 ## pull: drags the enemy closer        tip: hits harder at the far end
 const MOVES: Dictionary[StringName, Dictionary] = {
 	&"draw_cut": {name = "Draw Cut", damage = 10, push = 105, reach = 53, step = 85, limb = &"blade_f", head = true, high = 75},
@@ -257,6 +287,20 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 	&"falling_stars": {name = "Falling Stars", limb = &"blade_b", limbs = [&"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f"], reach = 78, damage = 24, push = 110, step = 150, heavy = true, head = true, quake = true, small = {push = 15, heavy = false, up = 0, damage = 6}, high = 130, hits_down = true},
 	&"eclipse_flip": {name = "Eclipse Flip", limb = &"blade_b", limbs = [&"blade_b", &"blade_f", &"blade_f"], reach = 78, damage = 38, push = 300, step = 130, heavy = true, finisher = true, both = true, quake = true, small = {push = 10, heavy = false, up = 300, damage = 13, finisher = false}, high = 130, hits_down = true},
 	&"crescent_rise": {name = "Crescent Rise", limb = &"blade_b", limbs = [&"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_f"], reach = 78, damage = 34, push = 190, up = 440, step = 120, rear = 60, heavy = true, finisher = true, both = true, wave = true, small = {push = 10, heavy = false, up = 170, damage = 9, finisher = false}, high = 130, hits_down = true},
+	&"jungle_chop": {name = "Jungle Chop", limb = &"blade_f", limbs = [&"blade_f", &"blade_b"], reach = 58, damage = 13, push = 70, step = 130, head = true, small = {push = 35, heavy = false, up = 0, damage = 11}, high = 130, hits_down = true},
+	&"brush_cutter": {name = "Brush Cutter", limb = &"blade_f", limbs = [&"blade_f", &"blade_b", &"blade_f"], reach = 58, damage = 16, push = 80, step = 120, heavy = true, both = true, head = true, small = {push = 40, heavy = false, up = 0, damage = 9}, high = 130, hits_down = true},
+	&"wild_dance": {name = "Wild Dance", limb = &"blade_f", limbs = [&"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f"], reach = 58, damage = 24, push = 110, step = 150, heavy = true, both = true, blaze = true, head = true, small = {push = 12, heavy = false, up = 0, damage = 6}, high = 130, hits_down = true},
+	&"flint_strike": {name = "Flint Strike", limb = &"blade_f", limbs = [&"blade_f", &"blade_f"], reach = 58, damage = 20, push = 60, step = 130, heavy = true, launch = true, up = 470, both = true, head = true, small = {push = 35, heavy = false, up = 0, damage = 10}, high = 130, hits_down = true},
+	&"ember_dash": {name = "Ember Dash", limb = &"blade_f", limbs = [&"blade_f", &"blade_f", &"blade_b"], reach = 58, damage = 15, push = 110, step = 290, head = true, small = {push = 90, heavy = false, up = 0, damage = 10}, high = 130, hits_down = true},
+	&"wildfire_rush": {name = "Wildfire Rush", limb = &"blade_b", limbs = [&"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_f"], reach = 58, damage = 17, push = 120, step = 320, heavy = true, both = true, head = true, small = {push = 75, heavy = false, up = 0, damage = 8}, high = 130, hits_down = true},
+	&"back_draft": {name = "Back Draft", limb = &"blade_f", limbs = [&"blade_f", &"blade_b"], reach = 58, damage = 20, push = 100, step = 150, rear = 55, heavy = true, head = true, small = {push = 35, heavy = false, up = 0, damage = 13}, high = 130, hits_down = true},
+	&"smoke_turn": {name = "Smoke Turn", limb = &"blade_f", limbs = [&"blade_f", &"blade_b", &"blade_f"], reach = 58, damage = 18, push = 90, step = 160, rear = 55, both = true, heavy = true, small = {push = 35, heavy = false, up = 0, damage = 10}, high = 130, hits_down = true},
+	&"firewheel": {name = "Firewheel", limb = &"blade_f", limbs = [&"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f"], reach = 58, damage = 18, push = 100, step = 140, rear = 58, heavy = true, both = true, blaze = true, small = {push = 12, heavy = false, up = 0, damage = 7}, high = 130, hits_down = true},
+	&"double_down": {name = "Double Down", limb = &"blade_f", limbs = [&"blade_f", &"blade_f"], reach = 58, damage = 22, push = 70, step = 120, heavy = true, both = true, head = true, small = {push = 10, heavy = false, up = 0, damage = 16}, high = 130, hits_down = true},
+	&"sky_splitter": {name = "Sky Splitter", limb = &"blade_f", limbs = [&"blade_f", &"blade_b", &"blade_f", &"blade_f"], reach = 58, damage = 40, push = 310, step = 130, heavy = true, finisher = true, both = true, blaze = true, small = {push = 10, heavy = false, up = 0, damage = 11, finisher = false}, high = 130, hits_down = true},
+	&"phoenix_flip": {name = "Phoenix Flip", limb = &"blade_f", limbs = [&"blade_f", &"blade_b", &"blade_f", &"blade_f"], reach = 58, damage = 42, push = 300, step = 140, heavy = true, finisher = true, both = true, blaze = true, small = {push = 10, heavy = false, up = 300, damage = 12, finisher = false}, high = 130, hits_down = true},
+	&"inferno_rise": {name = "Inferno Rise", limb = &"blade_f", limbs = [&"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_f"], reach = 58, damage = 36, push = 190, up = 440, step = 120, rear = 58, heavy = true, finisher = true, both = true, blaze = true, small = {push = 10, heavy = false, up = 170, damage = 9, finisher = false}, high = 130, hits_down = true},
+	&"falling_embers": {name = "Falling Embers", limb = &"blade_f", limbs = [&"blade_f", &"blade_f"], reach = 58, damage = 23, push = 220, step = 170, heavy = true, both = true, small = {push = 35, heavy = false, up = 0, damage = 12}, high = 75, hits_down = true},
 }
 
 ## Changes that turn a ground strike into part of an air combo.

@@ -739,9 +739,12 @@ func _weapon_power(foe: Node2D, away: float, heavy: bool) -> void:
 	var chest: Vector2 = foe.global_position - Vector2(0, 36)
 	Effects.sound(&"slash")
 	if heavy and not _power_used:
-		if _data.get("quake", false) and is_on_floor():
+		if _data.get("blaze", false):
 			_power_used = true
-			Effects.quake(global_position + Vector2(facing * 42.0, 0))
+			Effects.blaze(global_position + Vector2(facing * 22.0, 0), facing)
+		elif _data.get("quake", false) and weapon.power == &"frost":
+			_power_used = true
+			Effects.spikes(foe.global_position - Vector2(facing * 30.0, 0), facing, weapon.colour, true)
 		elif _data.get("wave", false):
 			_power_used = true
 			Effects.wave(global_position + Vector2(facing * 20.0, -50), facing, weapon.colour, 40.0)
@@ -758,6 +761,11 @@ func _weapon_power(foe: Node2D, away: float, heavy: bool) -> void:
 				Effects.number(chest - Vector2(0, 40), "6", weapon.colour)
 		&"ember":
 			foe.set_alight()
+			if weapon.kind == &"machete":
+				Effects.flames(chest)
+		&"frost":
+			foe.chill(0.085)
+			Effects.ice_chips(chest, away, 3)
 		&"glass":
 			Effects.shards(chest, away, weapon.colour)
 		&"chime":
@@ -765,13 +773,18 @@ func _weapon_power(foe: Node2D, away: float, heavy: bool) -> void:
 				_power_used = true
 				Effects.wave(global_position + Vector2(facing * 26.0, -36), facing, weapon.colour, 30.0)
 		&"gale":
-			if heavy and not _power_used:
+			var storm: bool = move == &"typhoon" and _hit_number == _hit_times.size() - 1
+			if (heavy or storm) and not _power_used:
 				_power_used = true
 				Effects.wave(global_position + Vector2(facing * 20.0, -36), facing, weapon.colour, 38.0)
+				if not _data.has("slam"):
+					foe.ride_wind(1.1)
 		&"quake":
-			if heavy and not _power_used and is_on_floor():
+			Effects.pebbles(foe.global_position, 2)
+			if heavy and not _power_used:
 				_power_used = true
-				Effects.quake(global_position + Vector2(facing * 40.0, 0))
+				Effects.spikes(foe.global_position - Vector2(facing * 34.0, 0), facing, Color("a07c55"), false)
+				Effects.number(chest - Vector2(0, 40), "8", Color("e0b880"))
 
 
 func _strike(foe: Node2D, damage: int, push: float, up: float, heavy: bool, knock: bool, finisher := false, head := false, away := 0.0) -> void:
@@ -779,6 +792,9 @@ func _strike(foe: Node2D, damage: int, push: float, up: float, heavy: bool, knoc
 	_flow = minf(100.0, _flow + (14.0 if heavy else 8.0))
 	_flow_time = 4.2
 	var point := _contact_point(foe)
+	if finisher and foe.is_frozen():
+		foe.shatter()
+		total = roundi(total * 1.6)
 	foe.take_hit(total, push, up, head, knock)
 	var flurry: bool = move != &"" and _hit_times.size() > 3 and not finisher
 	Effects.hit(self, foe, total, away if away else signf(push), heavy, point, _strike_angle(), finisher, flurry)

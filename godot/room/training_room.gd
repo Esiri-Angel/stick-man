@@ -53,7 +53,7 @@ func _on_weapon_changed(weapon: Dictionary) -> void:
 	%WeaponButton.text = "Weapon: " + (weapon.name as String)
 	%ComboText.text = _combo_list()
 	if captain.armed():
-		%Tip.text = "%s. %s\n%s" % [Weapons.STYLES[weapon.kind].title, weapon.about, Weapons.STYLES[weapon.kind].tip]
+		%Tip.text = "%s%s. %s\n%s" % [Weapons.STYLES[weapon.kind].title, ", " + (weapon.element as String).to_lower() if weapon.has("element") else "", weapon.about, Weapons.STYLES[weapon.kind].tip]
 		_tip_time = 7.0
 	else:
 		_tip_time = 0.0
@@ -157,7 +157,7 @@ func _reset() -> void:
 	captain.position = _captain_start
 	captain.velocity = Vector2.ZERO
 	dummy.position = _dummy_start
-	dummy.velocity = Vector2.ZERO
+	dummy.reset()
 
 
 func _exit_tree() -> void:

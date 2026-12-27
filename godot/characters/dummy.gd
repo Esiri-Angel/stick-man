@@ -2,12 +2,15 @@ class_name PracticeDummy
 extends CharacterBody2D
 ## Takes hits, falls, gets up and walks back to its spot. It never fights back.
 
-enum State { IDLE, HURT, AIR, DOWN, GET_UP }
+enum State { IDLE, HURT, AIR, DOWN, GET_UP, FROZEN }
 
 @export var gravity := 1500.0
 
 ## Small hits cannot lift anyone above this.
 const JUGGLE_HEIGHT := 95.0
+## How long the ice holds, in seconds.
+const FREEZE_TIME := 2.6
+const ICE := Color("9fe3ff")
 
 var state := State.IDLE
 var facing := -1.0
@@ -17,6 +20,13 @@ var _flash := 0.0
 var _bounced := false
 var _burn := 0.0
 var _ground := 0.0
+## 0 is warm, 1 is frozen solid. In between, everything this enemy does is slower.
+var _chill := 0.0
+var _chill_hold := 0.0
+var _cracks := 0
+var _ice: Node2D
+## Seconds left inside a tornado.
+var _wind := 0.0
 var _slammed := false
 ## Launched enemies hang in the air a little longer.
 var _pull := 1.0
@@ -30,6 +40,9 @@ func _ready() -> void:
 	add_to_group(&"foes")
 	figure.play(&"foe_idle", 0.0)
 	figure.advance(0.0)
+	_ice = Node2D.new()
+	_ice.draw.connect(_draw_ice)
+	add_child(_ice)
 
 
 func is_down() -> bool:
@@ -39,15 +52,74 @@ func is_down() -> bool:
 ## Burns for a few seconds, losing a little health each second.
 func set_alight() -> void:
 	_burn = 4.0
+	_chill = 0.0
+
+
+## Back to a calm stand, with no fire, ice or wind left.
+func reset() -> void:
+	velocity = Vector2.ZERO
+	_burn = 0.0
+	_chill = 0.0
+	_wind = 0.0
+	_go(State.IDLE)
+	_ice.queue_redraw()
+
+
+func is_frozen() -> bool:
+	return state == State.FROZEN
+
+
+## Ice slows this enemy down a little more with every touch, then freezes them.
+func chill(amount: float) -> void:
+	if is_frozen():
+		return
+	_burn = 0.0
+	_chill = minf(1.0, _chill + amount)
+	_chill_hold = 1.8
+	if _chill >= 1.0 and not is_down():
+		_cracks = 0
+		velocity = Vector2.ZERO
+		_go(State.FROZEN)
+		Effects.freeze(global_position - Vector2(0, 30))
+
+
+## Breaks the ice.
+func shatter() -> void:
+	if not is_frozen():
+		return
+	Effects.shatter(global_position - Vector2(0, 30))
+	_chill = 0.0
+	velocity = Vector2.ZERO
+	if global_position.y < _ground - 10.0:
+		_start_fall(-facing)
+	else:
+		_go(State.HURT)
+
+
+## A tornado lifts this enemy up and spins them round.
+func ride_wind(seconds: float) -> void:
+	if is_frozen():
+		return
+	if _wind <= 0.0:
+		Effects.tornado(self, seconds)
+	_wind = seconds
+	if state != State.AIR:
+		velocity = Vector2(0, -330)
+		_start_fall(-facing)
 
 
 func is_airborne() -> bool:
-	return state == State.AIR and global_position.y < -10.0
+	return state in [State.AIR, State.FROZEN] and global_position.y < -10.0
 
 
 ## A negative "up" drives the dummy down into the ground.
 func take_hit(_damage: int, push: float, up: float, on_head: bool, knock: bool) -> void:
 	_flash = 0.12
+	if is_frozen():
+		# Solid ice does not move. It only cracks.
+		_cracks += 1
+		Effects.ice_chips(global_position - Vector2(0, 34), signf(push), 5)
+		return
 	velocity.x = push
 	_slammed = up < 0.0
 	if is_on_floor():
@@ -88,17 +160,45 @@ func _start_fall(push: float) -> void:
 func _physics_process(delta: float) -> void:
 	if Effects.hitstop > 0.0:
 		return
-	_state_time += delta
 	_flash -= delta
+	_ice.queue_redraw()
+	if is_frozen():
+		_state_time += delta
+		velocity = Vector2(0, 34)
+		move_and_slide()
+		figure.flash = Color.WHITE if _flash > 0.06 else Color(0, 0, 0, 0)
+		figure.modulate = Color(0.62, 1.0, 1.35)
+		queue_redraw()
+		if _state_time > FREEZE_TIME:
+			shatter()
+		return
+	_chill_hold -= delta
+	if _chill_hold <= 0.0:
+		_chill = maxf(0.0, _chill - delta * 0.35)
+	figure.modulate = Color.WHITE.lerp(Color(0.62, 1.0, 1.35), _chill)
+	if randf() < _chill * 0.25:
+		Effects.snow(global_position - Vector2(randf_range(-12, 12), randf_range(8, 60)))
 	if _burn > 0.0:
 		if floorf(_burn) != floorf(_burn - delta) and _burn < 3.99:
 			Effects.number(global_position - Vector2(0, 66), "2", Color("ffad70"))
 		_burn -= delta
 		if randf() < 0.5:
 			Effects.flames(global_position - Vector2(0, 14 if is_down() else 34))
+	# The cold slows everything down: falling, getting up and walking.
+	var pace := 1.0 - 0.72 * _chill
+	delta *= pace
+	_state_time += delta
 	velocity.y += gravity * _pull * delta
+	if _wind > 0.0:
+		if floorf(_wind * 4.0) != floorf((_wind - delta) * 4.0):
+			Effects.number(global_position - Vector2(randf_range(-16, 16), 70), "4", Color("e6d9ff"))
+		_wind -= delta
+		velocity.y = minf(velocity.y, 45.0)
+		velocity.x *= exp(-5.0 * delta)
 	var falling_speed := velocity.y
+	velocity *= pace
 	move_and_slide()
+	velocity /= pace
 	match state:
 		State.HURT:
 			velocity.x *= exp(-7.0 * delta)
@@ -130,6 +230,8 @@ func _physics_process(delta: float) -> void:
 			_walk_home()
 	var speed := 1.0 / _air_length if state == State.AIR else 1.0
 	figure.advance(delta, speed)
+	if _wind > 0.0 and state == State.AIR:
+		figure.turn = cos(_wind * 16.0)
 	figure.facing = facing
 	figure.flash = Color.WHITE if _flash > 0.0 else Color(0, 0, 0, 0)
 	queue_redraw()
@@ -159,3 +261,32 @@ func _draw() -> void:
 	var size := maxf(0.25, 1.0 - drop / 140.0)
 	draw_set_transform(Vector2(0, drop + 1.5), 0.0, Vector2(1.0, 0.21))
 	draw_circle(Vector2.ZERO, 15.0 * size, Color(0, 0, 0, 0.38 * size), true, -1.0, true)
+
+
+## Frost creeping up, then a block of ice around the whole body.
+func _draw_ice() -> void:
+	if not is_frozen():
+		return
+	var j := Stickman.solve(figure.read_pose())
+	var box := Rect2(figure.figure_transform() * j.hip, Vector2.ZERO)
+	for key: StringName in [&"head", &"hand_f", &"hand_b", &"knee_f", &"knee_b", &"ankle_f", &"ankle_b", &"shoulder"]:
+		box = box.expand(figure.figure_transform() * j[key])
+	box = box.grow_individual(9, 13, 9, 5)
+	var a := box.position
+	var s := box.size
+	var grown := minf(1.0, _state_time / 0.09)
+	var shape := PackedVector2Array()
+	for p: Vector2 in [Vector2(0.06, 1), Vector2(-0.05, 0.62), Vector2(0.08, 0.24), Vector2(0.2, 0.3), Vector2(0.36, -0.06), Vector2(0.55, 0.1), Vector2(0.74, -0.02), Vector2(0.9, 0.3), Vector2(1.05, 0.5), Vector2(0.95, 1)]:
+		shape.append(a + s * Vector2(p.x, lerpf(1.0, p.y, grown)))
+	_ice.draw_colored_polygon(shape, Color(ICE, 0.42))
+	shape.append(shape[0])
+	_ice.draw_polyline(shape, Color(0.93, 0.99, 1.0, 0.9), 1.4, true)
+	# Flat faces catch the light.
+	_ice.draw_colored_polygon([a + s * Vector2(0.14, 0.92), a + s * Vector2(0.1, 0.6), a + s * Vector2(0.36, 0.1), a + s * Vector2(0.34, 0.5)], Color(1, 1, 1, 0.22 * grown))
+	_ice.draw_line(a + s * Vector2(0.74, 0.12), a + s * Vector2(0.68, 0.6), Color(1, 1, 1, 0.5 * grown), 1.2, true)
+	for i in mini(_cracks, 9):
+		var from := a + s * Vector2(fposmod(0.31 + i * 0.37, 0.8) + 0.1, fposmod(0.2 + i * 0.29, 0.7) + 0.15)
+		var way := Vector2.from_angle(i * 2.3) * 9.0
+		_ice.draw_polyline([from - way, from + way.orthogonal() * 0.35, from + way], Color(1, 1, 1, 0.95), 1.1, true)
+	# Shakes just before it breaks by itself.
+	_ice.position.x = sin(_state_time * 70.0) * 1.2 if _state_time > FREEZE_TIME - 0.45 else 0.0
