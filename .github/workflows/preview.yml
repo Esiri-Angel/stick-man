@@ -58,6 +58,7 @@ jobs:
             if [ "$ACTION" != closed ]; then
               mkdir -p "$FOLDER"
               cp ../game/index.html ../game/*.webp "$FOLDER/"
+              if [ -d ../game/training ]; then cp -r ../game/training "$FOLDER/"; fi
               # A separate save, so testing never changes real progress.
               sed -i "s/const SKEY='\([^']*\)'/const SKEY='\1-preview-$PR'/" "$FOLDER/index.html"
               grep -q "const SKEY='[^']*-preview-$PR'" "$FOLDER/index.html"
@@ -99,8 +100,11 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           mark='<!-- preview-link -->'
+          room=""
+          if [ -d "site/$FOLDER/training" ]; then room="
+          ### 🥋 [Open the training room](${url}training/)"; fi
           body="$mark
-          ### 🎮 [Play this version]($url)
+          ### 🎮 [Play this version]($url)$room
           Now showing \`${HEAD_SHA:0:7}\`. The link stays the same and updates when this pull request changes. It uses its own save, so your real progress is safe. It is removed when the pull request is closed."
           body=$(printf '%s\n' "$body" | sed 's/^ *//')
           id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" --jq ".[] | select(.body | startswith(\"$mark\")) | .id" | head -1)
