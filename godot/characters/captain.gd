@@ -112,7 +112,7 @@ func _ready() -> void:
 	_glow.draw.connect(_draw_swoosh)
 	add_child(_glow)
 	move_child(_glow, 0)
-	figure.play(&"idle", 0.0)
+	figure.play(&"idle_calm", 0.0)
 	figure.advance(0.0)
 
 
@@ -873,7 +873,8 @@ func _animate(delta: float) -> void:
 	elif speed > 25.0:
 		_animate_run(delta, speed)
 	else:
-		figure.play(_held(&"idle"), 0.17)
+		var calm := _is_calm()
+		figure.play(&"idle_calm" if calm else _held(&"idle"), 0.35 if calm else 0.17)
 	figure.advance(delta)
 	figure.facing = facing
 	figure.wind = velocity.x
@@ -884,6 +885,13 @@ func _animate(delta: float) -> void:
 		figure.squash = 0.13 * minf(1.0, _land_time / 0.12)
 	elif not on_floor and velocity.y < -250.0:
 		figure.squash = -0.07
+
+
+## With empty hands and no enemy close by, the Captain relaxes. Fists come up when a fight is near.
+func _is_calm() -> bool:
+	if armed() or _clock - _last_end < 2.5:
+		return false
+	return _nearest_foe(global_position.x, 125.0 if figure.current == &"idle_calm" else 160.0) == null
 
 
 ## Each kind of weapon has its own way of standing, walking and running.
