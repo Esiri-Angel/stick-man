@@ -513,6 +513,8 @@ func _tick_move(delta: float) -> void:
 	move_time += delta
 	var striking := move_time >= hit - 0.04 and move_time < hit_end
 	velocity.x = facing * float(data.step) if striking else velocity.x * pow(0.8, delta * 60.0)
+	if data.get("flies", false) and not _mark and striking:
+		_mark = _nearest_foe(global_position.x + facing * 45.0, 45.0)
 	if is_instance_valid(_mark) and move_time <= hit_end:
 		# Step to exactly the right distance for this strike.
 		var next := _next_hit()
@@ -776,7 +778,7 @@ func _draw_swoosh() -> void:
 		var hit := _hit_times[i]
 		var start := maxf(figure.marker(move, &"windup"), _hit_times[i - 1] if i > 0 else 0.0)
 		_draw_arc_of(_limb_of(move, i), start, hit, _hit_times.size() < 4)
-	if _hit_times.size() > 3 and move_time > _hit_times[0] - 0.03 and move_time < _hit_times[-2] + 0.04:
+	if move == &"rapid_fists" and move_time > _hit_times[0] - 0.03 and move_time < _hit_times[-2] + 0.04:
 		_draw_many_fists()
 
 

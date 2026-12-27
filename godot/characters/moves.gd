@@ -14,6 +14,7 @@ class_name Moves
 ## launch: when it lands, the next attack follows the enemy into the air
 ## air: used in air combos; the Captain flies to the enemy
 ## slam: drives the enemy down into the ground
+## flies: keeps gliding forward until it reaches someone
 ## small: what the earlier hits do; only the last one uses the full numbers
 const LIST: Dictionary[StringName, Dictionary] = {
 	&"jab": {name = "Jab", damage = 8, push = 90, reach = 38, step = 68, limb = &"hand_f", head = true},
@@ -34,7 +35,7 @@ const LIST: Dictionary[StringName, Dictionary] = {
 	&"palm_strike": {name = "Palm strike", damage = 21, push = 380, reach = 50, step = 95, limb = &"hand_f", heavy = true},
 	&"tornado_kick": {name = "Tornado kick", damage = 24, push = 360, reach = 58, step = 88, limb = &"ankle_f", up = 260, heavy = true, finisher = true},
 	&"bicycle_kick": {
-		name = "Bicycle kick", damage = 30, push = 210, reach = 58, step = 60, limb = &"ankle_f", up = 600, high = 120,
+		name = "Backflip kick", damage = 30, push = 210, reach = 58, step = 60, limb = &"ankle_f", up = 600, high = 120,
 		heavy = true, finisher = true, leap = 280, float = 0.72, limbs = [&"ankle_b", &"ankle_f"],
 		small = {damage = 12, push = 20, up = 300, heavy = true, finisher = false},
 	},
@@ -61,6 +62,11 @@ const LIST: Dictionary[StringName, Dictionary] = {
 	},
 	&"handspring_kick": {name = "Handspring kick", damage = 17, push = 50, reach = 50, step = 60, limb = &"ankle_f", up = 490, heavy = true, launch = true},
 	&"wall_kick": {name = "Wall kick", damage = 22, push = 360, reach = 50, step = 470, limb = &"ankle_f", up = 240, high = 60, heavy = true, leap = 190, float = 0.45},
+	&"flying_bicycle": {
+		name = "Bicycle kick", damage = 14, push = 170, reach = 54, step = 300, limb = &"ankle_b", high = 75, heavy = true, head = true,
+		leap = 175, float = 0.4, flies = true,
+		limbs = [&"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b"], small = {damage = 5, push = 250, heavy = false},
+	},
 	# Air combo moves.
 	&"air_fist": {name = "Air fist", damage = 9, push = 45, reach = 46, step = 40, limb = &"hand_f", up = 190, high = 70, air = true, float = 0.3},
 	&"air_palm": {name = "Air palm", damage = 10, push = 45, reach = 46, step = 40, limb = &"hand_b", up = 190, high = 70, air = true, float = 0.3},
@@ -94,8 +100,8 @@ const COMBOS: Dictionary[StringName, Dictionary] = {
 		slow = [&"front_kick", &"heel_kick", &"sweep", &"axe_kick"],
 	},
 	&"kick_front": {
-		quick = [&"side_kick", &"cartwheel_kick", &"butterfly_kick", &"tornado_kick"],
-		slow = [&"side_kick", &"cartwheel_kick", &"handspring_kick"],
+		quick = [&"flying_bicycle", &"cartwheel_kick", &"butterfly_kick", &"tornado_kick"],
+		slow = [&"flying_bicycle", &"cartwheel_kick", &"handspring_kick"],
 	},
 	&"kick_back": {
 		quick = [&"back_kick", &"spin_heel", &"cartwheel_kick", &"handspring_kick"],
