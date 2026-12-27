@@ -27,6 +27,8 @@ var _cracks := 0
 var _ice: Node2D
 ## Seconds left inside a tornado.
 var _wind := 0.0
+## Seconds of electricity left crawling over the body.
+var _shock := 0.0
 var _slammed := false
 ## Launched enemies hang in the air a little longer.
 var _pull := 1.0
@@ -61,6 +63,8 @@ func reset() -> void:
 	_burn = 0.0
 	_chill = 0.0
 	_wind = 0.0
+	_shock = 0.0
+	figure.position.x = 0.0
 	_go(State.IDLE)
 	_ice.queue_redraw()
 
@@ -94,6 +98,11 @@ func shatter() -> void:
 		_start_fall(-facing)
 	else:
 		_go(State.HURT)
+
+
+## Electricity crackles over the body for a moment.
+func electrify(seconds: float) -> void:
+	_shock = maxf(_shock, seconds)
 
 
 ## A tornado lifts this enemy up and spins them round.
@@ -161,6 +170,10 @@ func _physics_process(delta: float) -> void:
 	if Effects.hitstop > 0.0:
 		return
 	_flash -= delta
+	if _shock > 0.0:
+		_shock -= delta
+		# The body twitches while the current runs through it.
+		figure.position.x = randf_range(-1.3, 1.3) if _shock > 0.0 else 0.0
 	_ice.queue_redraw()
 	if is_frozen():
 		_state_time += delta
@@ -263,8 +276,22 @@ func _draw() -> void:
 	draw_circle(Vector2.ZERO, 15.0 * size, Color(0, 0, 0, 0.38 * size), true, -1.0, true)
 
 
+func _draw_shock() -> void:
+	var j := Stickman.solve(figure.read_pose())
+	var xf := figure.figure_transform()
+	var beat := int(_shock * 26.0)
+	var fade := minf(1.0, _shock * 3.0)
+	var links: Array[Array] = [[&"head", &"hip"], [&"hand_f", &"shoulder"], [&"hand_b", &"mid"], [&"hip", &"ankle_f"], [&"mid", &"ankle_b"], [&"head", &"hand_f"], [&"knee_b", &"hand_b"]]
+	for i in links.size():
+		# Only some arcs show at a time, so it flickers.
+		if (beat + i * 3) % 5 < 3:
+			Electric.draw(_ice, Electric.arc(xf * j[links[i][0]], xf * j[links[i][1]], 7.0, beat * 13 + i, 4), 0.9, fade)
+
+
 ## Frost creeping up, then a block of ice around the whole body.
 func _draw_ice() -> void:
+	if _shock > 0.0:
+		_draw_shock()
 	if not is_frozen():
 		return
 	var j := Stickman.solve(figure.read_pose())

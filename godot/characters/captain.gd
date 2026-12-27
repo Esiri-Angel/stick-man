@@ -748,16 +748,22 @@ func _weapon_power(foe: Node2D, away: float, heavy: bool) -> void:
 		elif _data.get("wave", false):
 			_power_used = true
 			Effects.wave(global_position + Vector2(facing * 20.0, -50), facing, weapon.colour, 40.0)
+	if weapon.get("element", "") == "Lightning":
+		foe.electrify(0.7)
+		Effects.zap(chest, away)
+		if heavy and not _power_used:
+			Effects.discharge(chest)
+			Effects.number(chest - Vector2(randf_range(-18, 18), 52), "6", Electric.BLUE.lightened(0.45))
 	match weapon.power:
 		&"storm":
 			if _clock >= _next_storm:
 				_next_storm = _clock + 2.0
-				Effects.lightning(chest - Vector2(away * 30.0, 190), chest, weapon.colour)
-				Effects.number(chest - Vector2(0, 40), "9", weapon.colour)
+				Effects.lightning(chest - Vector2(away * 30.0, 230), chest, Electric.BLUE)
+				Effects.number(chest - Vector2(0, 40), "9", Electric.BLUE.lightened(0.45))
 		&"copper":
 			if _landed % 3 == 0:
-				Effects.lightning(global_position - Vector2(0, 40), chest, weapon.colour)
-				Effects.ring(chest, 60.0, 0.3, weapon.colour)
+				Effects.lightning(global_position - Vector2(0, 40), chest, Electric.BLUE)
+				Effects.ring(chest, 60.0, 0.3, Electric.BLUE)
 				Effects.number(chest - Vector2(0, 40), "6", weapon.colour)
 		&"ember":
 			foe.set_alight()

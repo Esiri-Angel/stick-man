@@ -201,9 +201,33 @@ func number(at: Vector2, text: String, colour: Color) -> void:
 	_numbers.append({at = at, text = text, colour = colour, life = 0.8, size = 12})
 
 
+## A bolt of lightning with forks.
 func lightning(from: Vector2, to: Vector2, colour: Color) -> void:
-	_bolts.append({from = from, to = to, colour = colour, life = 0.26})
-	_spark(to, colour, 9)
+	_bolt(from, to, 2.4, 0.3, 5, colour)
+	_flares.append({at = to, angle = PI / 2.0, length = 120.0, width = 16.0, colour = colour, life = 0.16, full = 0.16, star = true})
+	_spark(to, colour, 14)
+	shake = maxf(shake, 7.0)
+	sound(&"spark")
+
+
+func _bolt(from: Vector2, to: Vector2, wide: float, life: float, forks: int, colour: Color) -> void:
+	_bolts.append({from = from, to = to, colour = colour, life = life, full = life, wide = wide, forks = forks, salt = randi() % 9999})
+
+
+## Short arcs that jump off a hit.
+func zap(at: Vector2, way: float) -> void:
+	for i in 3:
+		var end := at + Vector2(way * randf_range(4, 38), randf_range(-36, 34))
+		_bolt(at + Vector2(0, randf_range(-8, 8)), end, 0.9, randf_range(0.1, 0.2), 0, Electric.BLUE)
+	_spark(at, Electric.BLUE.lightened(0.5), 4)
+
+
+## Electricity bursts out in every direction.
+func discharge(at: Vector2) -> void:
+	for i in 8:
+		var way := Vector2.from_angle(i * TAU / 8.0 + randf_range(-0.3, 0.3))
+		_bolt(at + way * 6.0, at + way * randf_range(36, 66), 1.3, randf_range(0.18, 0.32), 1, Electric.BLUE)
+	ring(at, 70.0, 0.3, Electric.BLUE)
 	sound(&"spark")
 
 
@@ -389,12 +413,8 @@ func _draw_glow() -> void:
 			_glow.draw_arc(Vector2.ZERO, wide * 0.7, -turn, -turn + 2.0, 16, Color(1, 1, 1, fade * 0.4), 2.0, true)
 		_glow.draw_set_transform_matrix(Transform2D.IDENTITY)
 	for bolt in _bolts:
-		var points := PackedVector2Array()
-		for i in 9:
-			var bend := 0.0 if i in [0, 8] else randf_range(-7, 7)
-			points.append((bolt.from as Vector2).lerp(bolt.to, i / 8.0) + Vector2(bend, bend * 0.8))
-		_glow.draw_polyline(points, Color(bolt.colour, minf(1.0, bolt.life * 6.0) * 0.5), 6.0, true)
-		_glow.draw_polyline(points, Color(1, 1, 1, minf(1.0, bolt.life * 6.0)), 1.8, true)
+		# A new shape about 24 times a second.
+		Electric.bolt(_glow, bolt.from, bolt.to, bolt.wide, clampf(bolt.life / bolt.full * 1.6, 0.0, 1.0), bolt.salt + int(bolt.life * 24.0) * 17, bolt.forks, bolt.colour)
 	for w in _waves:
 		var fade: float = clampf(w.life * 3.0, 0.0, 1.0)
 		for i in 3:

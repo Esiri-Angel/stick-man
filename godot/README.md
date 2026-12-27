@@ -44,7 +44,7 @@ Some weapons have an element. The weapon list shows which:
 - **Ice (Moon Chain Sickle):** every touch slows the enemy until they freeze solid. The combo's ending shatters the ice for extra damage.
 - **Air (Storm Fans, Iron Staff):** the fans' big hits call a tornado that lifts the enemy. The staff is lighter: small gusts, and a little whirlwind on the last blow.
 - **Earth (Foundry Axes):** big hits make stone spikes burst out of the ground.
-- **Lightning (Midnight Katana, Copper Twins):** bolts and shocks.
+- **Lightning (every katana, Harbor Twins, Copper Twins):** electricity crackles along the blades and over anyone they hit. Big hits burst out in every direction, and the Midnight Katana still calls bolts from the sky.
 
 The chain sickle and the machetes have their own longer combos, with six or seven strikes each.
 
@@ -60,4 +60,5 @@ The chain sickle and the machetes have their own longer combos, with six or seve
 | How a weapon is drawn | `weapons/weapon_art.gd` |
 | Captain's colours | `characters/captain.tscn`, click **Stickman**, look at the Inspector |
 | Sparks, shake, impact picture, flames, spikes, tornado | `room/effects.gd` |
+| How electricity looks | `room/electric.gd` |
 | How long the ice lasts | `FREEZE_TIME` in `characters/dummy.gd` |

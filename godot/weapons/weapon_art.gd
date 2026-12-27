@@ -8,6 +8,7 @@ const WOOD := Color("6b4a33")
 const LONG: Dictionary[StringName, float] = {
 	&"katana": 37.0, &"dual": 21.0, &"staff": 34.0, &"sai": 19.0, &"fans": 19.0, &"axes": 24.0, &"sickle": 21.0, &"machete": 27.0,
 }
+const BREEZE := Color("d9f7e8")
 const PAIRED: Array[StringName] = [&"dual", &"sai", &"fans", &"axes", &"sickle", &"machete"]
 
 
@@ -32,9 +33,6 @@ static func base(j: Dictionary[StringName, Vector2], kind: StringName, back := f
 
 
 ## `only` paints a silhouette when `plain` is true; `grow` makes everything a little fatter for outlines.
-const BREEZE := Color("d9f7e8")
-
-
 static func paint(c: CanvasItem, j: Dictionary[StringName, Vector2], weapon: Dictionary, back: bool, only: Color, plain: bool, grow: float, clock: float) -> void:
 	var kind: StringName = weapon.kind
 	if back and not kind in PAIRED:
@@ -87,6 +85,9 @@ static func paint(c: CanvasItem, j: Dictionary[StringName, Vector2], weapon: Dic
 			brush.bar_at(from + dir * 2.5, from + dir * 10.0, 2.6, 0.3, metal.lightened(0.3))
 	if not plain:
 		_shine(brush, weapon.power, kind, clock)
+		if weapon.get("element", "") == "Lightning":
+			var length: float = LONG[kind] - 1.0
+			Electric.along_blade(c, brush.at(Vector2(0, 6)), brush.at(Vector2(-2.4, length)), clock, 1 if back else 0)
 
 
 static func _blade(b: Brush, metal: Color, length: float, wide: float) -> void:
@@ -213,11 +214,6 @@ static func _line(b: Brush, j: Dictionary[StringName, Vector2], colour: Color, w
 ## Small moving lights for the special weapons.
 static func _shine(b: Brush, power: StringName, kind: StringName, clock: float) -> void:
 	match power:
-		&"storm":
-			var points := PackedVector2Array()
-			for i in 6:
-				points.append(Vector2(sin(clock * 31.0 + i * 2.7) * 3.6 - i * 0.4, 7.0 + i * 5.6))
-			b.path(points, 1.3, Color("83d9ff"))
 		&"ember":
 			if kind == &"machete":
 				for i in 6:
@@ -253,9 +249,6 @@ static func _shine(b: Brush, power: StringName, kind: StringName, clock: float) 
 			var t := fposmod(clock * 0.9, 1.6)
 			if t < 1.0:
 				b.dot(b.at(Vector2(-2.4 * t * t, lerpf(7.0, 34.0, t))), 1.9, Color.WHITE)
-		&"copper":
-			if sin(clock * 17.0) > 0.4:
-				b.path(PackedVector2Array([Vector2(-2, 8), Vector2(2, 12), Vector2(-2, 15), Vector2(1, 19)]), 1.0, Color("ffe0b0"))
 
 
 class Brush:
