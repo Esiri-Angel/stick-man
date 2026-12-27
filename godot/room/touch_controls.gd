@@ -1,0 +1,118 @@
+extends Control
+## On-screen stick and buttons for phones. They press the same actions as the keyboard.
+
+const STICK_REACH := 40.0
+## Push the stick up past the first number to jump. It has to drop below the second to jump again.
+const JUMP_AT := 0.6
+const JUMP_AGAIN_AT := 0.4
+
+## Each button: how far from the bottom right corner, its size and its action.
+const BUTTONS: Array[Dictionary] = [
+	{action = &"punch", text = "PUNCH", from_corner = Vector2(118, 46), size = 32.0},
+	{action = &"kick", text = "KICK", from_corner = Vector2(48, 92), size = 32.0},
+	{action = &"dodge", text = "DODGE", from_corner = Vector2(186, 40), size = 26.0},
+	{action = &"jump", text = "JUMP", from_corner = Vector2(122, 118), size = 27.0},
+]
+
+var _stick_finger := -1
+var _stick_from := Vector2.ZERO
+var _stick := Vector2.ZERO
+var _stick_jump := false
+var _fingers: Dictionary[int, StringName] = {}
+
+
+func _ready() -> void:
+	visible = DisplayServer.is_touchscreen_available()
+	set_process_input(visible)
+
+
+## Hides the buttons while a menu is open, and lets go of everything.
+func set_active(on: bool) -> void:
+	on = on and DisplayServer.is_touchscreen_available()
+	for finger: int in _fingers.keys() + [_stick_finger]:
+		_finger_up(finger)
+	visible = on
+	set_process_input(on)
+
+
+func _stick_home() -> Vector2:
+	return Vector2(100, size.y - 76)
+
+
+func _place(button: Dictionary) -> Vector2:
+	return size - (button.from_corner as Vector2)
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_finger_down(event.index, event.position)
+		else:
+			_finger_up(event.index)
+	elif event is InputEventScreenDrag and event.index == _stick_finger:
+		_stick = (event.position - _stick_from).limit_length(STICK_REACH) / STICK_REACH
+		_send_stick()
+
+
+func _finger_down(finger: int, at: Vector2) -> void:
+	for button in BUTTONS:
+		if at.distance_to(_place(button)) < button.size + 7.0:
+			_fingers[finger] = button.action
+			Input.action_press(button.action)
+			queue_redraw()
+			return
+	if _stick_finger < 0 and at.x < size.x * 0.5 and at.y > size.y * 0.3:
+		_stick_finger = finger
+		_stick_from = at
+		_stick = Vector2.ZERO
+		queue_redraw()
+
+
+func _finger_up(finger: int) -> void:
+	if finger >= 0 and finger == _stick_finger:
+		_stick_finger = -1
+		_stick = Vector2.ZERO
+		_send_stick()
+	elif _fingers.has(finger):
+		var action := _fingers[finger]
+		_fingers.erase(finger)
+		if action != &"jump" or not _stick_jump:
+			Input.action_release(action)
+	queue_redraw()
+
+
+func _send_stick() -> void:
+	for side: Array in [[&"left", -_stick.x], [&"right", _stick.x]]:
+		if side[1] > 0.18:
+			Input.action_press(side[0], side[1])
+		else:
+			Input.action_release(side[0])
+	if not _stick_jump and _stick.y < -JUMP_AT:
+		_stick_jump = true
+		Input.action_press(&"jump")
+	elif _stick_jump and _stick.y > -JUMP_AGAIN_AT:
+		_stick_jump = false
+		if not &"jump" in _fingers.values():
+			Input.action_release(&"jump")
+	queue_redraw()
+
+
+func _draw() -> void:
+	var held := _stick_finger >= 0
+	var middle := _stick_from if held else _stick_home()
+	_circle(middle, 50.0, false)
+	draw_circle(middle + _stick * STICK_REACH, 21.0, Color(1, 1, 1, 0.5), true, -1.0, true)
+	# The arrow shows that up is jump.
+	var arrow := middle - Vector2(0, 42)
+	var bright := Color(1, 1, 1, 0.9 if _stick_jump else 0.4)
+	draw_polyline([arrow + Vector2(-7, 5), arrow, arrow + Vector2(7, 5)], bright, 2.0, true)
+	var font := ThemeDB.fallback_font
+	for button in BUTTONS:
+		var at := _place(button)
+		_circle(at, button.size, button.action in _fingers.values())
+		draw_string(font, at + Vector2(-40, 4), button.text, HORIZONTAL_ALIGNMENT_CENTER, 80, 11, Color("ecebf3"))
+
+
+func _circle(at: Vector2, radius: float, on: bool) -> void:
+	draw_circle(at, radius, Color(0.45, 0.42, 0.6, 0.8) if on else Color(0.12, 0.13, 0.17, 0.6), true, -1.0, true)
+	draw_arc(at, radius, 0.0, TAU, 48, Color(1, 1, 1, 0.4), 1.6, true)

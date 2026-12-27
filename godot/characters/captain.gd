@@ -1,0 +1,1024 @@
+class_name Captain
+extends CharacterBody2D
+## The Captain: running, jumping, dodging and combos.
+
+## A move, dodge or air attack began. The room writes its name on screen.
+signal move_started(title: String)
+## A strike landed.
+signal hit_landed
+## The last blow of a combo landed.
+signal finisher_landed
+## A different weapon is in the Captain's hands.
+signal weapon_changed(weapon: Dictionary)
+
+const TEAL := Color("46e6d1")
+const PURPLE := Color("c084fc")
+const JUMP_GHOST := Color("9d7bff")
+## Point in the running cycle where the back foot pushes off.
+const PUSH_OFF := 0.72
+## From the middle of an enemy to the front of their body.
+const BODY_FRONT := 6.0
+## From the Captain's head to the middle of the enemy, so heads never overlap.
+const HEAD_ROOM := 29.0
+
+@export_group("Running")
+@export var run_speed := 190.0
+## How quickly the Captain reaches full speed.
+@export var pickup := 2300.0
+## How quickly the Captain stops.
+@export var braking := 1350.0
+## Ground covered by one full running cycle (two steps). Change it only if the feet slide.
+@export var run_stride := 118.0
+@export var walk_stride := 72.0
+@export_group("Jumping")
+@export var jump_speed := 560.0
+@export var gravity := 1500.0
+@export var double_jump_speed := 480.0
+## Fastest slide down a wall.
+@export var wall_slide_speed := 85.0
+@export var wall_jump := Vector2(330, 540)
+@export_group("Dodging")
+@export var dash_speed := 440.0
+@export var dash_time := 0.27
+@export var slip_time := 0.34
+@export_group("")
+
+var facing := 1.0
+var move: StringName = &""
+var move_time := 0.0
+var air_move: StringName = &""
+## What the Captain is holding, from Weapons.LIST.
+var weapon: Dictionary = Weapons.LIST[0]
+
+## Everything about the current move: its entry in Moves or Weapons, with this weapon's strength added.
+var _data: Dictionary = {}
+var _combos: Dictionary = Moves.COMBOS
+var _air_combos: Dictionary = Moves.AIR
+var _landed := 0
+var _landed_time := -10.0
+var _next_storm := 0.0
+var _power_used := false
+var _first_hits: Array[Node] = []
+
+var _wanted: Dictionary[StringName, bool] = {}
+var _clock := 0.0
+var _queued: StringName = &""
+var _combo: StringName = &""
+var _combo_route: StringName = &"quick"
+var _combo_step := -1
+var _last_end := -10.0
+var _already_hit: Array[Node] = []
+var _hit_times: PackedFloat32Array = []
+var _hit_number := -1
+var _leapt := false
+var _glow: Node2D
+var _mark: Node2D
+var _flow := 0.0
+var _flow_time := 0.0
+var _phase := 0.0
+var _push := 0.0
+var _pivot := false
+var _brake_time := 0.0
+var _dodge_time := 0.0
+var _dodge_wait := 0.0
+var _dodge_kind: StringName = &""
+var _air_time := 0.0
+var _air_used := false
+var _flip_time := 0.0
+var _air_step := -1
+var _can_double := false
+var _chase_time := 0.0
+## Which side the wall is on while sliding: -1, 0 or 1.
+var _wall := 0.0
+var _wall_lock := 0.0
+var _land_time := 0.0
+var _land_hard := false
+var _jump_buffer := 0.0
+var _coyote := 0.0
+var _was_on_floor := true
+var _spin_turn := 0.0
+var _ghosts: Array[Dictionary] = []
+var _ghost_wait := 0.0
+
+@onready var figure: Stickman = $Stickman
+
+
+func _ready() -> void:
+	# Bright arcs are added on top of the background light, behind the body.
+	_glow = Node2D.new()
+	var shine := CanvasItemMaterial.new()
+	shine.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	_glow.material = shine
+	_glow.draw.connect(_draw_swoosh)
+	add_child(_glow)
+	move_child(_glow, 0)
+	figure.play(&"idle_calm", 0.0)
+	figure.advance(0.0)
+
+
+## Put a weapon in the Captain's hands. Use an entry from Weapons.LIST.
+func equip(next: Dictionary) -> void:
+	_end_move()
+	_combo = &""
+	weapon = next
+	figure.weapon = next
+	_combos = Weapons.combos(next.kind)
+	_air_combos = Weapons.air_combos(next.kind)
+	Effects.accent = next.colour if armed() else TEAL
+	if armed():
+		Effects.ring(global_position - Vector2(0, 32), 34.0, 0.3, next.colour)
+		Effects.sound(&"slash")
+	weapon_changed.emit(next)
+
+
+func armed() -> bool:
+	return weapon.kind != &"none"
+
+
+func _physics_process(delta: float) -> void:
+	for action: StringName in [&"punch", &"kick", &"dodge", &"jump"]:
+		if Input.is_action_just_pressed(action):
+			_wanted[action] = true
+	if Effects.hitstop > 0.0:
+		return
+	_clock += delta
+	_tick_timers(delta)
+	_read_buttons()
+	if _dodge_time > 0.0:
+		_tick_dodge(delta)
+	elif move:
+		_tick_move(delta)
+	else:
+		_run(delta)
+	_jump(delta)
+	if air_move:
+		_tick_air_move(delta)
+	# A little hang time at the top of a jump, and a quicker drop after it.
+	var pull := 1.0
+	if not is_on_floor() and not air_move and not move:
+		pull = 0.72 if absf(velocity.y) < 90.0 else (1.18 if velocity.y > 0.0 else 1.0)
+	if move:
+		pull = _data.get("float", 1.0)
+	velocity.y += gravity * pull * delta
+	move_and_slide()
+	_check_wall()
+	_check_landing()
+	_animate(delta)
+	_wanted.clear()
+	queue_redraw()
+	_glow.queue_redraw()
+
+
+# ---------- buttons ----------
+
+func _direction() -> float:
+	return clampf(Input.get_axis(&"left", &"right"), -1.0, 1.0)
+
+
+func _read_buttons() -> void:
+	if _wanted.has(&"dodge") and _dodge_wait <= 0.0 and _dodge_time <= 0.0 and not air_move \
+			and (not move or move_time > figure.marker(move, &"hit") * 0.85):
+		_start_dodge()
+	if _wanted.has(&"punch"):
+		_attack(&"punch")
+	if _wanted.has(&"kick"):
+		_attack(&"kick")
+	if _wanted.has(&"jump"):
+		_jump_buffer = 0.13
+
+
+func _tick_timers(delta: float) -> void:
+	_dodge_wait -= delta
+	_land_time -= delta
+	_flip_time -= delta
+	_chase_time -= delta
+	_wall_lock -= delta
+	_brake_time -= delta
+	_jump_buffer -= delta
+	_ghost_wait -= delta
+	_push = maxf(0.0, _push - delta * 5.0)
+	_spin_turn = maxf(0.0, _spin_turn - delta * 11.0)
+	_flow_time -= delta
+	if _flow_time <= 0.0:
+		_flow = maxf(0.0, _flow - 14.0 * delta)
+	for ghost in _ghosts:
+		ghost.life -= delta
+	_ghosts = _ghosts.filter(func(g: Dictionary) -> bool: return g.life > 0.0)
+
+
+# ---------- running ----------
+
+func _run(delta: float) -> void:
+	var stick := _direction()
+	var target := stick * run_speed
+	var side := signf(stick)
+	var go := absf(stick) > 0.2
+	var speed := absf(velocity.x)
+	if not is_on_floor():
+		if _wall_lock > 0.0 or _chase_time > 0.0:
+			return
+		velocity.x = move_toward(velocity.x, target, 900.0 * delta)
+		if go and not air_move and side != facing:
+			facing = side
+			_spin_turn = 1.0
+		return
+	if go and side != facing:
+		if velocity.x * facing > 70.0:
+			# Too fast to turn: plant the front foot first.
+			if not _pivot:
+				_pivot = true
+				Effects.kick_dust(global_position + Vector2(facing * 16.0, 0), facing, 5)
+			velocity.x = move_toward(velocity.x, 0.0, 2900.0 * delta)
+			return
+		facing = side
+		if _pivot:
+			figure.play(&"turn_push", 0.0, true)
+			figure.advance(0.0)
+			_push_off(5)
+		else:
+			_spin_turn = 1.0
+	_pivot = false
+	if go:
+		if speed < 30.0 and _push <= 0.0:
+			_push_off(3)
+		_brake_time = 0.0
+		velocity.x = move_toward(velocity.x, target, (pickup if speed < run_speed * 0.6 else pickup * 0.57) * delta)
+	else:
+		if speed > 120.0 and _brake_time <= 0.0:
+			_brake_time = 0.2
+			Effects.kick_dust(global_position + Vector2(facing * 14.0, 0), facing, 4)
+		velocity.x = move_toward(velocity.x, 0.0, braking * delta)
+
+
+func _push_off(dust: int) -> void:
+	_phase = PUSH_OFF
+	_push = 1.0
+	Effects.kick_dust(global_position - Vector2(facing * 12.0, 0), -facing, dust)
+
+
+# ---------- jumping ----------
+
+func _jump(delta: float) -> void:
+	_coyote = 0.1 if is_on_floor() else _coyote - delta
+	var can_leave: bool = not move or _data.get("leap", 0) > 0
+	if _jump_buffer > 0.0 and _dodge_time <= 0.0 and _special_jump():
+		_jump_buffer = 0.0
+	elif _jump_buffer > 0.0 and _coyote > 0.0 and can_leave and _dodge_time <= 0.0:
+		_end_move()
+		velocity.y = -jump_speed
+		_coyote = 0.0
+		_jump_buffer = 0.0
+		_air_used = false
+		_can_double = true
+		if absf(velocity.x) > 120.0:
+			_flip_time = 0.46
+		_ghost(JUMP_GHOST, 0.32, 0.15)
+		Effects.sound(&"jump")
+	if velocity.y < 0.0 and not is_on_floor() and not Input.is_action_pressed(&"jump") and not air_move and not move and _chase_time <= 0.0:
+		velocity.y += gravity * delta * 0.9
+	if _flip_time > 0.0:
+		_ghost_trail(JUMP_GHOST, 0.28, 0.14)
+
+
+## Jumps that start in the air, from a wall, or after launching an enemy.
+func _special_jump() -> bool:
+	if _landed_launch():
+		# Follow the enemy up.
+		var foe := _airborne_foe(200.0)
+		if not foe:
+			return false
+		_end_move()
+		facing = signf(foe.global_position.x - global_position.x) if foe.global_position.x != global_position.x else facing
+		velocity = Vector2(clampf((foe.global_position.x - global_position.x - facing * 34.0) / 0.3, -400.0, 400.0), -jump_speed)
+		_chase_time = 0.3
+		_air_step = -1
+		_can_double = true
+	elif is_on_floor() or _coyote > 0.0 or move or air_move:
+		return false
+	elif _wall != 0.0:
+		facing = -_wall
+		velocity = Vector2(facing * wall_jump.x, -wall_jump.y)
+		_wall_lock = 0.16
+		_can_double = true
+		Effects.kick_dust(global_position + Vector2(_wall * 9.0, -20), facing, 7)
+		_wall = 0.0
+	elif _can_double:
+		_can_double = false
+		velocity.y = -double_jump_speed
+		Effects.ring(global_position, 30.0, 0.22, JUMP_GHOST, true)
+	else:
+		return false
+	_air_used = false
+	_flip_time = 0.4
+	_ghost(JUMP_GHOST, 0.32, 0.15)
+	Effects.sound(&"jump")
+	return true
+
+
+## True once a big upward hit has landed.
+func _landed_launch() -> bool:
+	return move != &"" and _data.get("up", 0) >= 450 and not _data.get("finisher", false) and _hit_number >= 0 and not _already_hit.is_empty()
+
+
+func _check_wall() -> void:
+	_wall = 0.0
+	if is_on_floor() or move or air_move or _dodge_time > 0.0 or not is_on_wall() or _wall_lock > 0.0:
+		return
+	var side := -signf(get_wall_normal().x)
+	if _direction() * side > 0.3 and velocity.y > -60.0:
+		_wall = side
+		facing = side
+		_flip_time = 0.0
+		_spin_turn = 0.0
+		_air_used = false
+		velocity.y = minf(velocity.y, wall_slide_speed)
+		if randf() < 0.2:
+			Effects.kick_dust(global_position + Vector2(side * 9.0, -8), -side, 1)
+
+
+func _check_landing() -> void:
+	var grounded := is_on_floor()
+	if grounded and not _was_on_floor:
+		_land_time = 0.22 if air_move else 0.12
+		_land_hard = air_move != &""
+		_flip_time = 0.0
+		_air_used = false
+		_air_step = -1
+		_can_double = false
+		Effects.dust(global_position)
+		Effects.sound(&"land")
+		if air_move == &"meteor":
+			Effects.shake = 9.0
+			Effects.ring(global_position - Vector2(0, 4), 90.0, 0.38, TEAL, true)
+			Effects.ring(global_position - Vector2(0, 4), 58.0, 0.28, PURPLE, true)
+			Effects.sound(&"heavy")
+			for foe: Node2D in _foes():
+				var gap: Vector2 = foe.global_position - global_position
+				if absf(gap.x) < 84.0 and gap.y > -40.0:
+					_strike(foe, 24, (signf(gap.x) if gap.x else 1.0) * 175.0, 320.0, true, false)
+		air_move = &""
+	_was_on_floor = grounded
+
+
+# ---------- dodging ----------
+
+func _start_dodge() -> void:
+	_end_move()
+	var stick := _direction()
+	if absf(stick) > 0.3:
+		_dodge_kind = &"dash"
+		_dodge_time = dash_time
+		facing = signf(stick)
+		_ghost(TEAL, 0.5, 0.22)
+	else:
+		_dodge_kind = &"slip"
+		_dodge_time = slip_time
+		velocity.x = -facing * 65.0
+		_ghost(PURPLE, 0.45, 0.2)
+	_flip_time = 0.0
+	_dodge_wait = _dodge_time + 0.2
+	figure.play(_dodge_kind, 0.06, true)
+	Effects.sound(&"whoosh")
+	move_started.emit("Dash" if _dodge_kind == &"dash" else "Slip")
+
+
+func _tick_dodge(delta: float) -> void:
+	_dodge_time -= delta
+	_ghost_trail(TEAL, 0.34, 0.14)
+	if _dodge_kind == &"dash":
+		velocity.x = facing * dash_speed * (1.0 if _dodge_time > 0.08 else 0.5)
+	else:
+		velocity.x *= pow(0.9, delta * 60.0)
+
+
+# ---------- combos ----------
+
+func _attack(button: StringName) -> void:
+	if move:
+		_queued = button
+	elif air_move:
+		return
+	elif not is_on_floor():
+		_attack_in_air(button)
+	elif _dodge_time > 0.0:
+		if _dodge_time < 0.2:
+			_dodge_time = 0.0
+			velocity.x = facing * 140.0
+			_next_move(button, 0.0, true)
+	else:
+		_next_move(button, _clock - _last_end)
+
+
+## The button that was pressed during a move plays now.
+func _follow_up(button: StringName, after: StringName, launched: bool) -> void:
+	var was_air: bool = _data.get("air", false) or after == &"wall_kick"
+	# Weapon combos stay on the ground until their big ending. Jump still follows the enemy up.
+	var stays: bool = armed() and (button == &"punch" or _combo in [&"mix", &"mix_kick"]) and _combo != &"" and _combo_step + 1 < _combos[_combo][_combo_route].size()
+	if launched and _airborne_foe() and not stays:
+		_air_step = -1
+		_attack_in_air(button)
+	elif is_on_floor() or not was_air:
+		_next_move(button, 0.0)
+	else:
+		_attack_in_air(button)
+
+
+func _attack_in_air(button: StringName) -> void:
+	if _wall != 0.0 and button == &"kick":
+		facing = -_wall
+		_wall = 0.0
+		_air_used = true
+		_combo = &""
+		Effects.kick_dust(global_position + Vector2(-facing * 9.0, -20), facing, 8)
+		_start_move(&"wall_kick", false)
+		return
+	if _airborne_foe() and _air_step < _air_combos[button].size() - 1:
+		_air_step += 1
+		_combo = &""
+		var key: StringName = _air_combos[button][_air_step]
+		var extra := {}
+		if Weapons.MOVES.has(key):
+			extra = Weapons.AIR_END if _air_step == _air_combos[button].size() - 1 else Weapons.IN_AIR
+		_start_move(key, false, false, extra)
+		return
+	if _air_used:
+		return
+	if armed() and button == &"punch":
+		_air_used = true
+		_combo = &""
+		velocity.y = maxf(velocity.y, 60.0)
+		_start_move(Weapons.STYLES[weapon.kind].air, false)
+	elif button == &"kick" and velocity.y < 60.0:
+		_air_used = true
+		_combo = &""
+		_start_move(&"bicycle_kick", false)
+	else:
+		_start_air_move(button)
+
+
+## An enemy in the air, close enough to follow.
+func _airborne_foe(within := 150.0) -> Node2D:
+	var best: Node2D = null
+	for foe: Node2D in _foes():
+		var gap := foe.global_position.distance_to(global_position)
+		if foe.is_airborne() and gap < within:
+			within = gap
+			best = foe
+	return best
+
+
+## "_front" when the stick points at an enemy, "_back" when it points away from one.
+func _aim() -> String:
+	var stick := _direction()
+	if absf(stick) <= 0.3:
+		return ""
+	var ahead := _nearest_foe(global_position.x + signf(stick) * 62.0, 60.0)
+	if ahead:
+		return "_front"
+	return "_back" if _nearest_foe(global_position.x, 95.0) else "_front"
+
+
+func _next_move(button: StringName, pause: float, from_dodge := false) -> void:
+	var aim := _aim()
+	var going := _combo != &"" and _combo_step >= 0
+	if aim == "_front" and going and pause < 0.75 and _combo.ends_with("_back") and _direction() * facing < 0.0:
+		# A long weapon can push the enemy far off. Holding away still means the back combo.
+		aim = "_back"
+	var combo := StringName(button + aim)
+	var route: StringName = &"quick"
+	var step := 0
+	if from_dodge and armed():
+		# A dash opens the front combo, a dodge on the spot opens the back combo.
+		combo = StringName(button + ("_front" if _dodge_kind == &"dash" else "_back"))
+	elif from_dodge:
+		combo = &"mix"
+		step = 2
+	elif going and _combo in [&"mix", &"mix_kick"] and pause < 0.75:
+		combo = _combo
+		step = _combo_step + 1
+		route = _combo_route
+		if step == 2 and armed():
+			route = &"slow" if pause > 0.16 else &"quick"
+	elif going and pause < 0.75:
+		step = _combo_step + 1
+		route = _combo_route
+		var same := _combo.begins_with(button)
+		if same and not aim:
+			# Let go of the stick and the combo you started carries on.
+			combo = _combo
+		elif not same and not aim and _combo_step == 0 and _combo == &"punch":
+			combo = &"mix"
+		elif not same and not aim and _combo_step == 0 and _combo == &"kick":
+			combo = &"mix_kick"
+		if step == 2:
+			route = &"slow" if pause > 0.16 else &"quick"
+	if step >= _combos[combo][route].size():
+		combo = StringName(button + aim)
+		route = &"quick"
+		step = 0
+	_combo = combo
+	_combo_route = route
+	_combo_step = step
+	var key: StringName = _combos[combo][route][step]
+	var extra := {}
+	if Weapons.MOVES.has(key) and step + 1 < _combos[combo][route].size():
+		# Keep the enemy close enough for the next strike.
+		extra = {push = clampf(Weapons.MOVES[key].push, -120.0, 150.0)}
+	_start_move(key, from_dodge, aim == "_back", extra)
+
+
+func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {}) -> void:
+	move = next
+	move_time = 0.0
+	_queued = &""
+	_flip_time = 0.0
+	_already_hit.clear()
+	_hit_number = -1
+	_leapt = false
+	_hit_times = _find_hits(move)
+	_data = Weapons.find(move).duplicate()
+	if Weapons.MOVES.has(move):
+		_data.damage *= weapon.damage
+		_data.reach += maxf(0.0, weapon.reach - 7.0) + (13.0 if weapon.power == &"edge" and move == &"pass_cut" else 0.0)
+	if extra.has("small") and _data.has("small"):
+		extra = extra.merged({small = _data.small.merged(extra.small, true)}, true)
+	_data.merge(extra, true)
+	_power_used = false
+	_first_hits.clear()
+	var data := _data
+	var stick := _direction()
+	var chased: Node2D = _airborne_foe() if data.get("air", false) else null
+	if chased:
+		facing = signf(chased.global_position.x - global_position.x) if absf(chased.global_position.x - global_position.x) > 3.0 else facing
+	elif move == &"wall_kick":
+		pass
+	elif absf(stick) > 0.3 and not behind:
+		facing = signf(stick)
+	else:
+		var near := _nearest_foe(global_position.x, 145.0)
+		if near and near.global_position.x != global_position.x:
+			facing = signf(near.global_position.x - global_position.x)
+	_mark = _nearest_foe(global_position.x + facing * 50.0, maxf(72.0, _data.reach - 20.0))
+	if _mark and (_mark.global_position.x - global_position.x) * facing < 4.0:
+		_mark = null
+	if chased:
+		_mark = chased
+	if data.get("heavy", false) or from_dodge:
+		_ghost(TEAL, 0.42, 0.18)
+	figure.play(move, figure.marker(move, &"windup"), true)
+	Effects.sound(&"whoosh")
+	move_started.emit(data.name)
+
+
+func _tick_move(delta: float) -> void:
+	var data := _data
+	var hit := _hit_times[0]
+	var last_hit := _hit_times[-1]
+	var hit_end := figure.marker(move, &"hit_end")
+	var link := figure.marker(move, &"link")
+	move_time += delta
+	var striking := move_time >= hit - 0.04 and move_time < hit_end
+	velocity.x = facing * float(data.step) if striking else velocity.x * pow(0.8, delta * 60.0)
+	if data.get("flies", false) and not _mark and striking:
+		_mark = _nearest_foe(global_position.x + facing * 45.0, 45.0)
+	if is_instance_valid(_mark) and move_time <= hit_end:
+		# Step to exactly the right distance for this strike.
+		var next := _next_hit()
+		var gap: float = (_mark.global_position.x - global_position.x) * facing - _strike_distance(move, next)
+		velocity.x = facing * clampf(gap / maxf(0.03, next - move_time), -130.0, 460.0)
+	if data.get("air", false):
+		if is_instance_valid(_mark) and move_time <= last_hit:
+			# Fly level with the enemy.
+			velocity.y = clampf((_mark.global_position.y + 6.0 - global_position.y) / maxf(0.03, _next_hit() - move_time), -900.0, 900.0)
+			velocity.x = clampf(velocity.x * 1.6, -760.0, 760.0)
+		elif data.has("dive"):
+			velocity.y = maxf(velocity.y, float(data.dive))
+		elif velocity.y < -60.0 or velocity.y > 200.0:
+			velocity.y = -40.0
+	elif Weapons.MOVES.has(move) and is_instance_valid(_mark) and _mark.is_airborne() and move_time <= last_hit:
+		# Leap after an enemy who was thrown up, so the combo carries on in the air.
+		var above := global_position.y - _mark.global_position.y
+		if above > 40.0 or not is_on_floor():
+			velocity.y = clampf((14.0 - above) / maxf(0.05, _next_hit() - move_time), -620.0, 500.0)
+	var leap: float = data.get("leap", 0)
+	var leap_at := figure.marker(move, &"leap") if figure.has_marker(move, &"leap") else hit - 0.04
+	if leap > 0.0 and not _leapt and move_time >= leap_at:
+		_leapt = true
+		if is_on_floor():
+			Effects.dust(global_position)
+		velocity.y = -leap
+	if data.get("heavy", false) and striking:
+		_ghost_trail(_colour_of(data.limb), 0.32, 0.13)
+	_tick_hits(data, hit_end)
+	var free := move_time >= link
+	var run_out: bool = not _queued and is_on_floor() and move_time >= link + 0.04 and absf(_direction()) > 0.3
+	var length := figure.length_of(move)
+	if move_time >= length or (free and _queued) or run_out:
+		var button := _queued
+		var ended := move
+		var launched: bool = data.get("launch", false) and not _already_hit.is_empty()
+		_last_end = _clock + (length - move_time if run_out else 0.0)
+		_end_move()
+		if button:
+			_follow_up(button, ended, launched)
+
+
+func _next_hit() -> float:
+	for t in _hit_times:
+		if t >= move_time:
+			return t
+	return _hit_times[-1]
+
+
+func _end_move() -> void:
+	move = &""
+	_queued = &""
+
+
+## Moves can hit several times: markers "hit", "hit_2", "hit_3" and so on.
+func _find_hits(key: StringName) -> PackedFloat32Array:
+	var times := PackedFloat32Array([figure.marker(key, &"hit")])
+	while figure.has_marker(key, StringName("hit_%d" % (times.size() + 1))):
+		times.append(figure.marker(key, StringName("hit_%d" % (times.size() + 1))))
+	return times
+
+
+func _limb_of(key: StringName, number: int) -> StringName:
+	var data := _data if key == move else Weapons.find(key)
+	return data.limbs[clampi(number, 0, data.limbs.size() - 1)] if data.has("limbs") else data.limb
+
+
+func _tick_hits(data: Dictionary, hit_end: float) -> void:
+	var number := -1
+	for i in _hit_times.size():
+		if move_time >= _hit_times[i]:
+			number = i
+	if number < 0 or move_time > hit_end:
+		return
+	if number != _hit_number:
+		_hit_number = number
+		_already_hit.clear()
+		if number > 0:
+			Effects.sound(&"whoosh")
+	if number < _hit_times.size() - 1:
+		data = data.merged(data.small, true)
+	_strike_foes(data)
+
+
+## How far to stand from the enemy so the fist or foot touches the front of their body
+## and the Captain's head stays clear of theirs.
+func _strike_distance(key: StringName, hit: float) -> float:
+	var pose := figure.pose_at(key, hit)
+	var j := Stickman.solve(pose)
+	var way := -1.0 if pose[&"turn"] < 0.0 else 1.0
+	var number := maxi(0, _hit_times.find(hit))
+	var touch := _touch(j, _limb_of(key, number)).x * way + BODY_FRONT
+	return clampf(maxf(touch, j.head.x * way + HEAD_ROOM), 31.0, float(_data.reach) + 6.0)
+
+
+## The spot on a fist, foot or weapon that should meet the enemy.
+func _touch(j: Dictionary[StringName, Vector2], limb: StringName) -> Vector2:
+	if not limb.begins_with("blade"):
+		return j[limb]
+	var back := limb == &"blade_b"
+	var far := 0.95 if weapon.kind in [&"rope", &"sickle"] and not back else 0.68
+	return WeaponArt.base(j, weapon.kind, back).lerp(WeaponArt.tip(j, weapon.kind, back), far)
+
+
+func _colour_of(limb: StringName) -> Color:
+	if limb.begins_with("blade"):
+		return weapon.colour
+	return TEAL if limb.begins_with("hand") else PURPLE
+
+
+## Where the fist or foot lands, kept on the front of the enemy it is hitting.
+func _contact_point(foe: Node2D) -> Vector2:
+	var limb: StringName = _limb_of(move, _hit_number) if move else (&"ankle_f" if air_move == &"meteor" else &"hand_f")
+	var pose := figure.pose_at(move, _hit_times[maxi(0, _hit_number)]) if move else figure.read_pose()
+	var at := global_position + figure.figure_transform(pose[&"turn"]) * _touch(Stickman.solve(pose), limb)
+	var away := signf(foe.global_position.x - global_position.x)
+	var front := foe.global_position.x - away * BODY_FRONT
+	return Vector2(clampf(at.x, front - 6.0, front + 6.0), clampf(at.y, foe.global_position.y - 64.0, foe.global_position.y - 4.0))
+
+
+func _strike_foes(data: Dictionary) -> void:
+	for foe: Node2D in _foes():
+		if foe in _already_hit or (foe.is_down() and not data.get("hits_down", false)):
+			continue
+		var gap: Vector2 = foe.global_position - global_position
+		var forward: float = gap.x * facing
+		var high: float = data.get("high", 70.0 if data.get("up", 0) else 46.0)
+		if forward < -float(data.get("rear", 10.0)) or forward > data.reach + 10.0 or absf(gap.y) > high:
+			continue
+		_already_hit.append(foe)
+		var away := signf(gap.x) if absf(gap.x) > 8.0 else facing
+		var damage: float = data.damage
+		var push: float = data.push
+		var tip: bool = data.get("tip", false) and forward >= data.reach * 0.67
+		if tip:
+			damage *= 1.3
+			push *= 1.3
+		if weapon.power == &"rhythm" and data.limb.begins_with("blade") and _landed >= 8:
+			damage *= 1.2
+		if weapon.power == &"cross" and data.limb.begins_with("blade") and foe in _first_hits:
+			damage *= 1.36
+			Effects.number(foe.global_position - Vector2(0, 90), "TWIN BITE", weapon.colour)
+		if data.get("pull", false) and forward > 47.0:
+			push = -push
+		var slam: float = data.get("slam", 0.0)
+		_strike(foe, roundi(damage), away * push, -slam if slam > 0.0 else data.get("up", 0), data.get("heavy", false), data.get("knock", false), data.get("finisher", false), data.get("head", false), away)
+		if data.limb.begins_with("blade"):
+			if tip:
+				Effects.number(foe.global_position - Vector2(0, 90), "TIP HIT", weapon.colour)
+			_weapon_power(foe, away, data.get("heavy", false))
+			_first_hits.append(foe)
+
+
+## What the special weapons do when they land.
+func _weapon_power(foe: Node2D, away: float, heavy: bool) -> void:
+	var chest: Vector2 = foe.global_position - Vector2(0, 36)
+	Effects.sound(&"slash")
+	if heavy and not _power_used:
+		if _data.get("blaze", false):
+			_power_used = true
+			Effects.blaze(global_position + Vector2(facing * 22.0, 0), facing)
+		elif _data.get("quake", false) and weapon.power == &"frost":
+			_power_used = true
+			Effects.spikes(foe.global_position - Vector2(facing * 30.0, 0), facing, weapon.colour, true)
+		elif _data.get("wave", false):
+			_power_used = true
+			Effects.wave(global_position + Vector2(facing * 20.0, -50), facing, weapon.colour, 40.0)
+	match weapon.power:
+		&"storm":
+			if _clock >= _next_storm:
+				_next_storm = _clock + 2.0
+				Effects.lightning(chest - Vector2(away * 30.0, 190), chest, weapon.colour)
+				Effects.number(chest - Vector2(0, 40), "9", weapon.colour)
+		&"copper":
+			if _landed % 3 == 0:
+				Effects.lightning(global_position - Vector2(0, 40), chest, weapon.colour)
+				Effects.ring(chest, 60.0, 0.3, weapon.colour)
+				Effects.number(chest - Vector2(0, 40), "6", weapon.colour)
+		&"ember":
+			foe.set_alight()
+			if weapon.kind == &"machete":
+				Effects.flames(chest)
+		&"frost":
+			foe.chill(0.085)
+			Effects.ice_chips(chest, away, 3)
+		&"glass":
+			Effects.shards(chest, away, weapon.colour)
+		&"chime":
+			if move in [&"crescent_cut", &"cleave"] and not _power_used:
+				_power_used = true
+				Effects.wave(global_position + Vector2(facing * 26.0, -36), facing, weapon.colour, 30.0)
+		&"gale":
+			var storm: bool = move == &"typhoon" and _hit_number == _hit_times.size() - 1
+			if (heavy or storm) and not _power_used:
+				_power_used = true
+				Effects.wave(global_position + Vector2(facing * 20.0, -36), facing, weapon.colour, 38.0)
+				if not _data.has("slam"):
+					foe.ride_wind(1.1)
+		&"quake":
+			Effects.pebbles(foe.global_position, 2)
+			if heavy and not _power_used:
+				_power_used = true
+				Effects.spikes(foe.global_position - Vector2(facing * 34.0, 0), facing, Color("a07c55"), false)
+				Effects.number(chest - Vector2(0, 40), "8", Color("e0b880"))
+
+
+func _strike(foe: Node2D, damage: int, push: float, up: float, heavy: bool, knock: bool, finisher := false, head := false, away := 0.0) -> void:
+	var total := roundi(damage * (1.0 + _flow * 0.0025))
+	_flow = minf(100.0, _flow + (14.0 if heavy else 8.0))
+	_flow_time = 4.2
+	var point := _contact_point(foe)
+	if finisher and foe.is_frozen():
+		foe.shatter()
+		total = roundi(total * 1.6)
+	foe.take_hit(total, push, up, head, knock)
+	var flurry: bool = move != &"" and _hit_times.size() > 3 and not finisher
+	Effects.hit(self, foe, total, away if away else signf(push), heavy, point, _strike_angle(), finisher, flurry)
+	_landed = _landed + 1 if _clock - _landed_time < 1.6 else 1
+	_landed_time = _clock
+	hit_landed.emit()
+	if finisher:
+		finisher_landed.emit()
+
+
+## Direction the fist or foot is travelling, for the flash on the hit.
+func _strike_angle() -> float:
+	if not move:
+		return 0.3
+	var limb := _limb_of(move, _hit_number)
+	var now := figure.pose_at(move, move_time)
+	var before := figure.pose_at(move, move_time - 0.022)
+	var travel := _touch(Stickman.solve(now), limb) * Vector2(now[&"turn"], 1) - _touch(Stickman.solve(before), limb) * Vector2(before[&"turn"], 1)
+	return Vector2(travel.x * facing, travel.y).angle() if travel.length() > 0.5 else 0.2
+
+
+func _start_air_move(button: StringName) -> void:
+	_air_used = true
+	_air_time = 0.0
+	_flip_time = 0.0
+	_already_hit.clear()
+	air_move = &"meteor" if button == &"kick" else &"comet"
+	if air_move == &"comet":
+		velocity = Vector2(facing * 430.0, maxf(velocity.y, 390.0))
+	else:
+		velocity = Vector2(facing * 75.0, 800.0)
+	_ghost(Color("5eead4"), 0.45, 0.2)
+	Effects.sound(&"whoosh")
+	move_started.emit("Comet dive" if air_move == &"comet" else "Meteor drop")
+
+
+func _tick_air_move(delta: float) -> void:
+	_air_time += delta
+	_ghost_trail(Color("5eead4"), 0.35, 0.14)
+	for foe: Node2D in _foes():
+		if foe in _already_hit or foe.is_down():
+			continue
+		var gap: Vector2 = foe.global_position - global_position
+		if absf(gap.x) < 32.0 and absf(gap.y - 10.0) < 46.0:
+			_already_hit.append(foe)
+			if air_move == &"comet":
+				_strike(foe, 17, facing * 230.0, 130.0, true, false)
+			else:
+				_strike(foe, 15, facing * 85.0, 330.0, true, false)
+
+
+func _foes() -> Array[Node]:
+	return get_tree().get_nodes_in_group(&"foes")
+
+
+func _nearest_foe(x: float, within: float) -> Node2D:
+	var best: Node2D = null
+	for foe: Node2D in _foes():
+		var gap: float = absf(foe.global_position.x - x)
+		if gap < within:
+			within = gap
+			best = foe
+	return best
+
+
+# ---------- which animation to show ----------
+
+func _animate(delta: float) -> void:
+	var speed := absf(velocity.x)
+	var on_floor := is_on_floor()
+	if _dodge_time > 0.0:
+		figure.play(_dodge_kind, 0.06)
+	elif air_move:
+		figure.play(air_move, 0.09)
+	elif move:
+		pass
+	elif not on_floor:
+		if _wall != 0.0:
+			figure.play(&"wall_slide", 0.08)
+		elif _flip_time > 0.0:
+			figure.play(&"flip", 0.07)
+		elif velocity.y < 0.0:
+			figure.play(&"jump", 0.08)
+		else:
+			figure.play(&"fall", 0.16)
+	elif _land_time > 0.0 and (_land_hard or speed < 90.0):
+		figure.play(&"land_hard" if _land_hard else &"land", 0.05)
+	elif _pivot:
+		figure.play(&"turn_plant", 0.07)
+	elif _brake_time > 0.0:
+		figure.play(&"brake", 0.07)
+	elif speed > 25.0:
+		_animate_run(delta, speed)
+	else:
+		var calm := _is_calm()
+		figure.play(&"idle_calm" if calm else _held(&"idle"), 0.35 if calm else 0.17)
+	figure.advance(delta)
+	figure.facing = facing
+	figure.wind = velocity.x
+	if _spin_turn > 0.0 and not move:
+		figure.turn = cos(PI * _spin_turn)
+	figure.squash = 0.0
+	if _land_time > 0.0:
+		figure.squash = 0.13 * minf(1.0, _land_time / 0.12)
+	elif not on_floor and velocity.y < -250.0:
+		figure.squash = -0.07
+
+
+## With empty hands and no enemy close by, the Captain relaxes. Fists come up when a fight is near.
+func _is_calm() -> bool:
+	if armed() or _clock - _last_end < 2.5:
+		return false
+	return _nearest_foe(global_position.x, 125.0 if figure.current == &"idle_calm" else 160.0) == null
+
+
+## Each kind of weapon has its own way of standing, walking and running.
+func _held(anim: StringName) -> StringName:
+	if not armed():
+		return anim
+	return StringName(("guard" if anim == &"idle" else String(anim)) + "_" + weapon.kind)
+
+
+## The animation follows the distance covered, so planted feet do not slide.
+func _animate_run(delta: float, speed: float) -> void:
+	var running := speed > run_speed * 0.72
+	var before := floorf(_phase * 2.0)
+	_phase += delta * speed / (run_stride if running else walk_stride)
+	if running and floorf(_phase * 2.0) != before:
+		Effects.kick_dust(global_position + Vector2(facing * 10.0, 0), -facing, 2)
+	var gait := _held(&"run" if running else &"walk")
+	figure.play(gait, 0.09)
+	figure.time = fposmod(_phase, 1.0) * figure.length_of(gait) - delta
+
+
+# ---------- drawing behind the Captain ----------
+
+func _draw() -> void:
+	var drop := maxf(0.0, -global_position.y)
+	var size := maxf(0.25, 1.0 - drop / 140.0)
+	draw_set_transform(Vector2(0, drop + 1.5), 0.0, Vector2(1.0, 0.21))
+	draw_circle(Vector2.ZERO, 15.0 * size, Color(0, 0, 0, 0.38 * size), true, -1.0, true)
+	for ghost in _ghosts:
+		var colour: Color = ghost.colour
+		colour.a *= ghost.life / ghost.full
+		draw_set_transform_matrix(Transform2D(0.0, ghost.at - global_position) * (ghost.xf as Transform2D))
+		var j: Dictionary[StringName, Vector2] = ghost.joints
+		draw_polyline([j.hand_f, j.elbow_f, j.shoulder, j.elbow_b, j.hand_b], colour, 4.0)
+		draw_polyline([j.neck, j.mid, j.hip], colour, 4.0)
+		draw_polyline([j.ankle_f, j.knee_f, j.hip, j.knee_b, j.ankle_b], colour, 4.0)
+		draw_circle(j.head, 6.6, colour)
+	draw_set_transform_matrix(Transform2D.IDENTITY)
+
+
+## The bright arcs that fists and feet leave behind.
+func _draw_swoosh() -> void:
+	if not move:
+		return
+	for i in _hit_times.size():
+		var hit := _hit_times[i]
+		var start := maxf(figure.marker(move, &"windup"), _hit_times[i - 1] if i > 0 else 0.0)
+		_draw_arc_of(_limb_of(move, i), start, hit, _hit_times.size() < 4)
+		if _data.get("both", false):
+			_draw_arc_of(&"blade_b", start, hit, true)
+	if move == &"rapid_fists" and move_time > _hit_times[0] - 0.03 and move_time < _hit_times[-2] + 0.04:
+		_draw_many_fists()
+
+
+func _draw_arc_of(limb: StringName, start: float, hit: float, wide: bool) -> void:
+	const PIECES := 18
+	const FADE := 0.17
+	if move_time < start or move_time > hit + FADE:
+		return
+	var heavy: bool = _data.get("heavy", false)
+	var blade := limb.begins_with("blade")
+	var strength := 1.0 if move_time <= hit else 1.0 - (move_time - hit) / FADE
+	var end := minf(move_time, hit)
+	var colour := _colour_of(limb)
+	var root: StringName = &"shoulder" if limb.begins_with("elbow") else &"hip" if limb.begins_with("knee") else StringName(("elbow" if limb.begins_with("hand") else "knee") + limb.right(2))
+	var inner := PackedVector2Array()
+	var outer := PackedVector2Array()
+	for i in PIECES + 1:
+		var pose := figure.pose_at(move, lerpf(start, end, float(i) / PIECES))
+		var j := Stickman.solve(pose)
+		var xf := figure.figure_transform(pose[&"turn"])
+		var from := WeaponArt.base(j, weapon.kind, limb == &"blade_b") if blade else j[root]
+		var tip := WeaponArt.tip(j, weapon.kind, limb == &"blade_b") if blade else j[limb] + (j[limb] - from).normalized() * (7.0 if heavy else 4.0)
+		var width := lerpf(0.05, 1.15 if heavy and wide else 0.85, float(i) / PIECES) * strength
+		inner.append(xf * tip.lerp(from, width * 0.8))
+		outer.append(xf * tip)
+	for i in range(1, PIECES + 1):
+		var a := Color(colour, (0.10 + 0.6 * (i - 1) / PIECES) * strength)
+		var b := Color(colour, (0.10 + 0.6 * i / PIECES) * strength)
+		var a_in := Color(colour, a.a * 0.15)
+		var b_in := Color(colour, b.a * 0.15)
+		_glow.draw_primitive([inner[i - 1], outer[i - 1], outer[i], inner[i]], [a_in, a, b, b_in], PackedVector2Array())
+		var edge := (3.4 if heavy else 2.0) * strength * i / PIECES
+		_glow.draw_line(outer[i - 1], outer[i], Color(1, 1, 1, 0.9 * strength * i / PIECES), edge, true)
+
+
+## Hundred fists: punches too fast to see.
+func _draw_many_fists() -> void:
+	var from := figure.figure_transform() * Stickman.solve(figure.read_pose()).shoulder
+	for i in 7:
+		var way := Vector2(facing, 0).rotated(randf_range(-0.42, 0.42))
+		var far := randf_range(20, 34)
+		var tip := from + way * far
+		var side := way.orthogonal() * randf_range(1.6, 3.2)
+		var clear := Color(TEAL, 0.0)
+		var lit := Color(TEAL, randf_range(0.25, 0.6))
+		_glow.draw_primitive([from + side * 0.3, tip + side, tip - side, from - side * 0.3], [clear, lit, lit, clear], PackedVector2Array())
+		_glow.draw_circle(tip, side.length() * 1.15, Color(0.9, 1.0, 0.97, lit.a + 0.15), true, -1.0, true)
+
+
+func _ghost(colour: Color, alpha: float, life: float) -> void:
+	colour.a = alpha
+	_ghosts.append({
+		at = global_position, xf = figure.figure_transform(), joints = Stickman.solve(figure.read_pose()),
+		colour = colour, life = life, full = life,
+	})
+	if _ghosts.size() > 14:
+		_ghosts.pop_front()
+
+
+func _ghost_trail(colour: Color, alpha: float, life: float) -> void:
+	if _ghost_wait <= 0.0:
+		_ghost_wait = 0.033
+		_ghost(colour, alpha, life)

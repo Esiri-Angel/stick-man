@@ -1,0 +1,125 @@
+class_name Moves
+## Every punch and kick: how hard it hits and what follows it.
+## The timing (when it hits, when the next move may start) is in the animation markers.
+
+## damage: health taken      push: how far back the enemy goes
+## reach: how close the enemy must be      step: speed forward during the strike
+## limb: the part that hits   up: throws the enemy into the air
+## heavy: big hit with the impact picture   knock: always knocks down
+## leap: the Captain leaves the ground too (the number is how fast)
+## head: snaps the enemy's head back instead of folding them
+## finisher: slow motion, zoom and the biggest effects
+## limbs: which part hits first, second and so on, when a move hits more than once
+## float: less than 1 falls more slowly during the move
+## launch: when it lands, the next attack follows the enemy into the air
+## air: used in air combos; the Captain flies to the enemy
+## slam: drives the enemy down into the ground
+## flies: keeps gliding forward until it reaches someone
+## small: what the earlier hits do; only the last one uses the full numbers
+const LIST: Dictionary[StringName, Dictionary] = {
+	&"jab": {name = "Jab", damage = 8, push = 90, reach = 38, step = 68, limb = &"hand_f", head = true},
+	&"cross": {name = "Cross", damage = 11, push = 125, reach = 40, step = 88, limb = &"hand_b", head = true},
+	&"hook": {name = "Hook", damage = 13, push = 155, reach = 37, step = 68, limb = &"hand_f", head = true},
+	&"body_straight": {name = "Body straight", damage = 12, push = 95, reach = 44, step = 90, limb = &"hand_b"},
+	&"backfist": {name = "Backfist", damage = 19, push = 130, reach = 48, step = 98, limb = &"hand_f", heavy = true, head = true},
+	&"uppercut": {name = "Uppercut", damage = 16, push = 55, reach = 36, step = 46, limb = &"hand_b", up = 480, heavy = true, leap = 250, launch = true},
+	&"overhand": {name = "Overhand", damage = 19, push = 265, reach = 45, step = 80, limb = &"hand_b", heavy = true, high = 106, head = true},
+	&"front_kick": {name = "Front kick", damage = 10, push = 165, reach = 48, step = 36, limb = &"ankle_f"},
+	&"heel_kick": {name = "Heel kick", damage = 13, push = 185, reach = 50, step = 46, limb = &"ankle_b", head = true},
+	&"snap_kick": {name = "Snap kick", damage = 13, push = 100, reach = 45, step = 56, limb = &"ankle_f", head = true},
+	&"side_kick": {name = "Side kick", damage = 17, push = 135, reach = 57, step = 76, limb = &"ankle_b"},
+	&"roundhouse": {name = "Roundhouse", damage = 22, push = 150, reach = 56, step = 68, limb = &"ankle_f", heavy = true, head = true},
+	&"sweep": {name = "Sweep", damage = 13, push = 75, reach = 54, step = 26, limb = &"ankle_f", heavy = true, knock = true},
+	&"axe_kick": {name = "Axe kick", damage = 20, push = 175, reach = 45, step = 40, limb = &"ankle_f", heavy = true, knock = true, hits_down = true},
+	&"flying_knee": {name = "Flying knee", damage = 17, push = 130, reach = 44, step = 115, limb = &"knee_b", up = 460, heavy = true, leap = 250},
+	&"palm_strike": {name = "Palm strike", damage = 21, push = 380, reach = 50, step = 95, limb = &"hand_f", heavy = true},
+	&"tornado_kick": {name = "Tornado kick", damage = 24, push = 360, reach = 58, step = 88, limb = &"ankle_f", up = 260, heavy = true, finisher = true},
+	&"bicycle_kick": {
+		name = "Backflip kick", damage = 30, push = 210, reach = 58, step = 60, limb = &"ankle_f", up = 600, high = 120,
+		heavy = true, finisher = true, leap = 280, float = 0.72, limbs = [&"ankle_b", &"ankle_f"],
+		small = {damage = 12, push = 20, up = 300, heavy = true, finisher = false},
+	},
+	&"rapid_fists": {
+		name = "Hundred fists", damage = 28, push = 560, reach = 58, step = 40, limb = &"hand_f", up = 230, high = 80,
+		heavy = true, finisher = true, head = true, limbs = [&"hand_f", &"hand_b", &"hand_f", &"hand_b", &"hand_f", &"hand_b", &"hand_f"],
+		small = {damage = 4, push = 12, up = 0, heavy = false, finisher = false},
+	},
+	# Ninja moves on the ground.
+	&"lunge_punch": {name = "Lunge punch", damage = 11, push = 120, reach = 52, step = 150, limb = &"hand_f"},
+	&"elbow": {name = "Elbow strike", damage = 13, push = 95, reach = 36, step = 90, limb = &"elbow_f", head = true},
+	&"double_palm": {name = "Twin palm", damage = 26, push = 480, reach = 50, step = 95, limb = &"hand_f", up = 240, heavy = true, finisher = true},
+	&"back_elbow": {name = "Back elbow", damage = 10, push = 90, reach = 38, step = 60, limb = &"elbow_f"},
+	&"spin_backfist": {name = "Spinning backfist", damage = 14, push = 120, reach = 46, step = 85, limb = &"hand_f", head = true},
+	&"back_kick": {name = "Back kick", damage = 12, push = 130, reach = 54, step = 60, limb = &"ankle_b"},
+	&"spin_heel": {name = "Spinning heel", damage = 15, push = 120, reach = 52, step = 70, limb = &"ankle_f", head = true},
+	&"cartwheel_kick": {
+		name = "Cartwheel kick", damage = 13, push = 120, reach = 52, step = 120, limb = &"ankle_f", head = true, limbs = [&"ankle_b", &"ankle_f"],
+		small = {damage = 8, push = 40},
+	},
+	&"butterfly_kick": {
+		name = "Butterfly kick", damage = 18, push = 140, reach = 56, step = 100, limb = &"ankle_f", heavy = true, head = true, leap = 210,
+		limbs = [&"ankle_b", &"ankle_f"], small = {damage = 9, push = 40, heavy = false},
+	},
+	&"handspring_kick": {name = "Handspring kick", damage = 17, push = 50, reach = 50, step = 60, limb = &"ankle_f", up = 490, heavy = true, launch = true},
+	&"wall_kick": {name = "Wall kick", damage = 22, push = 360, reach = 50, step = 470, limb = &"ankle_f", up = 240, high = 60, heavy = true, leap = 190, float = 0.45},
+	&"flying_bicycle": {
+		name = "Bicycle kick", damage = 14, push = 170, reach = 54, step = 300, limb = &"ankle_b", high = 75, heavy = true, head = true,
+		leap = 175, float = 0.4, flies = true,
+		limbs = [&"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b"], small = {damage = 5, push = 250, heavy = false},
+	},
+	# Air combo moves.
+	&"air_fist": {name = "Air fist", damage = 9, push = 45, reach = 46, step = 40, limb = &"hand_f", up = 190, high = 70, air = true, float = 0.3},
+	&"air_palm": {name = "Air palm", damage = 10, push = 45, reach = 46, step = 40, limb = &"hand_b", up = 190, high = 70, air = true, float = 0.3},
+	&"air_spin_kick": {name = "Air spin kick", damage = 11, push = 45, reach = 52, step = 40, limb = &"ankle_f", up = 200, high = 70, air = true, float = 0.3},
+	&"air_split_kick": {name = "Split kick", damage = 11, push = 45, reach = 52, step = 40, limb = &"ankle_f", up = 200, high = 70, air = true, float = 0.3},
+	&"air_whirl": {
+		name = "Whirlwind", damage = 11, push = 35, reach = 54, step = 40, limb = &"ankle_f", up = 250, high = 75, heavy = true, air = true, float = 0.2,
+		limbs = [&"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b"], small = {damage = 5, up = 110, push = 20, heavy = false},
+	},
+	&"air_drop": {name = "Falling star", damage = 32, push = 120, reach = 52, step = 40, limb = &"ankle_f", high = 80, heavy = true, finisher = true, air = true, slam = 900, dive = 620},
+}
+
+## What comes next. The direction you hold when you attack picks the set:
+## nothing held, "_front" toward the enemy, "_back" away from the enemy.
+## "slow" is used when you pause briefly after the second hit.
+const COMBOS: Dictionary[StringName, Dictionary] = {
+	&"punch": {
+		quick = [&"jab", &"cross", &"hook", &"body_straight", &"backfist", &"rapid_fists"],
+		slow = [&"jab", &"cross", &"uppercut", &"overhand"],
+	},
+	&"punch_front": {
+		quick = [&"lunge_punch", &"elbow", &"spin_backfist", &"body_straight", &"uppercut"],
+		slow = [&"lunge_punch", &"elbow", &"double_palm"],
+	},
+	&"punch_back": {
+		quick = [&"back_elbow", &"spin_backfist", &"body_straight", &"hook", &"double_palm"],
+		slow = [&"back_elbow", &"spin_backfist", &"uppercut", &"overhand"],
+	},
+	&"kick": {
+		quick = [&"front_kick", &"heel_kick", &"snap_kick", &"side_kick", &"roundhouse", &"bicycle_kick"],
+		slow = [&"front_kick", &"heel_kick", &"sweep", &"axe_kick"],
+	},
+	&"kick_front": {
+		quick = [&"flying_bicycle", &"cartwheel_kick", &"butterfly_kick", &"tornado_kick"],
+		slow = [&"flying_bicycle", &"cartwheel_kick", &"handspring_kick"],
+	},
+	&"kick_back": {
+		quick = [&"back_kick", &"spin_heel", &"cartwheel_kick", &"handspring_kick"],
+		slow = [&"back_kick", &"spin_heel", &"sweep", &"axe_kick"],
+	},
+	&"mix": {
+		quick = [&"jab", &"front_kick", &"flying_knee", &"palm_strike", &"tornado_kick"],
+		slow = [&"jab", &"front_kick", &"flying_knee", &"palm_strike"],
+	},
+	## Kick first, then punch.
+	&"mix_kick": {
+		quick = [&"front_kick", &"hook", &"heel_kick", &"uppercut", &"bicycle_kick"],
+		slow = [&"front_kick", &"hook", &"sweep", &"axe_kick"],
+	},
+}
+
+## Hits in the air, one after another. You can swap between punch and kick.
+const AIR: Dictionary[StringName, Array] = {
+	&"punch": [&"air_fist", &"air_palm", &"air_whirl", &"air_drop"],
+	&"kick": [&"air_spin_kick", &"air_split_kick", &"air_whirl", &"air_drop"],
+}

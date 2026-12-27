@@ -21,6 +21,7 @@ env:
   GH_TOKEN: ${{ github.token }}
   REPO: ${{ github.repository }}
   PR: ${{ github.event.number }}
+  GODOT: 4.8-stable
   FOLDER: preview/pr-${{ github.event.number }}
 
 jobs:
@@ -28,7 +29,7 @@ jobs:
     # Only branches of this repository, never copies made by other people.
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - name: Get the pull request's version
         if: github.event.action != 'closed'
@@ -37,6 +38,35 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           path: game
           persist-credentials: false
+
+      - name: Keep Godot between runs
+        if: github.event.action != 'closed'
+        uses: actions/cache@v4
+        with:
+          path: engine
+          key: godot-${{ env.GODOT }}-web
+
+      # The Godot version of the game, if this pull request has one.
+      - name: Build the Godot version
+        if: github.event.action != 'closed'
+        run: |
+          if [ ! -f game/godot/project.godot ]; then echo "No Godot project."; exit 0; fi
+          mkdir -p engine
+          if [ ! -x engine/godot ]; then
+            from="https://github.com/godotengine/godot/releases/download/$GODOT"
+            app="Godot_v${GODOT}_linux.x86_64"
+            curl -fsSL --retry 3 --remote-name-all "$from/$app.zip" "$from/Godot_v${GODOT}_export_templates.tpz" "$from/SHA512-SUMS.txt"
+            sha512sum --check --ignore-missing --strict SHA512-SUMS.txt
+            unzip -qoj "Godot_v${GODOT}_export_templates.tpz" 'templates/web_nothreads_*' -d engine/templates
+            unzip -qo "$app.zip"
+            mv "$app" engine/godot
+          fi
+          templates="$HOME/.local/share/godot/export_templates/${GODOT/-/.}"
+          mkdir -p "$templates" game/godot/build
+          cp engine/templates/* "$templates/"
+          engine/godot --headless --path game/godot --import
+          engine/godot --headless --path game/godot --export-release Web build/index.html
+          test -s game/godot/build/index.wasm && test -s game/godot/build/index.pck
 
       - name: Get the website branch
         uses: actions/checkout@v4
@@ -58,6 +88,7 @@ jobs:
             if [ "$ACTION" != closed ]; then
               mkdir -p "$FOLDER"
               cp ../game/index.html ../game/*.webp "$FOLDER/"
+              if [ -d ../game/godot/build ]; then cp -r ../game/godot/build "$FOLDER/godot"; fi
               # A separate save, so testing never changes real progress.
               sed -i "s/const SKEY='\([^']*\)'/const SKEY='\1-preview-$PR'/" "$FOLDER/index.html"
               grep -q "const SKEY='[^']*-preview-$PR'" "$FOLDER/index.html"
@@ -99,8 +130,11 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
           mark='<!-- preview-link -->'
+          engine=""
+          if [ -d "site/$FOLDER/godot" ]; then engine="
+          ### 🥋 [Open the Godot version](${url}godot/)"; fi
           body="$mark
-          ### 🎮 [Play this version]($url)
+          ### 🎮 [Play this version]($url)$engine
           Now showing \`${HEAD_SHA:0:7}\`. The link stays the same and updates when this pull request changes. It uses its own save, so your real progress is safe. It is removed when the pull request is closed."
           body=$(printf '%s\n' "$body" | sed 's/^ *//')
           id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" --jq ".[] | select(.body | startswith(\"$mark\")) | .id" | head -1)
