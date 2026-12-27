@@ -12,6 +12,10 @@ const PURPLE := Color("c084fc")
 const JUMP_GHOST := Color("9d7bff")
 ## Point in the running cycle where the back foot pushes off.
 const PUSH_OFF := 0.72
+## From the middle of an enemy to the front of their body.
+const BODY_FRONT := 6.0
+## From the Captain's head to the middle of the enemy, so heads never overlap.
+const HEAD_ROOM := 29.0
 
 @export_group("Running")
 @export var run_speed := 190.0
@@ -366,11 +370,23 @@ func _end_move() -> void:
 	_queued = &""
 
 
-## How far in front of the hips this strike lands.
+## How far to stand from the enemy so the fist or foot touches the front of their body
+## and the Captain's head stays clear of theirs.
 func _strike_distance(key: StringName, hit: float) -> float:
-	var limb: StringName = Moves.LIST[key].limb
-	var tip := Stickman.solve(figure.pose_at(key, hit))[limb].x
-	return clampf(tip + (3.0 if limb.begins_with("hand") else 6.0), 31.0, 44.0)
+	var data := Moves.LIST[key]
+	var j := Stickman.solve(figure.pose_at(key, hit))
+	var touch := j[data.limb].x + BODY_FRONT
+	return clampf(maxf(touch, j.head.x + HEAD_ROOM), 31.0, float(data.reach) + 6.0)
+
+
+## Where the fist or foot lands, kept on the front of the enemy it is hitting.
+func _contact_point(foe: Node2D) -> Vector2:
+	var limb: StringName = Moves.LIST[move].limb if move else (&"ankle_f" if air_move == &"meteor" else &"hand_f")
+	var pose := figure.pose_at(move, figure.marker(move, &"hit")) if move else figure.read_pose()
+	var at := global_position + figure.figure_transform(pose[&"turn"]) * Stickman.solve(pose)[limb]
+	var away := signf(foe.global_position.x - global_position.x)
+	var front := foe.global_position.x - away * BODY_FRONT
+	return Vector2(clampf(at.x, front - 6.0, front + 6.0), clampf(at.y, foe.global_position.y - 64.0, foe.global_position.y - 4.0))
 
 
 func _strike_foes(data: Dictionary) -> void:
@@ -391,8 +407,10 @@ func _strike(foe: Node2D, damage: int, push: float, up: float, heavy: bool, knoc
 	var total := roundi(damage * (1.0 + _flow * 0.0025))
 	_flow = minf(100.0, _flow + (14.0 if heavy else 8.0))
 	_flow_time = 4.2
-	foe.take_hit(total, push, up, heavy, knock)
-	Effects.hit(self, foe, total, signf(push), heavy, _strike_angle())
+	var point := _contact_point(foe)
+	var on_head := point.y < foe.global_position.y - 34.0
+	foe.take_hit(total, push, up, on_head, knock)
+	Effects.hit(self, foe, total, signf(push), heavy, point, _strike_angle())
 	hit_landed.emit()
 
 
@@ -401,9 +419,9 @@ func _strike_angle() -> float:
 	if not move:
 		return 0.3
 	var limb: StringName = Moves.LIST[move].limb
-	var now := Stickman.solve(figure.pose_at(move, move_time))[limb]
-	var before := Stickman.solve(figure.pose_at(move, move_time - 0.022))[limb]
-	var travel := now - before
+	var now := figure.pose_at(move, move_time)
+	var before := figure.pose_at(move, move_time - 0.022)
+	var travel := Stickman.solve(now)[limb] * Vector2(now[&"turn"], 1) - Stickman.solve(before)[limb] * Vector2(before[&"turn"], 1)
 	return Vector2(travel.x * facing, travel.y).angle() if travel.length() > 0.5 else 0.2
 
 

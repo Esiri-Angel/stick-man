@@ -11,7 +11,6 @@ var facing := -1.0
 
 var _state_time := 0.0
 var _flash := 0.0
-var _hits := 0
 var _bounced := false
 var _air_length := 1.0
 var _fell_forward := false
@@ -29,20 +28,18 @@ func is_down() -> bool:
 	return state == State.DOWN or state == State.GET_UP
 
 
-func take_hit(_damage: int, push: float, up: float, heavy: bool, knock: bool) -> void:
+func take_hit(_damage: int, push: float, up: float, on_head: bool, knock: bool) -> void:
 	_flash = 0.12
-	_hits += 1
 	velocity.x = push
 	if up > 0.0 or knock or state == State.AIR or absf(push) >= 300.0:
 		velocity.y = -up if up > 0.0 else (-145.0 if knock else (-235.0 if state == State.AIR else -210.0))
 		_start_fall(push)
 	else:
 		_go(State.HURT)
-		figure.play(&"hurt_high" if _hits % 2 else &"hurt_low", 0.05, true)
+		figure.play(&"hurt_high" if on_head else &"hurt_low", 0.05, true)
 	figure.flash = Color.WHITE
 	figure.queue_redraw()
-	if heavy:
-		_bounced = false
+	_bounced = false
 
 
 func _start_fall(push: float) -> void:

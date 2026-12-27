@@ -67,22 +67,21 @@ func _physics_process(delta: float) -> void:
 
 
 ## Everything that happens when a strike lands.
-func hit(attacker: Captain, target: Node2D, damage: int, way: float, heavy: bool, angle: float) -> void:
+func hit(attacker: Captain, target: Node2D, damage: int, way: float, heavy: bool, point: Vector2, angle: float) -> void:
 	var at := target.global_position
 	hitstop = 0.115 if heavy else 0.052
 	shake = maxf(shake, 7.5 if heavy else 3.2)
 	sound(&"heavy" if heavy else &"hit")
 	_numbers.append({at = at - Vector2(0, 70), text = str(damage), colour = Color("7ef9e5") if heavy else Color.WHITE, life = 0.8})
-	var point := at - Vector2(way * 6.0, randf_range(32, 46))
-	_flare(point, angle + randf_range(-0.18, 0.18), 150.0 if heavy else 100.0, 16.0 if heavy else 11.0, Color("ffefb0"), 0.32 if heavy else 0.24, false)
+	_flare(point, angle + randf_range(-0.18, 0.18), 130.0 if heavy else 62.0, 14.0 if heavy else 7.0, Color("ffefb0"), 0.32 if heavy else 0.24, false)
 	_spark(point, TEAL if heavy else Color("e9e4ff"), 13 if heavy else 9)
 	for i in 4 if heavy else 2:
 		_bits.append({at = point, speed = Vector2(way * randf_range(160, 340), randf_range(-90, 90)), life = 0.16, full = 0.16, colour = Color("7ef9e5"), size = 2.2, line = true})
 	if heavy:
-		_flare(at - Vector2(way * 5.0, 38), 0.2, 58.0, 9.0, Color.WHITE, 0.3, true)
-		ring(at - Vector2(0, 34), 48.0, 0.24, TEAL)
+		_flare(point, 0.2, 58.0, 9.0, Color.WHITE, 0.3, true)
+		ring(point, 48.0, 0.24, TEAL)
 		_impact = 0.075
-		_impact_at = at - Vector2(0, 36)
+		_impact_at = point
 		_attacker = attacker
 		_target = target
 		zoom = 0.05
