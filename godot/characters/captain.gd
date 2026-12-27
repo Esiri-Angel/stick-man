@@ -413,7 +413,7 @@ func _attack(button: StringName) -> void:
 func _follow_up(button: StringName, after: StringName, launched: bool) -> void:
 	var was_air: bool = _data.get("air", false) or after == &"wall_kick"
 	# Weapon combos stay on the ground until their big ending. Jump still follows the enemy up.
-	var stays: bool = armed() and button == &"punch" and _combo != &"" and _combo_step + 1 < _combos[_combo][_combo_route].size()
+	var stays: bool = armed() and (button == &"punch" or _combo in [&"mix", &"mix_kick"]) and _combo != &"" and _combo_step + 1 < _combos[_combo][_combo_route].size()
 	if launched and _airborne_foe() and not stays:
 		_air_step = -1
 		_attack_in_air(button)
@@ -480,10 +480,13 @@ func _aim() -> String:
 
 func _next_move(button: StringName, pause: float, from_dodge := false) -> void:
 	var aim := _aim()
+	var going := _combo != &"" and _combo_step >= 0
+	if aim == "_front" and going and pause < 0.75 and _combo.ends_with("_back") and _direction() * facing < 0.0:
+		# A long weapon can push the enemy far off. Holding away still means the back combo.
+		aim = "_back"
 	var combo := StringName(button + aim)
 	var route: StringName = &"quick"
 	var step := 0
-	var going := _combo != &"" and _combo_step >= 0
 	if from_dodge and armed():
 		# A dash opens the front combo, a dodge on the spot opens the back combo.
 		combo = StringName(button + ("_front" if _dodge_kind == &"dash" else "_back"))
@@ -494,6 +497,8 @@ func _next_move(button: StringName, pause: float, from_dodge := false) -> void:
 		combo = _combo
 		step = _combo_step + 1
 		route = _combo_route
+		if step == 2 and armed():
+			route = &"slow" if pause > 0.16 else &"quick"
 	elif going and pause < 0.75:
 		step = _combo_step + 1
 		route = _combo_route

@@ -8,6 +8,8 @@ Made with **Godot 4.8**. For now this is only the Captain, a plain room and a pr
 
 Keys: A/D run, W or Space jump, J punch, K kick, L dodge, E next weapon. A game controller works too.
 
+You can also jump by pushing up: the touch stick or the controller stick. Push up and sideways to jump that way, and push up again in the air for the double jump.
+
 Punch and kick each have three sets of combos. The direction you hold picks the set:
 
 - **Nothing held:** the basic combos.
@@ -31,7 +33,7 @@ Press **Weapon** in the training room and tap any weapon to hold it. **Unarmed**
 
 Each kind of weapon has its own way of standing, running and fighting. Punch uses the weapon, and Kick still kicks:
 
-- **Basic, front and back combos** work the same way as with fists. Pause after the second hit for a different ending.
+- **Normal, front and back combos** each have five different strikes and their own big ending. Pause after the second strike for a different path. Mixing Punch and Kick gives four more combos.
 - **Dodge, then Punch:** a dash opens the front combo, a dodge on the spot opens the back combo.
 - **Punch in the air:** the weapon's diving attack.
 - **Air combo:** after a strike that throws the enemy up, press Jump and keep attacking.

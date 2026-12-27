@@ -2,6 +2,9 @@ extends Control
 ## On-screen stick and buttons for phones. They press the same actions as the keyboard.
 
 const STICK_REACH := 40.0
+## Push the stick up past the first number to jump. It has to drop below the second to jump again.
+const JUMP_AT := 0.6
+const JUMP_AGAIN_AT := 0.4
 
 ## Each button: how far from the bottom right corner, its size and its action.
 const BUTTONS: Array[Dictionary] = [
@@ -14,6 +17,7 @@ const BUTTONS: Array[Dictionary] = [
 var _stick_finger := -1
 var _stick_from := Vector2.ZERO
 var _stick := Vector2.ZERO
+var _stick_jump := false
 var _fingers: Dictionary[int, StringName] = {}
 
 
@@ -70,8 +74,10 @@ func _finger_up(finger: int) -> void:
 		_stick = Vector2.ZERO
 		_send_stick()
 	elif _fingers.has(finger):
-		Input.action_release(_fingers[finger])
+		var action := _fingers[finger]
 		_fingers.erase(finger)
+		if action != &"jump" or not _stick_jump:
+			Input.action_release(action)
 	queue_redraw()
 
 
@@ -81,6 +87,13 @@ func _send_stick() -> void:
 			Input.action_press(side[0], side[1])
 		else:
 			Input.action_release(side[0])
+	if not _stick_jump and _stick.y < -JUMP_AT:
+		_stick_jump = true
+		Input.action_press(&"jump")
+	elif _stick_jump and _stick.y > -JUMP_AGAIN_AT:
+		_stick_jump = false
+		if not &"jump" in _fingers.values():
+			Input.action_release(&"jump")
 	queue_redraw()
 
 
@@ -89,6 +102,10 @@ func _draw() -> void:
 	var middle := _stick_from if held else _stick_home()
 	_circle(middle, 50.0, false)
 	draw_circle(middle + _stick * STICK_REACH, 21.0, Color(1, 1, 1, 0.5), true, -1.0, true)
+	# The arrow shows that up is jump.
+	var arrow := middle - Vector2(0, 42)
+	var bright := Color(1, 1, 1, 0.9 if _stick_jump else 0.4)
+	draw_polyline([arrow + Vector2(-7, 5), arrow, arrow + Vector2(7, 5)], bright, 2.0, true)
 	var font := ThemeDB.fallback_font
 	for button in BUTTONS:
 		var at := _place(button)

@@ -119,7 +119,7 @@ func _combo_list() -> String:
 	var lines := PackedStringArray()
 	for key: StringName in titles:
 		lines.append("[color=#7ef9e5]%s[/color]  %s" % [titles[key], _names(combos[key].quick)])
-		if not key.begins_with("mix") and combos[key].slow != combos[key].quick:
+		if combos[key].slow != combos[key].quick and (captain.armed() or not key.begins_with("mix")):
 			lines.append("[color=#c084fc]   pause after 2[/color]  %s" % _names(combos[key].slow.slice(2)))
 	lines.append("[color=#ffd76a]In the air (punch)[/color]  %s" % _names(air[&"punch"]))
 	lines.append("[color=#ffd76a]In the air (kick)[/color]  %s" % _names(air[&"kick"]))
