@@ -13,6 +13,11 @@ var focus := Vector2.ZERO
 ## Overall game speed. The training room changes it for slow motion practice.
 var base_speed := 1.0
 
+## Colour of sparks and rings. Weapons bring their own.
+var accent := TEAL
+
+var _bolts: Array[Dictionary] = []
+var _waves: Array[Dictionary] = []
 var _impact := 0.0
 var _big_impact := false
 var _slow := 0.0
@@ -31,7 +36,7 @@ var _sounds: Dictionary[StringName, AudioStreamPlayer] = {}
 
 func _ready() -> void:
 	z_index = 100
-	for key: StringName in [&"whoosh", &"hit", &"heavy", &"jump", &"land", &"finisher"]:
+	for key: StringName in [&"whoosh", &"hit", &"heavy", &"jump", &"land", &"finisher", &"slash", &"spark"]:
 		var speaker := AudioStreamPlayer.new()
 		speaker.stream = load("res://sounds/%s.wav" % key)
 		speaker.volume_db = -4.0
@@ -67,7 +72,7 @@ func clear() -> void:
 	_slow = 0.0
 	shake = 0.0
 	zoom = 0.0
-	for list: Array in [_bits, _rings, _flares, _numbers, _rocks]:
+	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves]:
 		list.clear()
 
 
@@ -96,11 +101,13 @@ func _physics_process(delta: float) -> void:
 			rock.at.y = rock.floor
 			rock.speed *= Vector2(0.5, -0.3)
 			rock.spin *= 0.4
+	for wave in _waves:
+		wave.at.x += wave.way * wave.speed * delta
 	for number in _numbers:
 		number.at.y -= 40.0 * delta
 	for circle in _rings:
 		circle.size = lerpf(circle.size, circle.full_size, 1.0 - exp(-8.0 * delta))
-	for list: Array in [_bits, _rings, _flares, _numbers, _rocks]:
+	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves]:
 		for item: Dictionary in list:
 			item.life -= delta
 		list.assign(list.filter(func(item: Dictionary) -> bool: return item.life > 0.0))
@@ -116,12 +123,12 @@ func hit(attacker: Captain, target: Node2D, damage: int, way: float, heavy: bool
 	var colour := Color("ffd76a") if finisher else (Color("7ef9e5") if heavy else Color.WHITE)
 	_numbers.append({at = at - Vector2(randf_range(-14, 14) if flurry else 0.0, 74), text = str(damage), colour = colour, life = 1.1 if finisher else 0.8, size = 24 if finisher else (17 if heavy else 13)})
 	_flare(point, angle + randf_range(-0.18, 0.18), 170.0 if finisher else (130.0 if heavy else 62.0), 13.0 if finisher else (14.0 if heavy else 7.0), Color("ffefb0"), 0.15 if finisher else (0.32 if heavy else 0.24), false)
-	_spark(point, TEAL if heavy else Color("e9e4ff"), 30 if finisher else (13 if heavy else 7))
+	_spark(point, accent if heavy else Color("e9e4ff"), 30 if finisher else (13 if heavy else 7))
 	for i in 9 if finisher else (4 if heavy else 2):
 		_bits.append({at = point, speed = Vector2(way * randf_range(160, 420), randf_range(-120, 90)), life = 0.2, full = 0.2, colour = Color("7ef9e5"), size = 2.2, line = true})
 	if heavy:
 		_flare(point, 0.2, 58.0, 9.0, Color.WHITE, 0.3, true)
-		ring(point, 48.0, 0.24, TEAL)
+		ring(point, 48.0, 0.24, accent)
 		_impact = 0.075
 		_big_impact = finisher
 		_impact_at = point
@@ -168,6 +175,37 @@ func attacker_height() -> float:
 	var ray := PhysicsRayQueryParameters2D.create(_attacker.global_position - Vector2(0, 4), _attacker.global_position + Vector2(0, 400), 1)
 	var found := get_world_2d().direct_space_state.intersect_ray(ray)
 	return found.position.y - _attacker.global_position.y if found else 0.0
+
+
+## Extra damage from a weapon's power.
+func number(at: Vector2, text: String, colour: Color) -> void:
+	_numbers.append({at = at, text = text, colour = colour, life = 0.8, size = 12})
+
+
+func lightning(from: Vector2, to: Vector2, colour: Color) -> void:
+	_bolts.append({from = from, to = to, colour = colour, life = 0.26})
+	_spark(to, colour, 9)
+	sound(&"spark")
+
+
+## A crescent of wind or sound that flies forward.
+func wave(at: Vector2, way: float, colour: Color, size: float) -> void:
+	_waves.append({at = at, way = way, speed = 380.0, colour = colour, size = size, life = 0.42})
+
+
+func shards(at: Vector2, way: float, colour: Color) -> void:
+	for i in 9:
+		_bits.append({at = at, speed = Vector2(way * randf_range(60, 330), randf_range(-210, 120)), life = randf_range(0.25, 0.5), full = 0.5, colour = colour if i % 2 else Color.WHITE, size = randf_range(1.6, 3.4), line = true})
+
+
+func flames(at: Vector2) -> void:
+	for i in 3:
+		_bits.append({at = at + Vector2(randf_range(-9, 9), randf_range(-22, 14)), speed = Vector2(randf_range(-12, 12), randf_range(-75, -30)), life = randf_range(0.2, 0.45), full = 0.45, colour = Color("ffb369") if randf() < 0.5 else Color("ff6a45"), size = randf_range(2.5, 5.0), line = false})
+
+
+func quake(at: Vector2) -> void:
+	shake = maxf(shake, 11.0)
+	_throw_rocks(at)
 
 
 func ring(at: Vector2, size: float, life: float, colour: Color, flat := false) -> void:
@@ -232,6 +270,18 @@ func _draw_glow() -> void:
 			var colour: Color = bit.colour
 			colour.a *= clampf(bit.life / bit.full, 0.0, 1.0)
 			_glow.draw_line(bit.at, bit.at - bit.speed * 0.03, colour, bit.size, true)
+	for bolt in _bolts:
+		var points := PackedVector2Array()
+		for i in 9:
+			var bend := 0.0 if i in [0, 8] else randf_range(-7, 7)
+			points.append((bolt.from as Vector2).lerp(bolt.to, i / 8.0) + Vector2(bend, bend * 0.8))
+		_glow.draw_polyline(points, Color(bolt.colour, minf(1.0, bolt.life * 6.0) * 0.5), 6.0, true)
+		_glow.draw_polyline(points, Color(1, 1, 1, minf(1.0, bolt.life * 6.0)), 1.8, true)
+	for w in _waves:
+		var fade: float = clampf(w.life * 3.0, 0.0, 1.0)
+		for i in 3:
+			var middle: float = 0.0 if w.way > 0.0 else PI
+			_glow.draw_arc(w.at - Vector2(w.way * i * 9.0, 0), w.size, middle - 1.0, middle + 1.0, 20, Color(w.colour, fade * (0.9 - i * 0.28)), 4.0 - i, true)
 	for circle in _rings:
 		var colour: Color = circle.colour
 		colour.a = clampf(circle.life * 2.0, 0.0, 1.0)
@@ -278,5 +328,9 @@ func _draw_impact() -> void:
 
 
 func _silhouette(figure: Stickman, colour: Color, rim: Color) -> void:
-	var xf := Transform2D(0.0, figure.global_position) * figure.figure_transform()
-	figure.paint(self, Stickman.solve(figure.read_pose()), xf, colour, Color(rim, 0.55))
+	var pose := figure.read_pose()
+	if figure == _attacker.figure and Weapons.MOVES.has(_attacker.move):
+		# Show the finished strike, with the weapon fully out.
+		pose = figure.pose_at(_attacker.move, figure.marker(_attacker.move, &"hit_end"))
+	var xf := Transform2D(0.0, figure.global_position) * figure.figure_transform(pose[&"turn"])
+	figure.paint(self, Stickman.solve(pose), xf, colour, Color(rim, 0.55))

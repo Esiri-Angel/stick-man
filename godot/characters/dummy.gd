@@ -12,6 +12,7 @@ var facing := -1.0
 var _state_time := 0.0
 var _flash := 0.0
 var _bounced := false
+var _burn := 0.0
 var _slammed := false
 ## Launched enemies hang in the air a little longer.
 var _pull := 1.0
@@ -29,6 +30,11 @@ func _ready() -> void:
 
 func is_down() -> bool:
 	return state == State.DOWN or state == State.GET_UP
+
+
+## Burns for a few seconds, losing a little health each second.
+func set_alight() -> void:
+	_burn = 4.0
 
 
 func is_airborne() -> bool:
@@ -75,6 +81,12 @@ func _physics_process(delta: float) -> void:
 		return
 	_state_time += delta
 	_flash -= delta
+	if _burn > 0.0:
+		if floorf(_burn) != floorf(_burn - delta) and _burn < 3.99:
+			Effects.number(global_position - Vector2(0, 66), "2", Color("ffad70"))
+		_burn -= delta
+		if randf() < 0.5:
+			Effects.flames(global_position - Vector2(0, 14 if is_down() else 34))
 	velocity.y += gravity * _pull * delta
 	var falling_speed := velocity.y
 	move_and_slide()

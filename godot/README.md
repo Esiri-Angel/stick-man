@@ -6,7 +6,7 @@ Made with **Godot 4.8**. For now this is only the Captain, a plain room and a pr
 1. In Godot, choose **Import** and pick `project.godot` in this folder.
 2. Press **F5** to play.
 
-Keys: A/D run, W or Space jump, J punch, K kick, L dodge. A game controller works too.
+Keys: A/D run, W or Space jump, J punch, K kick, L dodge, E next weapon. A game controller works too.
 
 Punch and kick each have three sets of combos. The direction you hold picks the set:
 
@@ -26,6 +26,18 @@ Big moves:
 - **Walls:** push into a wall in the air to slide. Jump to leap off, or kick for a flying wall kick.
 - **Double jump:** press jump again in the air.
 
+## Weapons
+Press **Weapon** in the training room and tap any weapon to hold it. **Unarmed** puts it away.
+
+Each kind of weapon has its own way of standing, running and fighting. Punch uses the weapon, and Kick still kicks:
+
+- **Basic, front and back combos** work the same way as with fists. Pause after the second hit for a different ending.
+- **Dodge, then Punch:** a dash opens the front combo, a dodge on the spot opens the back combo.
+- **Punch in the air:** the weapon's diving attack.
+- **Air combo:** after a strike that throws the enemy up, press Jump and keep attacking.
+
+Some weapons have a power: lightning, fire, shocks, shards, gusts of wind, a ringing wave or a shaking floor.
+
 ## Change things
 | I want to change | Open |
 |---|---|
@@ -33,5 +45,8 @@ Big moves:
 | When a move hits, or when the next one can start | The markers on that animation: `hit`, `hit_end`, `link` |
 | Damage, reach, push and combo order | `characters/moves.gd` |
 | Run speed, jump height, dash | `characters/captain.tscn`, click **Captain**, look at the Inspector |
+| A weapon's damage, reach, colour or combos | `weapons/weapons.gd` |
+| How a weapon move looks | The same AnimationPlayer: the weapon moves are in the **armed** list |
+| How a weapon is drawn | `weapons/weapon_art.gd` |
 | Captain's colours | `characters/captain.tscn`, click **Stickman**, look at the Inspector |
 | Sparks, shake, impact picture | `room/effects.gd` |

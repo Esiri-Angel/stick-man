@@ -13,6 +13,7 @@ var _hits := 0
 var _hit_time := 0.0
 var _trail: PackedStringArray = []
 var _trail_time := 0.0
+var _tip_time := 0.0
 
 @onready var captain: Captain = $Captain
 @onready var dummy: PracticeDummy = $Dummy
@@ -24,15 +25,48 @@ func _ready() -> void:
 	%Speed.pressed.connect(_change_speed)
 	%DummyButton.pressed.connect(_toggle_dummy)
 	%Reset.pressed.connect(_reset)
-	%CombosButton.pressed.connect(func() -> void: %Combos.visible = not %Combos.visible)
-	%ComboText.text = _combo_list()
+	%CombosButton.pressed.connect(func() -> void: _open(%Combos))
+	%WeaponButton.pressed.connect(func() -> void: _open(%Picker))
+	%Picker.picked.connect(_on_weapon_picked)
+	captain.weapon_changed.connect(_on_weapon_changed)
+	_on_weapon_changed(captain.weapon)
 	%Keys.visible = not DisplayServer.is_touchscreen_available()
 	captain.move_started.connect(_on_move_started)
 	captain.hit_landed.connect(_on_hit_landed)
 	_set_speed(0)
 
 
+## Opens one screen and closes the others. Pressing the same button again closes it.
+func _open(screen: Control) -> void:
+	for other: Control in [%Combos, %Picker]:
+		other.visible = other == screen and not other.visible
+	%TouchControls.set_active(not %Combos.visible and not %Picker.visible)
+
+
+func _on_weapon_picked(weapon: Dictionary) -> void:
+	captain.equip(weapon)
+	_open(null)
+
+
+func _on_weapon_changed(weapon: Dictionary) -> void:
+	%Picker.show_held(weapon)
+	%WeaponButton.text = "Weapon: " + (weapon.name as String)
+	%ComboText.text = _combo_list()
+	if captain.armed():
+		%Tip.text = "%s. %s\n%s" % [Weapons.STYLES[weapon.kind].title, weapon.about, Weapons.STYLES[weapon.kind].tip]
+		_tip_time = 7.0
+	else:
+		_tip_time = 0.0
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"next_weapon"):
+		captain.equip(Weapons.LIST[(Weapons.LIST.find(captain.weapon) + 1) % Weapons.LIST.size()])
+
+
 func _physics_process(delta: float) -> void:
+	_tip_time -= delta / Engine.time_scale
+	%Tip.visible = _tip_time > 0.0 and _trail_time <= 0.0 and not %Combos.visible and not %Picker.visible
 	_hit_time -= delta
 	if _hit_time <= 0.0:
 		_hits = 0
@@ -80,19 +114,21 @@ func _combo_list() -> String:
 		&"kick": "Kick", &"kick_front": "Toward + Kick", &"kick_back": "Away + Kick",
 		&"mix": "Punch, then Kick", &"mix_kick": "Kick, then Punch",
 	}
+	var combos := Weapons.combos(captain.weapon.kind)
+	var air := Weapons.air_combos(captain.weapon.kind)
 	var lines := PackedStringArray()
 	for key: StringName in titles:
-		lines.append("[color=#7ef9e5]%s[/color]  %s" % [titles[key], _names(Moves.COMBOS[key].quick)])
-		if not key.begins_with("mix"):
-			lines.append("[color=#c084fc]   pause after 2[/color]  %s" % _names(Moves.COMBOS[key].slow.slice(2)))
-	lines.append("[color=#ffd76a]In the air (punch)[/color]  %s" % _names(Moves.AIR[&"punch"]))
-	lines.append("[color=#ffd76a]In the air (kick)[/color]  %s" % _names(Moves.AIR[&"kick"]))
-	lines.append("[color=#ffd76a]Air combo:[/color] land an Uppercut or Handspring kick and keep attacking.   [color=#ffd76a]Wall:[/color] push into it, then Jump or Kick.")
+		lines.append("[color=#7ef9e5]%s[/color]  %s" % [titles[key], _names(combos[key].quick)])
+		if not key.begins_with("mix") and combos[key].slow != combos[key].quick:
+			lines.append("[color=#c084fc]   pause after 2[/color]  %s" % _names(combos[key].slow.slice(2)))
+	lines.append("[color=#ffd76a]In the air (punch)[/color]  %s" % _names(air[&"punch"]))
+	lines.append("[color=#ffd76a]In the air (kick)[/color]  %s" % _names(air[&"kick"]))
+	lines.append("[color=#ffd76a]Air combo:[/color] land a launching strike, then keep attacking or press Jump.   [color=#ffd76a]Wall:[/color] push into it, then Jump or Kick.")
 	return "\n".join(lines)
 
 
 func _names(list: Array) -> String:
-	return " › ".join(list.map(func(key: StringName) -> String: return Moves.LIST[key].name))
+	return " › ".join(list.map(func(key: StringName) -> String: return Weapons.find(key).name))
 
 
 func _change_speed() -> void:
@@ -126,6 +162,7 @@ func _reset() -> void:
 
 func _exit_tree() -> void:
 	Effects.base_speed = 1.0
+	Effects.accent = Effects.TEAL
 	if not dummy.is_inside_tree():
 		dummy.queue_free()
 

@@ -56,6 +56,16 @@ const BONES: Dictionary[StringName, NodePath] = {
 ## Spinning on the spot: 1 faces forward, -1 shows the other side. Moves animate this.
 @export_range(-1.0, 1.0) var turn := 1.0
 
+@export_group("Weapon")
+## Which way the weapons point, before the body tips over: 0 is down, positive is forward.
+@export var grip_front := 2.2
+@export var grip_back := 2.2
+## How far a rope or chain is let out.
+@export var line := 14.0
+@export_group("")
+
+## The weapon being held, from Weapons.LIST.
+var weapon: Dictionary = Weapons.LIST[0]
 ## 1 looks right, -1 looks left.
 var facing := 1.0
 ## How much the body is squashed after a landing (negative stretches it).
@@ -103,6 +113,11 @@ func _find_bones() -> void:
 		_bones[key] = get_node(BONES[key]) as Node2D
 
 
+## Weapon moves live in their own file, weapon_moves.tres.
+func _anim(key: StringName) -> Animation:
+	return player.get_animation(key if player.has_animation(key) else StringName("armed/" + key))
+
+
 ## Show an animation. The body glides from its current pose into it over `blend` seconds.
 func play(anim: StringName, blend := 0.1, restart := false) -> void:
 	if anim == current and not restart:
@@ -115,7 +130,7 @@ func play(anim: StringName, blend := 0.1, restart := false) -> void:
 	_tumble = Vector2.ZERO
 	current = anim
 	time = 0.0
-	player.play(anim)
+	player.play(anim if player.has_animation(anim) else StringName("armed/" + anim))
 
 
 ## Turn head over heels from one angle to another while an animation plays (used by falls).
@@ -127,7 +142,7 @@ func tumble(from: float, to: float) -> void:
 func advance(delta: float, speed := 1.0) -> void:
 	_clock += delta
 	_blend_age += delta
-	var anim := player.get_animation(current)
+	var anim := _anim(current)
 	time += delta * speed
 	time = fposmod(time, anim.length) if anim.loop_mode != Animation.LOOP_NONE else minf(time, anim.length)
 	player.seek(time, true)
@@ -144,16 +159,16 @@ func advance(delta: float, speed := 1.0) -> void:
 
 
 func length_of(anim: StringName) -> float:
-	return player.get_animation(anim).length
+	return _anim(anim).length
 
 
 ## Time of a named marker on a move, such as "hit" or "link". Markers can be dragged in the editor.
 func marker(anim: StringName, marker_name: StringName) -> float:
-	return player.get_animation(anim).get_marker_time(marker_name)
+	return _anim(anim).get_marker_time(marker_name)
 
 
 func has_marker(anim: StringName, marker_name: StringName) -> bool:
-	return player.get_animation(anim).has_marker(marker_name)
+	return _anim(anim).has_marker(marker_name)
 
 
 ## The pose on screen, as plain numbers.
@@ -164,14 +179,41 @@ func read_pose() -> Dictionary[StringName, float]:
 	}
 	for key in _bones:
 		p[key] = _bones[key].rotation
+	if _has_grip(current):
+		p[&"grip_front"] = grip_front
+		p[&"grip_back"] = grip_back
+		p[&"line"] = line
+	else:
+		_loose_grip(p)
+	if _blend_age < _blend_time and _from.has(&"grip_front"):
+		var w := 1.0 - pow(1.0 - _blend_age / _blend_time, 3.0)
+		p[&"grip_front"] = lerp_angle(_from[&"grip_front"], p[&"grip_front"], w)
+		p[&"grip_back"] = lerp_angle(_from[&"grip_back"], p[&"grip_back"], w)
+		p[&"line"] = lerpf(_from[&"line"], p[&"line"], w)
 	return p
+
+
+func _has_grip(anim: StringName) -> bool:
+	if not anim:
+		return false
+	if not _tracks.has(anim):
+		_tracks[anim] = _find_tracks(anim)
+	return _tracks[anim].has(&"grip_front")
+
+
+## In moves without a weapon of their own, the weapon simply follows the forearm.
+static func _loose_grip(p: Dictionary[StringName, float]) -> void:
+	var chest := p[&"spine"] + p[&"chest"]
+	p[&"grip_front"] = -(chest + p[&"arm_f"] + p[&"fore_f"]) + 0.75
+	p[&"grip_back"] = -(chest + p[&"arm_b"] + p[&"fore_b"]) + 0.75
+	p[&"line"] = 12.0
 
 
 ## The pose an animation has at a given time, without showing it.
 func pose_at(anim: StringName, at: float) -> Dictionary[StringName, float]:
 	if not _tracks.has(anim):
 		_tracks[anim] = _find_tracks(anim)
-	var a := player.get_animation(anim)
+	var a := _anim(anim)
 	var found := _tracks[anim]
 	var p: Dictionary[StringName, float] = {
 		&"body_x": 0.0, &"body_y": 0.0, &"body": 0.0, &"hip": -26.0, &"turn": 1.0,
@@ -187,6 +229,8 @@ func pose_at(anim: StringName, at: float) -> Dictionary[StringName, float]:
 			p[&"hip"] = value.y
 		else:
 			p[key] = value
+	if not found.has(&"grip_front"):
+		_loose_grip(p)
 	return p
 
 
@@ -195,6 +239,9 @@ static func solve(p: Dictionary[StringName, float]) -> Dictionary[StringName, Ve
 	var j: Dictionary[StringName, Vector2] = {}
 	var r := p[&"body"]
 	j.hip = Vector2(p[&"body_x"], p[&"body_y"]) + Vector2(0, p[&"hip"]).rotated(r)
+	j.grip_f = Vector2(sin(p[&"grip_front"]), cos(p[&"grip_front"])).rotated(r)
+	j.grip_b = Vector2(sin(p[&"grip_back"]), cos(p[&"grip_back"])).rotated(r)
+	j.line = Vector2(p[&"line"], 0)
 	var spine := r + p[&"spine"]
 	j.mid = j.hip + Vector2(0, -SPINE).rotated(spine)
 	var chest := spine + p[&"chest"]
@@ -249,29 +296,33 @@ func paint(canvas: CanvasItem, j: Dictionary[StringName, Vector2], xf: Transform
 func _paint_body(c: CanvasItem, j: Dictionary[StringName, Vector2], only: Color, plain: bool, grow: float) -> void:
 	var pick := func(colour: Color) -> Color: return only if plain else colour
 	var front := Vector2(-j.up.y, j.up.x)
+	if weapon.kind != &"none":
+		WeaponArt.paint(c, j, weapon, true, only, plain, grow, _clock)
 	_paint_arm(c, j.shoulder, j.elbow_b, j.hand_b, shirt_dark, true, only, plain, grow)
 	_paint_leg(c, j.hip, j.knee_b, j.ankle_b, j.toe_b, trousers_dark, shoe_dark, only, plain, grow)
 	# Jacket: narrow waist, broad chest.
 	var chest := j.shoulder - j.up * 0.6
-	_part(c, j.hip, j.mid, 3.7 + grow, 4.1 + grow, pick.call(shirt_dark))
-	_part(c, j.mid, chest, 4.1 + grow, 5.2 + grow, pick.call(shirt_dark))
+	part(c, j.hip, j.mid, 3.7 + grow, 4.1 + grow, pick.call(shirt_dark))
+	part(c, j.mid, chest, 4.1 + grow, 5.2 + grow, pick.call(shirt_dark))
 	if not plain:
-		_part(c, j.hip + front * 0.9, j.mid + front * 0.9, 2.8, 3.2, shirt)
-		_part(c, j.mid + front * 0.9, chest + front * 0.8, 3.2, 4.3, shirt)
-		_part(c, j.hip + front * 3.0, j.neck + front * 2.2, 0.8, 1.1, skin)
+		part(c, j.hip + front * 0.9, j.mid + front * 0.9, 2.8, 3.2, shirt)
+		part(c, j.mid + front * 0.9, chest + front * 0.8, 3.2, 4.3, shirt)
+		part(c, j.hip + front * 3.0, j.neck + front * 2.2, 0.8, 1.1, skin)
 	_paint_leg(c, j.hip, j.knee_f, j.ankle_f, j.toe_f, trousers, shoe, only, plain, grow)
 	if not plain:
 		var across := Vector2(1, 0).rotated((j.mid - j.hip).angle() + PI / 2.0)
-		_part(c, j.hip - across * 3.0 + j.up, j.hip + across * 3.0 + j.up, 1.5, 1.5, belt)
-		_part(c, j.hip + across * 2.4 + j.up * 1.2, j.hip + across * 3.2 + j.up * 0.4, 1.0, 1.0, belt.lightened(0.35))
-	_part(c, j.shoulder, j.head, 2.3 + grow, 2.1 + grow, pick.call(skin))
+		part(c, j.hip - across * 3.0 + j.up, j.hip + across * 3.0 + j.up, 1.5, 1.5, belt)
+		part(c, j.hip + across * 2.4 + j.up * 1.2, j.hip + across * 3.2 + j.up * 0.4, 1.0, 1.0, belt.lightened(0.35))
+	part(c, j.shoulder, j.head, 2.3 + grow, 2.1 + grow, pick.call(skin))
 	_paint_head(c, j, only, plain, grow)
+	if weapon.kind != &"none":
+		WeaponArt.paint(c, j, weapon, false, only, plain, grow, _clock)
 	_paint_arm(c, j.shoulder, j.elbow_f, j.hand_f, shirt, false, only, plain, grow)
 
 
 func _paint_head(c: CanvasItem, j: Dictionary[StringName, Vector2], only: Color, plain: bool, grow: float) -> void:
 	var down := Vector2(-j.look.y, j.look.x)
-	_part(c, j.head - down * 0.7, j.head + down * 1.1 + j.look * 0.5, 6.7 + grow, 5.9 + grow, only if plain else skin)
+	part(c, j.head - down * 0.7, j.head + down * 1.1 + j.look * 0.5, 6.7 + grow, 5.9 + grow, only if plain else skin)
 	if plain:
 		return
 	c.draw_arc(j.head - down * 0.4, 5.0, j.look.angle() - 2.5, j.look.angle() - 1.2, 10, skin.lightened(0.24), 1.3, true)
@@ -286,23 +337,23 @@ func _paint_head(c: CanvasItem, j: Dictionary[StringName, Vector2], only: Color,
 		c.draw_polyline(points, eye, 0.5, true)
 	if has_scarf:
 		var front := Vector2(-j.up.y, j.up.x)
-		_part(c, j.neck - front * 3.6 + j.up * 0.4, j.neck + front * 3.9 - j.up * 0.6, 2.5, 2.3, scarf)
-		_part(c, j.neck - front * 3.0 - j.up * 1.6, j.neck + front * 3.0 - j.up * 2.2, 1.0, 1.0, scarf_dark)
+		part(c, j.neck - front * 3.6 + j.up * 0.4, j.neck + front * 3.9 - j.up * 0.6, 2.5, 2.3, scarf)
+		part(c, j.neck - front * 3.0 - j.up * 1.6, j.neck + front * 3.0 - j.up * 2.2, 1.0, 1.0, scarf_dark)
 
 
 func _paint_arm(c: CanvasItem, from: Vector2, elbow: Vector2, hand: Vector2, sleeve: Color, far: bool, only: Color, plain: bool, grow: float) -> void:
 	if plain:
-		_part(c, from, elbow, 3.2 + grow, 2.4 + grow, only)
-		_part(c, elbow, hand, 2.3 + grow, 2.4 + grow, only)
+		part(c, from, elbow, 3.2 + grow, 2.4 + grow, only)
+		part(c, elbow, hand, 2.3 + grow, 2.4 + grow, only)
 		c.draw_circle(hand, 3.0 + grow, only, true, -1.0, true)
 		return
 	var tape := wraps.darkened(0.28) if far else wraps
-	_part(c, elbow, hand, 2.2, 1.9, skin)
-	_part(c, from, elbow, 3.2, 2.5, sleeve)
+	part(c, elbow, hand, 2.2, 1.9, skin)
+	part(c, from, elbow, 3.2, 2.5, sleeve)
 	if not far:
-		_part(c, from + Vector2(-0.6, -0.8), from.lerp(elbow, 0.7) + Vector2(-0.5, -0.5), 1.5, 1.0, sleeve.lightened(0.18))
+		part(c, from + Vector2(-0.6, -0.8), from.lerp(elbow, 0.7) + Vector2(-0.5, -0.5), 1.5, 1.0, sleeve.lightened(0.18))
 	if has_wraps:
-		_part(c, elbow.lerp(hand, 0.42), hand, 2.3, 2.3, tape)
+		part(c, elbow.lerp(hand, 0.42), hand, 2.3, 2.3, tape)
 		c.draw_circle(hand, 3.0, tape, true, -1.0, true)
 		var side := (hand - elbow).normalized().orthogonal() * 2.1
 		for t: float in [0.52, 0.7, 0.88]:
@@ -314,13 +365,13 @@ func _paint_arm(c: CanvasItem, from: Vector2, elbow: Vector2, hand: Vector2, sle
 
 func _paint_leg(c: CanvasItem, from: Vector2, knee: Vector2, ankle: Vector2, toe: Vector2, cloth: Color, boot: Color, only: Color, plain: bool, grow: float) -> void:
 	var top := knee.lerp(ankle, 0.46)
-	_part(c, from, knee, 3.9 + grow, 2.9 + grow, only if plain else cloth)
-	_part(c, knee, top, 2.9 + grow, 2.6 + grow, only if plain else cloth)
-	_part(c, top, ankle, 2.8 + grow, 2.4 + grow, only if plain else boot)
-	_part(c, ankle - toe * 1.0, ankle + toe * 4.9, 2.3 + grow, 1.7 + grow, only if plain else boot)
+	part(c, from, knee, 3.9 + grow, 2.9 + grow, only if plain else cloth)
+	part(c, knee, top, 2.9 + grow, 2.6 + grow, only if plain else cloth)
+	part(c, top, ankle, 2.8 + grow, 2.4 + grow, only if plain else boot)
+	part(c, ankle - toe * 1.0, ankle + toe * 4.9, 2.3 + grow, 1.7 + grow, only if plain else boot)
 	if plain:
 		return
-	_part(c, from + Vector2(-0.5, -0.4), from.lerp(knee, 0.8) + Vector2(-0.6, -0.4), 1.7, 1.1, cloth.lightened(0.12))
+	part(c, from + Vector2(-0.5, -0.4), from.lerp(knee, 0.8) + Vector2(-0.6, -0.4), 1.7, 1.1, cloth.lightened(0.12))
 	var side := (ankle - knee).normalized().orthogonal() * 2.7
 	c.draw_line(top - side, top + side, belt, 1.3, true)
 	var under := Vector2(-toe.y, toe.x) * 1.9
@@ -328,7 +379,7 @@ func _paint_leg(c: CanvasItem, from: Vector2, knee: Vector2, ankle: Vector2, toe
 
 
 ## A rounded limb that can be thicker at one end.
-func _part(c: CanvasItem, a: Vector2, b: Vector2, wide_a: float, wide_b: float, colour: Color) -> void:
+static func part(c: CanvasItem, a: Vector2, b: Vector2, wide_a: float, wide_b: float, colour: Color) -> void:
 	var side := (b - a).normalized().orthogonal()
 	var one := colour
 	c.draw_primitive([a + side * wide_a, b + side * wide_b, b - side * wide_b, a - side * wide_a], [one, one, one, one], PackedVector2Array())
@@ -407,7 +458,7 @@ func _paint_cloth(c: CanvasItem, at: Vector2, only: Color, plain: bool, grow: fl
 			var fat := lerpf(2.5, 0.9, t * t) if r < 2 else lerpf(1.3, 0.7, t)
 			# Folds catch the light as the cloth turns.
 			var fold := 0.10 * sin((line[i] - line[i - 1]).angle() * 2.0 + i)
-			_part(c, line[i - 1], line[i], fat + grow, fat + grow, only if plain else (colour.lightened(fold) if fold > 0.0 else colour.darkened(-fold)))
+			part(c, line[i - 1], line[i], fat + grow, fat + grow, only if plain else (colour.lightened(fold) if fold > 0.0 else colour.darkened(-fold)))
 
 
 func _write_blend(w: float) -> void:
@@ -420,8 +471,9 @@ func _write_blend(w: float) -> void:
 
 
 func _find_tracks(anim: StringName) -> Dictionary:
-	var a := player.get_animation(anim)
-	var wanted := {^"Body:position": &"body_pos", ^"Body:rotation": &"body", ^"Body/Hip:position": &"hip", ^".:turn": &"turn"}
+	var a := _anim(anim)
+	var wanted := {^"Body:position": &"body_pos", ^"Body:rotation": &"body", ^"Body/Hip:position": &"hip", ^".:turn": &"turn",
+		^".:grip_front": &"grip_front", ^".:grip_back": &"grip_back", ^".:line": &"line"}
 	for key in BONES:
 		wanted[NodePath(str(BONES[key]) + ":rotation")] = key
 	var found := {}

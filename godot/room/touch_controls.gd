@@ -22,6 +22,15 @@ func _ready() -> void:
 	set_process_input(visible)
 
 
+## Hides the buttons while a menu is open, and lets go of everything.
+func set_active(on: bool) -> void:
+	on = on and DisplayServer.is_touchscreen_available()
+	for finger: int in _fingers.keys() + [_stick_finger]:
+		_finger_up(finger)
+	visible = on
+	set_process_input(on)
+
+
 func _stick_home() -> Vector2:
 	return Vector2(100, size.y - 76)
 
@@ -56,7 +65,7 @@ func _finger_down(finger: int, at: Vector2) -> void:
 
 
 func _finger_up(finger: int) -> void:
-	if finger == _stick_finger:
+	if finger >= 0 and finger == _stick_finger:
 		_stick_finger = -1
 		_stick = Vector2.ZERO
 		_send_stick()

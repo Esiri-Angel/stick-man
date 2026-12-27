@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://characters/dummy.tscn" id="3"]
 [ext_resource type="Script" path="res://room/follow_camera.gd" id="4"]
 [ext_resource type="Script" path="res://room/touch_controls.gd" id="5"]
+[ext_resource type="Script" path="res://room/weapon_picker.gd" id="6"]
 
 [sub_resource type="WorldBoundaryShape2D" id="floor"]
 
@@ -47,6 +48,7 @@ target = NodePath("../Captain")
 [node name="Screen" type="CanvasLayer" parent="."]
 
 [node name="TouchControls" type="Control" parent="Screen"]
+unique_name_in_owner = true
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -88,6 +90,13 @@ layout_mode = 2
 focus_mode = 0
 theme_override_font_sizes/font_size = 13
 text = "Combos"
+
+[node name="WeaponButton" type="Button" parent="Screen/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 13
+text = "Weapon"
 
 [node name="Moves" type="Label" parent="Screen"]
 unique_name_in_owner = true
@@ -133,7 +142,7 @@ anchor_bottom = 1.0
 offset_top = -32.0
 offset_bottom = -10.0
 theme_override_font_sizes/font_size = 12
-text = "A / D run     W or Space jump     J punch     K kick     L dodge     Hold A or D for other combos"
+text = "A / D run     W or Space jump     J punch     K kick     L dodge     E next weapon"
 horizontal_alignment = 1
 
 [node name="Combos" type="PanelContainer" parent="Screen"]
@@ -156,3 +165,30 @@ theme_override_font_sizes/normal_font_size = 11
 bbcode_enabled = true
 fit_content = true
 scroll_active = false
+
+[node name="Picker" type="PanelContainer" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 10.0
+offset_top = 46.0
+offset_right = -10.0
+offset_bottom = 60.0
+script = ExtResource("6")
+
+[node name="Tip" type="Label" parent="Screen"]
+unique_name_in_owner = true
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -230.0
+offset_top = 48.0
+offset_right = 230.0
+offset_bottom = 100.0
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.9, 0.88, 0.96, 1)
+horizontal_alignment = 1
+autowrap_mode = 2

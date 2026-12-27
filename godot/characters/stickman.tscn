@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://characters/stickman.gd" id="1_tbqcj"]
 [ext_resource type="AnimationLibrary" path="res://characters/moves.tres" id="2_x2fee"]
+[ext_resource type="AnimationLibrary" path="res://weapons/weapon_moves.tres" id="3_armed"]
 
 [node name="Stickman" type="Node2D" unique_id=300083001]
 script = ExtResource("1_tbqcj")
@@ -102,3 +103,4 @@ bone_angle = 0.0
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1392442343]
 libraries/ = ExtResource("2_x2fee")
+libraries/armed = ExtResource("3_armed")
