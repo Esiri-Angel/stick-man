@@ -426,8 +426,10 @@ func _physics_process(delta: float) -> void:
 	figure.advance(delta, speed)
 	if _wind > 0.0 and state == State.AIR:
 		figure.turn = cos(_wind * 16.0)
+		figure.towards = signf(sin(_wind * 16.0))
 	if _twirl > 0.0 and state == State.AIR:
 		figure.turn = cos(_twirl * 24.0)
+		figure.towards = signf(sin(_twirl * 24.0))
 	figure.facing = facing
 	figure.flash = Color.WHITE if _flash > 0.0 else Color(0, 0, 0, 0)
 	queue_redraw()

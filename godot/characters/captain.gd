@@ -1379,6 +1379,7 @@ func _animate(delta: float) -> void:
 	figure.wind = velocity.x
 	if _spin_turn > 0.0 and not move:
 		figure.turn = cos(PI * _spin_turn)
+		figure.towards = signf(sin(PI * _spin_turn))
 	figure.squash = 0.0
 	if _land_time > 0.0:
 		figure.squash = 0.13 * minf(1.0, _land_time / 0.12)
@@ -1519,7 +1520,7 @@ func _draw_charge() -> void:
 	var j := Stickman.solve(figure.read_pose())
 	var xf := figure.figure_transform()
 	for key in j:
-		if key != &"line" and key != &"up" and key != &"look" and not key.begins_with("grip") and not key.begins_with("toe"):
+		if key != &"line" and key != &"up" and key != &"look" and key != &"yaw" and key != &"open" and not key.begins_with("grip") and not key.begins_with("toe"):
 			j[key] = xf * j[key]
 	var power := minf(1.0, _charge / FULL_CHARGE)
 	var colour := PowerUp.colour_at(power, _second)
@@ -1533,8 +1534,6 @@ func _draw_charge() -> void:
 			PowerUp.draw_core(_glow, j[limb], power, colour, _clock)
 	elif _in_hand().kind == &"none":
 		PowerUp.draw_core(_glow, j.hand_f, power, colour, _clock)
-		if _charge_move == &"cloudburst":
-			PowerUp.draw_core(_glow, j.hand_b, power, colour, _clock + 0.4)
 	else:
 		var pose := Stickman.solve(figure.read_pose())
 		PowerUp.draw_blade(_glow, j.hand_f, xf * WeaponArt.tip(pose, _in_hand().kind), power, colour, _clock)

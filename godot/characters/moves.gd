@@ -103,7 +103,7 @@ const LIST: Dictionary[StringName, Dictionary] = {
 	&"cloudburst": {
 		name = "Cloudburst fists", damage = 24, push = 640, reach = 50, step = 16, rush = 900, seek = 190, limb = &"hand_f", up = 330, high = 80, heavy = true, finisher = true, head = true, hits_down = true,
 		fists = true, sky = true, charge = &"fists_charge", small = {damage = 2, push = 26, up = 0, heavy = false, finisher = false, head = true, sky = false, hurls = false, hits_down = false},
-		limbs = [&"hand_f", &"hand_b", &"hand_f", &"hand_b", &"hand_f", &"hand_b", &"hand_f", &"hand_b", &"hand_f", &"hand_b", &"hand_f", &"hand_b", &"hand_f", &"hand_b", &"hand_f"],
+		limbs = [&"hand_f", &"hand_f", &"hand_f", &"hand_f", &"hand_f", &"hand_f", &"hand_f", &"hand_f", &"hand_f", &"hand_f", &"hand_f", &"hand_f", &"hand_f", &"hand_f", &"hand_f"],
 	},
 	## He punches the ground, and everyone round him goes up.
 	&"ground_bomb": {name = "Ground bomb", damage = 32, push = 50, reach = 70, rear = 70, step = 0, limb = &"hand_f", up = 540, high = 90, heavy = true, finisher = true, launch = true, hits_down = true, bomb = true, charge = &"bomb_charge"},
@@ -127,23 +127,23 @@ const LIST: Dictionary[StringName, Dictionary] = {
 	## One long step and a kick up at the face. Then he watches them go and strikes a pose. The enemy flies into the sky, bounces off something up there and crashes back down.
 	&"dragon_kick": {name = "Rain dragon kick", damage = 48, push = 620, reach = 62, step = 0, rush = 900, seek = 240, limb = &"ankle_f", up = 300, high = 80, heavy = true, finisher = true, single = true, hits_down = true, sky = true, rebound = true, wait = 0.04, room = 88.0, cheer = "OFF TO SPACE!", button = &"kick", glow = [&"hand_f", &"ankle_f"], glow_charge = [&"hand_f"], charge = &"dragon_charge"},
 	&"triple_crescent": {
-		name = "Triple crescent", damage = 32, push = 60, reach = 64, step = 40, rush = 900, seek = 190, limb = &"ankle_f", up = 580, high = 100, heavy = true, launch = true, head = true, leap = 330, float = 0.75, moon = true, button = &"kick", glow = [&"ankle_f"], charge = &"spin_charge",
-		limbs = [&"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f"], small = {damage = 5, push = 20, up = 0, heavy = false},
+		name = "Triple crescent", damage = 32, push = 900, reach = 64, step = 40, rush = 900, seek = 190, limb = &"ankle_f", up = 130, high = 100, heavy = true, finisher = true, hits_down = true, hurls = true, button = &"kick", glow = [&"ankle_f"], charge = &"spin_charge",
+		limbs = [&"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f"], small = {damage = 5, push = 20, up = 0, heavy = false, finisher = false, hits_down = false, hurls = false},
 	},
 	&"hailstorm": {name = "Hailstorm kicks", damage = 24, push = 300, reach = 58, step = 0, rush = 900, seek = 190, limb = &"ankle_f", up = 330, high = 90, heavy = true, finisher = true, hits_down = true, button = &"kick", glow = [&"ankle_f", &"ankle_b"], recoil = 190, charge = &"hail_charge", limbs = [&"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f"], small = {damage = 2, push = 12, up = 0, heavy = false, finisher = false, hits_down = false}},
 	&"hailstorm_7": {name = "Hailstorm kicks", damage = 24, push = 300, reach = 58, step = 0, rush = 900, seek = 190, limb = &"ankle_f", up = 330, high = 90, heavy = true, finisher = true, hits_down = true, button = &"kick", glow = [&"ankle_f", &"ankle_b"], recoil = 190, charge = &"hail_charge", limbs = [&"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_f"], small = {damage = 2, push = 12, up = 0, heavy = false, finisher = false, hits_down = false}},
 	&"hailstorm_10": {name = "Hailstorm kicks", damage = 24, push = 300, reach = 58, step = 0, rush = 900, seek = 190, limb = &"ankle_f", up = 330, high = 90, heavy = true, finisher = true, hits_down = true, button = &"kick", glow = [&"ankle_f", &"ankle_b"], recoil = 190, charge = &"hail_charge", limbs = [&"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f"], small = {damage = 2, push = 12, up = 0, heavy = false, finisher = false, hits_down = false}},
 	## Three stomps, and the ground goes off under every one.
 	&"thunder_stomp": {
-		name = "Thunder stomp", damage = 28, push = 20, reach = 58, step = 0, rush = 800, seek = 170, limb = &"ankle_f", high = 90, heavy = true, finisher = true, hits_down = true, slam = 900, stomps = true, button = &"kick", glow = [&"ankle_f"], charge = &"stomp_charge",
+		name = "Thunder stomp", damage = 28, push = 20, reach = 58, step = 0, rush = 800, seek = 170, limb = &"ankle_f", high = 90, heavy = true, finisher = true, hits_down = true, slam = 900, stomps = true, button = &"kick", glow = [&"ankle_f", &"hand_f"], charge = &"stomp_charge",
 		limbs = [&"ankle_f", &"ankle_f", &"ankle_f"], small = {damage = 8, push = 0, slam = 380, finisher = false},
 	},
 	## Pulls everyone in from both sides, then throws them out.
 	&"rain_typhoon": {name = "Rooftop typhoon", damage = 22, push = 620, reach = 66, rear = 66, step = 0, limb = &"ankle_f", up = 330, high = 100, heavy = true, finisher = true, hits_down = true, hurls = true, wind = true, eyes = true, button = &"kick", glow = [&"ankle_f"], charge = &"typhoon_charge", limbs = [&"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f"], small = {damage = 2, push = -80, up = 0, heavy = false, finisher = false, hurls = false, hits_down = false}},
 	&"rain_typhoon_7": {name = "Rooftop typhoon", damage = 22, push = 620, reach = 66, rear = 66, step = 0, limb = &"ankle_f", up = 330, high = 100, heavy = true, finisher = true, hits_down = true, hurls = true, wind = true, eyes = true, button = &"kick", glow = [&"ankle_f"], charge = &"typhoon_charge", limbs = [&"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f"], small = {damage = 2, push = -80, up = 0, heavy = false, finisher = false, hurls = false, hits_down = false}},
 	&"puddle_samba": {
-		name = "Puddle samba", damage = 26, push = 60, reach = 60, step = 0, rush = 900, seek = 190, limb = &"hand_f", up = 560, high = 90, heavy = true, launch = true, head = true, eyes = true, button = &"kick", glow = [&"ankle_f", &"ankle_b"], charge = &"samba_charge",
-		limbs = [&"ankle_f", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"hand_f"], small = {damage = 4, push = 14, up = 0, heavy = false},
+		name = "Puddle samba", damage = 26, push = 900, reach = 60, step = 0, rush = 900, seek = 190, limb = &"hand_f", up = 130, high = 90, heavy = true, finisher = true, hits_down = true, hurls = true, blast = true, eyes = true, button = &"kick", glow = [&"ankle_f", &"ankle_b"], charge = &"samba_charge",
+		limbs = [&"ankle_f", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"hand_f"], small = {damage = 4, push = 14, up = 0, heavy = false, finisher = false, hits_down = false, hurls = false, blast = false},
 	},
 	## Foot, knee, head, and a volley into the net.
 	&"golden_goal": {

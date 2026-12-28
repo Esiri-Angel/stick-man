@@ -13,6 +13,12 @@ const NECK := 11.0
 const HEAD := 8.4
 const ARM := 12.0
 const LEG := 15.0
+## How far the shoulders and hips sit from the middle of the body. Seen when he turns.
+const SHOULDER_OUT := 5.8
+const HIP_OUT := 2.7
+## He is drawn turned a little towards the player, so both shoulders show.
+const CHEST_OPEN := 0.38
+const HEAD_OPEN := 0.3
 
 const BONES: Dictionary[StringName, NodePath] = {
 	&"spine": ^"Body/Hip/Spine",
@@ -55,6 +61,10 @@ const BONES: Dictionary[StringName, NodePath] = {
 
 ## Spinning on the spot: 1 faces forward, -1 shows the other side. Moves animate this.
 @export_range(-1.0, 1.0) var turn := 1.0
+## Side-on: 1 turns the chest to the player while the legs stay where they are. Moves animate this.
+@export_range(-1.0, 1.0) var open := 0.0
+## While he spins: 1 when his front comes past the player, -1 when his back does.
+var towards := 1.0
 
 @export_group("Weapon")
 ## Which way the weapons point, before the body tips over: 0 is down, positive is forward.
@@ -148,6 +158,11 @@ func advance(delta: float, speed := 1.0) -> void:
 	time += delta * speed
 	time = fposmod(time, anim.length) if anim.loop_mode != Animation.LOOP_NONE else minf(time, anim.length)
 	player.seek(time, true)
+	if not _tracks.has(current):
+		_tracks[current] = _find_tracks(current)
+	if not _tracks[current].has(&"open"):
+		open = 0.0
+	towards = _towards_at(current, time)
 	if _tumble != Vector2.ZERO:
 		var u := time / anim.length
 		var middle := Vector2(0, hip.position.y - 8.0)
@@ -173,11 +188,22 @@ func has_marker(anim: StringName, marker_name: StringName) -> bool:
 	return _anim(anim).has_marker(marker_name)
 
 
+## In every spin his front passes the player first, then his back.
+func _towards_at(anim: StringName, at: float) -> float:
+	var a := _anim(anim)
+	var track: int = _tracks[anim].get(&"turn", -1)
+	if track < 0:
+		return 1.0
+	var before: float = a.value_track_interpolate(track, maxf(at - 0.017, 0.0))
+	var after: float = a.value_track_interpolate(track, minf(at + 0.017, a.length))
+	return -1.0 if after > before + 0.001 else 1.0
+
+
 ## The pose on screen, as plain numbers.
 func read_pose() -> Dictionary[StringName, float]:
 	var p: Dictionary[StringName, float] = {
 		&"body_x": body.position.x, &"body_y": body.position.y, &"body": body.rotation,
-		&"hip": hip.position.y, &"turn": turn,
+		&"hip": hip.position.y, &"turn": turn, &"towards": towards, &"open": open,
 	}
 	for key in _bones:
 		p[key] = _bones[key].rotation
@@ -218,7 +244,7 @@ func pose_at(anim: StringName, at: float) -> Dictionary[StringName, float]:
 	var a := _anim(anim)
 	var found := _tracks[anim]
 	var p: Dictionary[StringName, float] = {
-		&"body_x": 0.0, &"body_y": 0.0, &"body": 0.0, &"hip": -26.0, &"turn": 1.0,
+		&"body_x": 0.0, &"body_y": 0.0, &"body": 0.0, &"hip": -26.0, &"turn": 1.0, &"open": 0.0, &"towards": _towards_at(anim, at),
 	}
 	for key in BONES:
 		p[key] = 0.0
@@ -244,6 +270,9 @@ static func solve(p: Dictionary[StringName, float]) -> Dictionary[StringName, Ve
 	j.grip_f = Vector2(sin(p[&"grip_front"]), cos(p[&"grip_front"])).rotated(r)
 	j.grip_b = Vector2(sin(p[&"grip_back"]), cos(p[&"grip_back"])).rotated(r)
 	j.line = Vector2(p[&"line"], 0)
+	# Which way he faces, seen from above: x is forward, y is towards the player.
+	j.yaw = Vector2(p[&"turn"], p[&"towards"] * sqrt(maxf(0.0, 1.0 - p[&"turn"] * p[&"turn"])))
+	j.open = Vector2(p[&"open"], 0)
 	var spine := r + p[&"spine"]
 	j.mid = j.hip + Vector2(0, -SPINE).rotated(spine)
 	var chest := spine + p[&"chest"]
@@ -269,8 +298,7 @@ static func solve(p: Dictionary[StringName, float]) -> Dictionary[StringName, Ve
 
 ## Turns joint positions into screen positions: facing, spinning and squashing.
 func figure_transform(turned := turn) -> Transform2D:
-	var side := turned if absf(turned) >= 0.28 else (0.28 if turned >= 0.0 else -0.28)
-	return Transform2D(Vector2(facing * side * (1.0 + squash * 0.55), 0), Vector2(0, 1.0 - squash), Vector2.ZERO)
+	return Transform2D(Vector2(facing * _side(turned) * (1.0 + squash * 0.55), 0), Vector2(0, 1.0 - squash), Vector2.ZERO)
 
 
 func _draw() -> void:
@@ -282,102 +310,266 @@ func _draw() -> void:
 ## Draw the figure on any canvas. `one_colour` paints a silhouette when it is not see-through.
 func paint(canvas: CanvasItem, j: Dictionary[StringName, Vector2], xf: Transform2D, one_colour := Color(0, 0, 0, 0), rim := outline) -> void:
 	var plain := one_colour.a > 0.0
+	# The body is turned in depth below, so take the plain sideways squash out again.
+	var side := _side(j.yaw.x)
+	var flat := Transform2D(xf.x / side, xf.y, xf.origin)
+	var seen := Seen.new(j)
+	var cloth_over := seen.turned.y < -0.35
 	if ink.a > 0.0 and not plain:
 		_paint_cloth(canvas, xf.origin, ink, true, 0.9)
-		canvas.draw_set_transform_matrix(xf)
-		_paint_body(canvas, j, ink, true, 0.9)
+		_paint_body(canvas, flat, j, seen, ink, true, 1.0)
 	if rim.a > 0.0:
-		canvas.draw_set_transform_matrix(Transform2D(0.0, Vector2(-0.9, -0.9)) * xf)
-		_paint_body(canvas, j, rim, true, 0.2)
-	_paint_cloth(canvas, xf.origin, one_colour, plain, 0.0)
-	canvas.draw_set_transform_matrix(xf)
-	_paint_body(canvas, j, one_colour, plain, 0.0)
+		_paint_body(canvas, Transform2D(0.0, Vector2(-0.9, -0.9)) * flat, j, seen, rim, true, 0.2)
+	if not cloth_over:
+		_paint_cloth(canvas, xf.origin, one_colour, plain, 0.0)
+	_paint_body(canvas, flat, j, seen, one_colour, plain, 0.0)
+	if cloth_over:
+		_paint_cloth(canvas, xf.origin, one_colour, plain, 0.0)
 	canvas.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
-func _paint_body(c: CanvasItem, j: Dictionary[StringName, Vector2], only: Color, plain: bool, grow: float) -> void:
-	var pick := func(colour: Color) -> Color: return only if plain else colour
-	var front := Vector2(-j.up.y, j.up.x)
-	if weapon.kind != &"none":
-		WeaponArt.paint(c, j, weapon, true, only, plain, grow, _clock)
-	_paint_arm(c, j.shoulder, j.elbow_b, j.hand_b, shirt_dark, true, only, plain, grow)
-	_paint_leg(c, j.hip, j.knee_b, j.ankle_b, j.toe_b, trousers_dark, shoe_dark, only, plain, grow)
-	# Jacket: narrow waist, broad chest.
-	var chest := j.shoulder - j.up * 0.6
-	part(c, j.hip, j.mid, 3.7 + grow, 4.1 + grow, pick.call(shirt_dark))
-	part(c, j.mid, chest, 4.1 + grow, 5.2 + grow, pick.call(shirt_dark))
-	if not plain:
-		part(c, j.hip + front * 0.9, j.mid + front * 0.9, 2.8, 3.2, shirt)
-		part(c, j.mid + front * 0.9, chest + front * 0.8, 3.2, 4.3, shirt)
-		part(c, j.hip + front * 3.0, j.neck + front * 2.2, 0.8, 1.1, skin)
-	_paint_leg(c, j.hip, j.knee_f, j.ankle_f, j.toe_f, trousers, shoe, only, plain, grow)
-	if not plain:
-		var across := Vector2(1, 0).rotated((j.mid - j.hip).angle() + PI / 2.0)
-		part(c, j.hip - across * 3.0 + j.up, j.hip + across * 3.0 + j.up, 1.5, 1.5, belt)
-		part(c, j.hip + across * 2.4 + j.up * 1.2, j.hip + across * 3.2 + j.up * 0.4, 1.0, 1.0, belt.lightened(0.35))
-	part(c, j.shoulder, j.head, 2.3 + grow, 2.1 + grow, pick.call(skin))
-	_paint_head(c, j, only, plain, grow)
-	if weapon.kind != &"none":
-		WeaponArt.paint(c, j, weapon, false, only, plain, grow, _clock)
-	_paint_arm(c, j.shoulder, j.elbow_f, j.hand_f, shirt, false, only, plain, grow)
+static func _side(turned: float) -> float:
+	return turned if absf(turned) >= 0.28 else (0.28 if turned >= 0.0 else -0.28)
 
 
-func _paint_head(c: CanvasItem, j: Dictionary[StringName, Vector2], only: Color, plain: bool, grow: float) -> void:
-	var down := Vector2(-j.look.y, j.look.x)
-	part(c, j.head - down * 0.7, j.head + down * 1.1 + j.look * 0.5, 6.7 + grow, 5.9 + grow, only if plain else skin)
+## The joints as the player sees them: turned in depth, with the limbs on the two sides of the body.
+class Seen:
+	## Where each joint is on screen, and how far it comes towards the player.
+	var at: Dictionary[StringName, Vector2] = {}
+	var near: Dictionary[StringName, float] = {}
+	## x: how much we see him from the side. y: from the front (below 0: from behind).
+	var turned: Vector2
+	var chest: Vector2
+	var face: Vector2
+	var up: Vector2
+	var front: Vector2
+	var down: Vector2
+	var right: Vector2
+
+	func _init(j: Dictionary[StringName, Vector2]) -> void:
+		turned = j.yaw
+		chest = turned.rotated(CHEST_OPEN + j.open.x * 0.95)
+		face = turned.rotated(HEAD_OPEN + j.open.x * 0.25)
+		for key: StringName in [&"hip", &"mid", &"shoulder", &"neck", &"head"]:
+			_put(key, j[key], j, 0.0, 0.0)
+		for side: String in ["f", "b"]:
+			var out := 1.0 if side == "f" else -1.0
+			# The chest may be turned further than the legs. The hands stay where the move wants them.
+			var extra := -out * SHOULDER_OUT * (chest.y - turned.y)
+			_put(StringName("shoulder_" + side), j.shoulder - j.up * 0.2, j, out * SHOULDER_OUT, extra)
+			_put(StringName("elbow_" + side), j[StringName("elbow_" + side)], j, out * SHOULDER_OUT, extra * 0.6)
+			_put(StringName("hand_" + side), j[StringName("hand_" + side)], j, out * SHOULDER_OUT * 0.8, extra * 0.25)
+			_put(StringName("hip_" + side), j.hip, j, out * HIP_OUT, 0.0)
+			_put(StringName("knee_" + side), j[StringName("knee_" + side)], j, out * (HIP_OUT + 0.6), 0.0)
+			_put(StringName("ankle_" + side), j[StringName("ankle_" + side)], j, out * (HIP_OUT + 1.0), 0.0)
+			var toe := j[StringName("toe_" + side)]
+			at[StringName("toe_" + side)] = Vector2(toe.x * turned.x - out * 0.25 * turned.y, toe.y + 0.45 * toe.x * maxf(turned.y, 0.0))
+		up = _lean(j.up)
+		front = Vector2(-up.y, up.x)
+		down = _lean(Vector2(-j.look.y, j.look.x))
+		right = Vector2(down.y, -down.x)
+
+	func _put(key: StringName, spot: Vector2, j: Dictionary[StringName, Vector2], out: float, extra: float) -> void:
+		var depth := (spot.x - j.hip.x) * turned.y + out * turned.x
+		at[key] = Vector2(spot.x * turned.x - out * turned.y + extra, spot.y + depth * 0.1 * absf(turned.y))
+		near[key] = depth
+
+	func _lean(way: Vector2) -> Vector2:
+		var seen := Vector2(way.x * turned.x, way.y)
+		return seen.normalized() if seen.length() > 0.05 else way
+
+	## Things that come closer look bigger.
+	func big(key: StringName) -> float:
+		return clampf(1.0 + near[key] * 0.012 * absf(turned.y), 0.75, 1.4)
+
+	func arm_near(side: String) -> float:
+		return near[StringName("elbow_" + side)] + near[StringName("hand_" + side)]
+
+	func leg_near(side: String) -> float:
+		return near[StringName("knee_" + side)] + near[StringName("ankle_" + side)]
+
+	## 1 for the side in the light, 0 for the side turned away.
+	func light(side: String) -> float:
+		return clampf(0.5 + (0.5 if side == "f" else -0.5) * turned.x + 0.6 * absf(turned.y), 0.0, 1.0)
+
+
+func _paint_body(c: CanvasItem, xf: Transform2D, j: Dictionary[StringName, Vector2], s: Seen, only: Color, plain: bool, grow: float) -> void:
+	_paint_weapon(c, xf, j, s, true, only, plain, grow)
+	var arms: Array[String] = ["b", "f"]
+	var legs: Array[String] = ["b", "f"]
+	if s.arm_near("b") > s.arm_near("f"):
+		arms.reverse()
+	if s.leg_near("b") > s.leg_near("f"):
+		legs.reverse()
+	for side in arms:
+		if s.arm_near(side) <= 0.0:
+			_paint_arm(c, s, side, only, plain, grow)
+	for side in legs:
+		if s.leg_near(side) <= 0.0:
+			_paint_leg(c, s, side, only, plain, grow)
+	_paint_chest(c, s, only, plain, grow)
+	for side in legs:
+		if s.leg_near(side) > 0.0:
+			_paint_leg(c, s, side, only, plain, grow)
+	_paint_belt(c, s, only, plain, grow)
+	part(c, s.at.shoulder, s.at.head, 2.3 + grow, 2.1 + grow, only if plain else skin)
+	_paint_head(c, s, only, plain, grow)
+	_paint_weapon(c, xf, j, s, false, only, plain, grow)
+	for side in arms:
+		if s.arm_near(side) > 0.0:
+			_paint_arm(c, s, side, only, plain, grow)
+
+
+## Weapons are flat drawings, so they are only squashed, and moved to where the hand is.
+func _paint_weapon(c: CanvasItem, xf: Transform2D, j: Dictionary[StringName, Vector2], s: Seen, behind: bool, only: Color, plain: bool, grow: float) -> void:
+	if weapon.kind != &"none":
+		var hand: StringName = &"hand_b" if behind else &"hand_f"
+		var side := s.turned.x if absf(s.turned.x) >= 0.5 else (0.5 if s.turned.x >= 0.0 else -0.5)
+		c.draw_set_transform_matrix(xf * Transform2D(Vector2(side, 0), Vector2(0, 1), s.at[hand] - Vector2(j[hand].x * side, j[hand].y)))
+		WeaponArt.paint(c, j, weapon, behind, only, plain, grow, _clock)
+	c.draw_set_transform_matrix(xf)
+
+
+## Jacket: narrow waist, broad chest. Wider from the front than from the side.
+func _paint_chest(c: CanvasItem, s: Seen, only: Color, plain: bool, grow: float) -> void:
+	var wide := absf(s.chest.y)
+	var low := s.at.hip
+	var mid := s.at.mid
+	var top := s.at.shoulder - s.up * 0.8
+	var a := lerpf(3.6, 4.4, wide)
+	var b := lerpf(4.0, 4.9, wide)
+	var d := lerpf(5.0, 6.3, wide)
+	part(c, low, mid, a + grow, b + grow, only if plain else shirt_dark)
+	part(c, mid, top, b + grow, d + grow, only if plain else shirt_dark)
+	# The hem flares out over the belt.
+	part(c, low - s.front * a * 0.75 - s.up * 1.6, low + s.front * a * 0.75 - s.up * 1.6, 1.7 + grow, 1.7 + grow, only if plain else shirt_dark)
 	if plain:
 		return
-	c.draw_arc(j.head - down * 0.4, 5.0, j.look.angle() - 2.5, j.look.angle() - 1.2, 10, skin.lightened(0.24), 1.3, true)
-	if eye.a > 0.0:
-		var at := j.head + j.look * 2.2
-		c.draw_circle(at + j.look * 1.6, 3.6, Color(eye_glow, 0.28), true, -1.0, true)
-		var points := PackedVector2Array()
-		for p: Vector2 in [Vector2(-2.4, -2.1), Vector2(4.4, -0.5), Vector2(3.3, 1.9), Vector2(-0.7, 1.4)]:
-			points.append(at + j.look * p.x + down * p.y)
-		c.draw_colored_polygon(points, eye)
-		points.append(points[0])
-		c.draw_polyline(points, eye, 0.5, true)
-	if has_scarf:
-		var front := Vector2(-j.up.y, j.up.x)
-		part(c, j.neck - front * 3.6 + j.up * 0.4, j.neck + front * 3.9 - j.up * 0.6, 2.5, 2.3, scarf)
-		part(c, j.neck - front * 3.0 - j.up * 1.6, j.neck + front * 3.0 - j.up * 2.2, 1.0, 1.0, scarf_dark)
-
-
-func _paint_arm(c: CanvasItem, from: Vector2, elbow: Vector2, hand: Vector2, sleeve: Color, far: bool, only: Color, plain: bool, grow: float) -> void:
-	if plain:
-		part(c, from, elbow, 3.2 + grow, 2.4 + grow, only)
-		part(c, elbow, hand, 2.3 + grow, 2.4 + grow, only)
-		c.draw_circle(hand, 3.0 + grow, only, true, -1.0, true)
-		return
-	var tape := wraps.darkened(0.28) if far else wraps
-	part(c, elbow, hand, 2.2, 1.9, skin)
-	part(c, from, elbow, 3.2, 2.5, sleeve)
-	if not far:
-		part(c, from + Vector2(-0.6, -0.8), from.lerp(elbow, 0.7) + Vector2(-0.5, -0.5), 1.5, 1.0, sleeve.lightened(0.18))
-	if has_wraps:
-		part(c, elbow.lerp(hand, 0.42), hand, 2.3, 2.3, tape)
-		c.draw_circle(hand, 3.0, tape, true, -1.0, true)
-		var side := (hand - elbow).normalized().orthogonal() * 2.1
-		for t: float in [0.52, 0.7, 0.88]:
-			var at := elbow.lerp(hand, t)
-			c.draw_line(at - side, at + side, tape.darkened(0.35), 0.6, true)
+	var lit := s.front * 0.9 * s.chest.x - s.front * 0.5 * wide
+	part(c, low + lit, mid + lit, a - 0.9, b - 0.9, shirt)
+	part(c, mid + lit, top + lit, b - 0.9, d - 0.9, shirt)
+	part(c, mid + lit * 1.4 + s.up * 2.0 - s.front * d * 0.32, top + lit * 1.2 - s.front * d * 0.32, 1.2, 1.7, shirt.lightened(0.16))
+	if s.chest.y > -0.2:
+		# The open front of the jacket, with teal edges.
+		var middle := s.front * 3.1 * s.chest.x
+		var gap := 0.5 + 1.0 * maxf(s.chest.y, 0.0)
+		var neck := s.at.neck + middle * 0.6
+		var foot := low + middle - s.up * 1.4
+		part(c, foot, neck, gap * 0.8 + 0.7, gap * 1.7 + 0.8, belt.darkened(0.15))
+		part(c, foot, neck, gap * 0.8, gap * 1.7, skin)
 	else:
-		c.draw_circle(hand, 3.0, skin, true, -1.0, true)
+		# From behind: a seam down the back.
+		part(c, low, s.at.neck - s.up * 3.0, 0.5, 0.7, shirt_dark)
 
 
-func _paint_leg(c: CanvasItem, from: Vector2, knee: Vector2, ankle: Vector2, toe: Vector2, cloth: Color, boot: Color, only: Color, plain: bool, grow: float) -> void:
-	var top := knee.lerp(ankle, 0.46)
-	part(c, from, knee, 3.9 + grow, 2.9 + grow, only if plain else cloth)
-	part(c, knee, top, 2.9 + grow, 2.6 + grow, only if plain else cloth)
-	part(c, top, ankle, 2.8 + grow, 2.4 + grow, only if plain else boot)
-	part(c, ankle - toe * 1.0, ankle + toe * 4.9, 2.3 + grow, 1.7 + grow, only if plain else boot)
+func _paint_belt(c: CanvasItem, s: Seen, only: Color, plain: bool, _grow: float) -> void:
 	if plain:
 		return
-	part(c, from + Vector2(-0.5, -0.4), from.lerp(knee, 0.8) + Vector2(-0.6, -0.4), 1.7, 1.1, cloth.lightened(0.12))
-	var side := (ankle - knee).normalized().orthogonal() * 2.7
-	c.draw_line(top - side, top + side, belt, 1.3, true)
-	var under := Vector2(-toe.y, toe.x) * 1.9
-	c.draw_line(ankle - toe * 2.6 + under, ankle + toe * 5.6 + under, boot.darkened(0.5), 1.1, true)
+	var along := (s.at.mid - s.at.hip).normalized()
+	var across := Vector2(-along.y, along.x)
+	var half := lerpf(3.1, 3.9, absf(s.chest.y))
+	var at := s.at.hip + along
+	part(c, at - across * half, at + across * half, 1.6, 1.6, belt)
+	c.draw_line(at - across * half - along * 1.2, at + across * half - along * 1.2, belt.darkened(0.3), 0.6, true)
+	if s.chest.y > -0.2:
+		var buckle := at + across * half * s.chest.x * 0.85
+		part(c, buckle - along * 0.5, buckle + along * 0.5, 1.5, 1.5, wraps)
+		c.draw_circle(buckle, 0.7, belt.darkened(0.4), true, -1.0, true)
+
+
+func _paint_head(c: CanvasItem, s: Seen, only: Color, plain: bool, grow: float) -> void:
+	var head := s.at.head
+	var away := s.face.x
+	part(c, head - s.down * 0.7, head + s.down * 1.1 + s.right * 0.5 * away, 6.7 + grow, 5.9 + grow, only if plain else skin)
+	if plain:
+		return
+	c.draw_arc(head - s.down * 0.4, 5.0, s.right.angle() - 2.5, s.right.angle() - 1.2, 10, skin.lightened(0.3), 1.4, true)
+	if eye.a > 0.0:
+		var narrow := lerpf(1.0, 0.66, clampf(s.face.y, 0.0, 1.0))
+		# The eye on the player's side, then the one that comes round the nose.
+		_paint_eye(c, s, head + s.right * (3.4 * away - 2.75 * s.face.y), narrow * clampf((away + s.face.y * 1.6 + 0.1) / 0.6, 0.0, 1.0), 1.0)
+		_paint_eye(c, s, head + s.right * (3.4 * away + 2.75 * s.face.y), narrow * clampf((s.face.y - 0.12 - away * 0.12) / 0.55, 0.0, 1.0), -1.0)
+	if has_scarf:
+		part(c, s.at.neck - s.front * 3.8 + s.up * 0.4 * away, s.at.neck + s.front * 3.9 - s.up * 0.6 * away, 2.6, 2.4, scarf)
+		part(c, s.at.neck - s.front * 3.0 - s.up * 1.6, s.at.neck + s.front * 3.0 - s.up * 2.2, 1.0, 1.0, scarf_dark)
+		c.draw_line(s.at.neck - s.front * 3.4 + s.up * 1.5, s.at.neck + s.front * 2.4 + s.up * 1.2, scarf.lightened(0.35), 0.8, true)
+
+
+## One slanted eye. `wide` closes it as it goes round the side of the head.
+func _paint_eye(c: CanvasItem, s: Seen, at: Vector2, wide: float, way: float) -> void:
+	if wide < 0.12:
+		return
+	var out := s.right * wide * way * (1.0 if s.face.x >= -0.001 or s.face.y > 0.3 else -1.0)
+	c.draw_circle(at, 3.7 * lerpf(0.6, 1.0, wide), Color(eye_glow, 0.3), true, -1.0, true)
+	var points := PackedVector2Array()
+	for p: Vector2 in [Vector2(-3.4, -2.3), Vector2(3.4, -0.5), Vector2(2.3, 1.9), Vector2(-1.7, 1.5)]:
+		points.append(at + out * p.x + s.down * p.y)
+	c.draw_colored_polygon(points, eye)
+	points.append(points[0])
+	c.draw_polyline(points, eye, 0.5, true)
+
+
+func _paint_arm(c: CanvasItem, s: Seen, side: String, only: Color, plain: bool, grow: float) -> void:
+	var from := s.at[StringName("shoulder_" + side)]
+	var elbow := s.at[StringName("elbow_" + side)]
+	var hand := s.at[StringName("hand_" + side)]
+	var e := s.big(StringName("elbow_" + side))
+	var h := s.big(StringName("hand_" + side))
+	if plain:
+		part(c, from, elbow, 3.4 + grow, 2.5 * e + grow, only)
+		part(c, elbow, hand, 2.3 * e + grow, 2.4 * h + grow, only)
+		c.draw_circle(hand, 3.2 * h + grow, only, true, -1.0, true)
+		return
+	var light := s.light(side)
+	var sleeve := shirt_dark.lerp(shirt, light)
+	var tape := wraps.darkened(0.28 * (1.0 - light))
+	part(c, elbow, hand, 2.2 * e, 1.9 * h, skin)
+	part(c, from, elbow, 3.4, 2.5 * e, sleeve)
+	if light > 0.5:
+		part(c, from + Vector2(-0.7, -0.9), from.lerp(elbow, 0.7) + Vector2(-0.5, -0.5), 1.6, 1.0, sleeve.lightened(0.2))
+	var limb := (hand - elbow).normalized().orthogonal()
+	var sleeve_across := (elbow - from).normalized().orthogonal() * 2.5 * e
+	var cuff := from.lerp(elbow, 0.86)
+	c.draw_line(cuff - sleeve_across, cuff + sleeve_across, belt.darkened(0.25 * (1.0 - light)), 1.2, true)
+	if has_wraps:
+		part(c, elbow.lerp(hand, 0.38), hand, 2.4 * e, 2.4 * h, tape)
+		c.draw_circle(hand, 3.2 * h, tape, true, -1.0, true)
+		c.draw_circle(hand + Vector2(-0.7, -0.9) * h, 1.7 * h, tape.lightened(0.35), true, -1.0, true)
+		for t: float in [0.5, 0.68, 0.86]:
+			var at := elbow.lerp(hand, t)
+			c.draw_line(at - limb * 2.2 * e, at + limb * 2.2 * e, tape.darkened(0.35), 0.6, true)
+	else:
+		c.draw_circle(hand, 3.0 * h, skin, true, -1.0, true)
+
+
+func _paint_leg(c: CanvasItem, s: Seen, side: String, only: Color, plain: bool, grow: float) -> void:
+	var from := s.at[StringName("hip_" + side)]
+	var knee := s.at[StringName("knee_" + side)]
+	var ankle := s.at[StringName("ankle_" + side)]
+	var toe := s.at[StringName("toe_" + side)]
+	var k := s.big(StringName("knee_" + side))
+	var a := s.big(StringName("ankle_" + side))
+	var top := knee.lerp(ankle, 0.46)
+	var light := s.light(side)
+	var cloth := trousers_dark.lerp(trousers, light)
+	var boot := shoe_dark.lerp(shoe, light)
+	part(c, from, knee, 4.0 + grow, 3.0 * k + grow, only if plain else cloth)
+	part(c, knee, top, 3.0 * k + grow, 2.6 * a + grow, only if plain else cloth)
+	part(c, top, ankle, 2.9 * a + grow, 2.5 * a + grow, only if plain else boot)
+	part(c, ankle - toe * 1.0, ankle + toe * 4.9 * a, 2.4 * a + grow, 1.8 * a + grow, only if plain else boot)
+	if plain:
+		return
+	part(c, from + Vector2(-0.6, -0.5), from.lerp(knee, 0.8) + Vector2(-0.7, -0.5), 1.8, 1.2, cloth.lightened(0.14))
+	# Knee pad, boot cuff, laces and sole.
+	c.draw_circle(knee + (s.front * s.turned.x * 0.9), 1.9 * k, cloth.lightened(0.22), true, -1.0, true)
+	var across := (ankle - knee).normalized().orthogonal() * 2.8 * a
+	c.draw_line(top - across, top + across, belt.darkened(0.25 * (1.0 - light)), 1.6, true)
+	for t: float in [0.45, 0.75]:
+		var lace := top.lerp(ankle, t)
+		c.draw_line(lace - across * 0.5, lace + across * 0.5, boot.darkened(0.3), 0.6, true)
+	var under := Vector2(-toe.y, toe.x) * 1.9 * a
+	if toe.length() > 0.5:
+		c.draw_line(ankle - toe * 2.6 + under, ankle + toe * 5.6 * a + under, boot.darkened(0.5), 1.1, true)
 
 
 ## A rounded limb that can be thicker at one end.
@@ -468,13 +660,14 @@ func _write_blend(w: float) -> void:
 	body.rotation = lerp_angle(_from[&"body"], body.rotation, w)
 	hip.position.y = lerpf(_from[&"hip"], hip.position.y, w)
 	turn = lerpf(_from[&"turn"], turn, w)
+	open = lerpf(_from[&"open"], open, w)
 	for key in _bones:
 		_bones[key].rotation = lerp_angle(_from[key], _bones[key].rotation, w)
 
 
 func _find_tracks(anim: StringName) -> Dictionary:
 	var a := _anim(anim)
-	var wanted := {^"Body:position": &"body_pos", ^"Body:rotation": &"body", ^"Body/Hip:position": &"hip", ^".:turn": &"turn",
+	var wanted := {^"Body:position": &"body_pos", ^"Body:rotation": &"body", ^"Body/Hip:position": &"hip", ^".:turn": &"turn", ^".:open": &"open",
 		^".:grip_front": &"grip_front", ^".:grip_back": &"grip_back", ^".:line": &"line"}
 	for key in BONES:
 		wanted[NodePath(str(BONES[key]) + ":rotation")] = key
