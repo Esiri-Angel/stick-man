@@ -29,6 +29,10 @@ var _ice: Node2D
 var _wind := 0.0
 ## Seconds of electricity left crawling over the body.
 var _shock := 0.0
+## Seconds left spinning helplessly in the air, waiting for the fireworks.
+var _twirl := 0.0
+## Flying across the room after a big kick.
+var _hurled := false
 var _slammed := false
 ## Launched enemies hang in the air a little longer.
 var _pull := 1.0
@@ -64,6 +68,8 @@ func reset() -> void:
 	_chill = 0.0
 	_wind = 0.0
 	_shock = 0.0
+	_twirl = 0.0
+	_hurled = false
 	figure.position.x = 0.0
 	_go(State.IDLE)
 	_ice.queue_redraw()
@@ -105,6 +111,19 @@ func electrify(seconds: float) -> void:
 	_shock = maxf(_shock, seconds)
 
 
+## Fly far and flat. Hitting a wall on the way hurts.
+func hurl() -> void:
+	if not is_frozen():
+		_hurled = true
+		_pull = 0.38
+
+
+## Hang in the air and spin on the spot.
+func twirl(seconds: float) -> void:
+	if not is_frozen():
+		_twirl = seconds
+
+
 ## A tornado lifts this enemy up and spins them round.
 func ride_wind(seconds: float, size := 1.0) -> void:
 	if is_frozen():
@@ -129,6 +148,8 @@ func take_hit(_damage: int, push: float, up: float, on_head: bool, knock: bool) 
 		_cracks += 1
 		Effects.ice_chips(global_position - Vector2(0, 34), signf(push), 5)
 		return
+	_twirl = 0.0
+	_hurled = false
 	velocity.x = push
 	_slammed = up < 0.0
 	if is_on_floor():
@@ -208,10 +229,27 @@ func _physics_process(delta: float) -> void:
 		_wind -= delta
 		velocity.y = minf(velocity.y, 45.0)
 		velocity.x *= exp(-5.0 * delta)
+	if _twirl > 0.0:
+		_twirl -= delta
+		velocity.y = minf(velocity.y, 14.0)
+		Effects.petals(global_position - Vector2(0, randf_range(0, 60)), signf(sin(_twirl * 22.0)))
 	var falling_speed := velocity.y
 	velocity *= pace
 	move_and_slide()
 	velocity /= pace
+	if _hurled:
+		get_tree().call_group(&"camera", &"watch", self, 0.7)
+		Effects.petals(global_position - Vector2(0, randf_range(4, 40)), -signf(velocity.x))
+		if is_on_wall():
+			var side := -signf(get_wall_normal().x)
+			_hurled = false
+			_pull = 1.0
+			_flash = 0.12
+			Effects.wall_crash(global_position + Vector2(side * 10.0, -26), side)
+			velocity = Vector2(-side * 130.0, -230.0)
+			_start_fall(-side)
+		elif state != State.AIR:
+			_hurled = false
 	match state:
 		State.HURT:
 			velocity.x *= exp(-7.0 * delta)
@@ -245,6 +283,8 @@ func _physics_process(delta: float) -> void:
 	figure.advance(delta, speed)
 	if _wind > 0.0 and state == State.AIR:
 		figure.turn = cos(_wind * 16.0)
+	if _twirl > 0.0 and state == State.AIR:
+		figure.turn = cos(_twirl * 24.0)
 	figure.facing = facing
 	figure.flash = Color.WHITE if _flash > 0.0 else Color(0, 0, 0, 0)
 	queue_redraw()

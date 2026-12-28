@@ -22,6 +22,7 @@ var _spikes: Array[Dictionary] = []
 var _fires: Array[Dictionary] = []
 var _tornados: Array[Dictionary] = []
 var _moons: Array[Dictionary] = []
+var _daisies: Array[Dictionary] = []
 var _clock := 0.0
 var _impact := 0.0
 var _big_impact := false
@@ -77,7 +78,7 @@ func clear() -> void:
 	_slow = 0.0
 	shake = 0.0
 	zoom = 0.0
-	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados, _moons]:
+	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados, _moons, _daisies]:
 		list.clear()
 
 
@@ -107,6 +108,12 @@ func _physics_process(delta: float) -> void:
 			rock.speed *= Vector2(0.5, -0.3)
 			rock.spin *= 0.4
 	_clock += delta
+	for daisy in _daisies:
+		if daisy.wait > 0.0:
+			daisy.wait -= delta
+			daisy.life += delta
+			if daisy.wait <= 0.0:
+				_burst(daisy)
 	for spike in _spikes:
 		if spike.wait > 0.0:
 			spike.wait -= delta
@@ -127,7 +134,7 @@ func _physics_process(delta: float) -> void:
 		number.at.y -= 40.0 * delta
 	for circle in _rings:
 		circle.size = lerpf(circle.size, circle.full_size, 1.0 - exp(-8.0 * delta))
-	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados, _moons]:
+	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados, _moons, _daisies]:
 		for item: Dictionary in list:
 			item.life -= delta
 		list.assign(list.filter(func(item: Dictionary) -> bool: return item.life > 0.0))
@@ -316,6 +323,55 @@ func shatter(at: Vector2) -> void:
 		_rocks.append({at = at + Vector2(randf_range(-14, 14), randf_range(-26, 26)), floor = ground_under(at).y - 1.5, speed = Vector2(randf_range(-240, 240), randf_range(-330, 40)), angle = randf() * TAU, spin = randf_range(-16, 16), size = randf_range(2.0, 6.0), life = randf_range(0.6, 1.2), colour = Color("c4efff") if i % 2 else Color("86d4f7")})
 
 
+func petals(at: Vector2, way: float) -> void:
+	_bits.append({at = at, speed = Vector2(way * randf_range(10, 110), randf_range(-50, 30)), life = 0.4, full = 0.4, colour = Color("fff6dc") if randf() < 0.65 else Color("ffd76a"), size = randf_range(1.8, 3.6), line = false})
+
+
+## Daisies made of light: one big one, and more round it the longer the punch was charged.
+func firework(at: Vector2, power: float) -> void:
+	for i in 2 + roundi(3.0 * power):
+		var off := Vector2.ZERO if i == 0 else Vector2.from_angle(i * 2.2 - 1.2) * randf_range(34, 52)
+		_daisies.append({at = at + off, wait = 0.001 + i * 0.09, life = 0.75, full = 0.75, size = (58.0 + 16.0 * power) if i == 0 else randf_range(26, 38), angle = randf() * TAU, colour = [Color("fff6dc"), Color("ff9ecb"), Color("8fd8ff"), Color("ffd76a"), Color("b9a2ff")][i % 5]})
+
+
+func _burst(daisy: Dictionary) -> void:
+	sound(&"finisher" if daisy.size > 50.0 else &"spark")
+	shake = maxf(shake, daisy.size * 0.2)
+	for i in 14:
+		var way := Vector2.from_angle(i * TAU / 14.0 + daisy.angle)
+		_bits.append({at = daisy.at + way * 8.0, speed = way * daisy.size * randf_range(3.6, 5.0), life = 0.55, full = 0.55, colour = daisy.colour, size = 1.8, line = true})
+
+
+func _draw_daisy(d: Dictionary) -> void:
+	if d.wait > 0.0:
+		return
+	var age: float = 1.0 - d.life / d.full
+	var open := 1.0 - pow(1.0 - minf(1.0, age / 0.4), 3.0)
+	var fade := clampf(d.life / d.full * 1.6, 0.0, 1.0)
+	var long: float = d.size * open
+	for i in 12:
+		var way := Vector2.from_angle(i * TAU / 12.0 + d.angle + age * 0.5)
+		var side := way.orthogonal() * long * 0.13
+		var from: Vector2 = d.at + way * long * 0.22
+		var c := Color(d.colour, 0.6 * fade)
+		var dim := Color(d.colour, 0.12 * fade)
+		_glow.draw_primitive([from, d.at + way * long * 0.72 + side, d.at + way * long, d.at + way * long * 0.72 - side], [dim, c, c, c], PackedVector2Array())
+	_glow.draw_circle(d.at, long * 0.2, Color(1.0, 0.8, 0.3, 0.8 * fade), true, -1.0, true)
+
+
+## Someone hits a wall hard: a ring, cracks and broken pieces.
+func wall_crash(at: Vector2, side: float) -> void:
+	sound(&"finisher")
+	shake = maxf(shake, 16.0)
+	number(at - Vector2(side * 26.0, 44), "WALL 12", Color("ffd76a"))
+	ring(at, 80.0, 0.35, Color("ffd76a"))
+	_flares.append({at = at, angle = PI / 2.0, length = 190.0, width = 18.0, colour = Color("fff3c4"), life = 0.2, full = 0.2, star = true})
+	for i in 14:
+		_rocks.append({at = at + Vector2(0, randf_range(-24, 20)), floor = ground_under(at - Vector2(side * 14.0, 0)).y - 1.5, speed = Vector2(-side * randf_range(30, 260), randf_range(-280, 40)), angle = randf() * TAU, spin = randf_range(-14, 14), size = randf_range(2.0, 5.5), life = randf_range(0.6, 1.2), colour = Color("6b7184") if i % 2 else Color("4b5060")})
+	for i in 6:
+		_puff(at + Vector2(-side * 4.0, randf_range(-26, 26)), Vector2(-side * randf_range(20, 90), randf_range(-60, 30)), 0.5)
+
+
 ## A big glowing crescent that hangs in the air behind a moon kick.
 func moon(at: Vector2, way: float) -> void:
 	_moons.append({at = at, way = way, life = 0.45, full = 0.45})
@@ -435,6 +491,8 @@ func _draw_glow() -> void:
 			_glow.draw_line(bit.at, bit.at - bit.speed * 0.03, colour, bit.size, true)
 	for m in _moons:
 		_draw_moon(m)
+	for daisy in _daisies:
+		_draw_daisy(daisy)
 	for storm in _tornados:
 		var fade: float = minf(1.0, storm.life * 4.0) * minf(1.0, (storm.full - storm.life) * 9.0)
 		var foot := Vector2(storm.at.x, storm.floor)

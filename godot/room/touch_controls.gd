@@ -5,6 +5,8 @@ const STICK_REACH := 40.0
 ## Push the stick up past the first number to jump. It has to drop below the second to jump again.
 const JUMP_AT := 0.6
 const JUMP_AGAIN_AT := 0.4
+## Pull the stick down past this for "down" moves.
+const DOWN_AT := 0.55
 
 ## Each button: how far from the bottom right corner, its size and its action.
 const BUTTONS: Array[Dictionary] = [
@@ -87,6 +89,10 @@ func _send_stick() -> void:
 			Input.action_press(side[0], side[1])
 		else:
 			Input.action_release(side[0])
+	if _stick.y > DOWN_AT:
+		Input.action_press(&"down")
+	else:
+		Input.action_release(&"down")
 	if not _stick_jump and _stick.y < -JUMP_AT:
 		_stick_jump = true
 		Input.action_press(&"jump")
@@ -106,6 +112,9 @@ func _draw() -> void:
 	var arrow := middle - Vector2(0, 42)
 	var bright := Color(1, 1, 1, 0.9 if _stick_jump else 0.4)
 	draw_polyline([arrow + Vector2(-7, 5), arrow, arrow + Vector2(7, 5)], bright, 2.0, true)
+	arrow = middle + Vector2(0, 42)
+	bright.a = 0.9 if _stick.y > DOWN_AT else 0.25
+	draw_polyline([arrow + Vector2(-7, -5), arrow, arrow + Vector2(7, -5)], bright, 2.0, true)
 	var font := ThemeDB.fallback_font
 	for button in BUTTONS:
 		var at := _place(button)

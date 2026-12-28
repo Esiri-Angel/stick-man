@@ -6,7 +6,7 @@ Made with **Godot 4.8**. For now this is only the Captain, a plain room and a pr
 1. In Godot, choose **Import** and pick `project.godot` in this folder.
 2. Press **F5** to play.
 
-Keys: A/D run, W or Space jump, J punch, K kick, L dodge, E next weapon. A game controller works too.
+Keys: A/D run, W or Space jump, S down, J punch, K kick, L dodge, E next weapon. A game controller works too.
 
 You can also jump by pushing up: the touch stick or the controller stick. Push up and sideways to jump that way, and push up again in the air for the double jump.
 
@@ -20,7 +20,10 @@ Pause briefly after the second hit to get a different ending. Press **Combos** i
 
 Big moves:
 
-- **Charged punch:** hold Punch, then let go. The longer you hold, the harder it hits, and it turns gold at full power. Tapping never triggers it. With a weapon, it charges that weapon's big ending instead. Jump, Kick or Dodge cancels it.
+- **Daisy cutter:** hold Punch, then let go. A dash straight through everyone that tosses them up spinning. Then the Captain claps and they go off like a firework.
+- **Skybreaker uppercut:** hold Down and Punch, then let go. A flying uppercut that throws the enemy up. Keep tapping Punch to bounce them with more flying uppercuts. Hold away and press Kick to end it with a **Reverse roundhouse**, a jumping, spinning kick that sends them flying across the room and into the wall.
+- **Charged punch:** hold toward the enemy and Punch, then let go.
+- The longer you hold any of these, the harder it hits. Gold means full power. Jump, Kick or Dodge cancels it. With a weapon, holding Punch charges that weapon's big ending.
 - **Crescent moon kick:** hold Kick. A backflip that throws the enemy up for an air combo.
 - **Air combo:** land an Uppercut or Handspring kick and keep attacking. After any big upward hit you can also press jump to follow the enemy.
 - **Bicycle kick:** hold toward the enemy and kick. The Captain flies forward, pedalling kicks.

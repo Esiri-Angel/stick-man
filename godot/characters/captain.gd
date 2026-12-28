@@ -70,6 +70,12 @@ var _held_for: Dictionary[StringName, float] = {&"punch": -1.0, &"kick": -1.0}
 ## Building up a charged punch: the strike it will become, and how long so far.
 var _charge_move: StringName = &""
 var _charge := 0.0
+## After Skybreaker, every tap of punch is another flying uppercut until the enemy lands.
+var _bouncing := false
+## Where the stick pointed when the queued button was pressed.
+var _queued_stick := 0.0
+## Everyone the Daisy cutter dashed through, waiting for the clap.
+var _cut: Array[Node2D] = []
 var _wanted: Dictionary[StringName, bool] = {}
 var _clock := 0.0
 var _queued: StringName = &""
@@ -209,6 +215,8 @@ func _tick_timers(delta: float) -> void:
 	_flip_time -= delta
 	_chase_time -= delta
 	_wall_lock -= delta
+	if _bouncing and not move and not _airborne_foe(400.0):
+		_bouncing = false
 	_brake_time -= delta
 	_jump_buffer -= delta
 	_ghost_wait -= delta
@@ -429,9 +437,44 @@ func _tick_holds(delta: float) -> void:
 		if button == &"kick":
 			_start_move(&"crescent_moon", false)
 		else:
-			_charge = 0.0
-			_charge_move = _combos[&"punch"].quick[-1] if armed() else &"charged_punch"
-			figure.play(_charge_move, 0.12, true)
+			var key: StringName = &"charged_punch" if _aim() == "_front" else &"daisy_cutter"
+			_start_charge(_combos[&"punch"].quick[-1] if armed() else key)
+
+
+func _start_charge(key: StringName) -> void:
+	_held_for[&"punch"] = -1.0
+	_dodge_time = 0.0
+	_combo = &""
+	_charge = 0.0
+	_charge_move = key
+	figure.play(key, 0.12, true)
+
+
+## Punch while holding down, and what follows it while the enemy is still being bounced:
+## punch bounces them again, away and kick sends them flying.
+func _special_attack(button: StringName, stick := _direction()) -> bool:
+	var bounced := _airborne_foe(260.0) if _bouncing else null
+	if button == &"kick" and bounced:
+		var gap := bounced.global_position.x - global_position.x
+		var side := signf(gap) if absf(gap) > 4.0 else facing
+		if stick * side > -0.3:
+			return false
+		facing = side
+		_bouncing = false
+		_air_used = true
+		_combo = &""
+		_start_move(&"send_off", false)
+		return true
+	if button != &"punch":
+		return false
+	if bounced:
+		_combo = &""
+		_start_move(&"sky_uppercut", false)
+		return true
+	if Input.is_action_pressed(&"down") and is_on_floor():
+		_start_charge(&"skybreaker")
+		return true
+	return false
 
 
 func _tick_charge(delta: float) -> void:
@@ -445,7 +488,7 @@ func _tick_charge(delta: float) -> void:
 		Effects.ring(global_position - Vector2(0, 34), 52.0, 0.3, GOLD)
 	if not is_on_floor() or _jump_buffer > 0.0 or _wanted.has(&"kick"):
 		_stop_charge()
-	elif not Input.is_action_pressed(&"punch"):
+	elif _charge > 0.1 and not Input.is_action_pressed(&"punch"):
 		_release_charge()
 
 
@@ -456,10 +499,13 @@ func _release_charge() -> void:
 	_stop_charge()
 	var data := Weapons.find(key)
 	var damage: float = data.damage * (weapon.damage if Weapons.MOVES.has(key) else 1.0) * (1.0 + 1.2 * power)
-	var extra := {damage = damage, push = data.push * (1.0 + 0.6 * power), blast = true, power = power}
+	var extra := {damage = damage, push = data.push * (1.0 + 0.6 * power), power = power}
 	if Weapons.MOVES.has(key):
 		extra.name = "Charged " + data.name
-	elif power >= 1.0:
+		extra.blast = true
+	elif key == &"skybreaker":
+		extra.merge({up = data.up + 70.0 * power, leap = data.leap + 50.0 * power})
+	elif key == &"charged_punch" and power >= 1.0:
 		extra.merge({finisher = true, name = "Full charged punch"})
 	_start_move(key, false, false, extra)
 
@@ -473,7 +519,10 @@ func _stop_charge() -> void:
 func _attack(button: StringName) -> void:
 	if move:
 		_queued = button
+		_queued_stick = _direction()
 	elif air_move:
+		return
+	elif _special_attack(button):
 		return
 	elif not is_on_floor():
 		_attack_in_air(button)
@@ -488,6 +537,8 @@ func _attack(button: StringName) -> void:
 
 ## The button that was pressed during a move plays now.
 func _follow_up(button: StringName, after: StringName, launched: bool) -> void:
+	if _special_attack(button, _queued_stick):
+		return
 	var was_air: bool = _data.get("air", false) or after == &"wall_kick"
 	# Weapon combos stay on the ground until their big ending. Jump still follows the enemy up.
 	var stays: bool = armed() and (button == &"punch" or _combo in [&"mix", &"mix_kick"]) and _combo != &"" and _combo_step + 1 < _combos[_combo][_combo_route].size()
@@ -623,6 +674,7 @@ func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {
 	_data.merge(extra, true)
 	_power_used = false
 	_first_hits.clear()
+	_cut.clear()
 	var data := _data
 	var stick := _direction()
 	var chased: Node2D = _airborne_foe() if data.get("air", false) else null
@@ -641,6 +693,8 @@ func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {
 		_mark = null
 	if chased:
 		_mark = chased
+	if data.has("through"):
+		_mark = null
 	if data.get("heavy", false) or from_dodge:
 		_ghost(TEAL, 0.42, 0.18)
 	figure.play(move, figure.marker(move, &"windup"), true)
@@ -657,6 +711,12 @@ func _tick_move(delta: float) -> void:
 	move_time += delta
 	var striking := move_time >= hit - 0.04 and move_time < hit_end
 	velocity.x = facing * float(data.step) if striking else velocity.x * pow(0.8, delta * 60.0)
+	if data.has("through"):
+		var dashing := move_time > hit - 0.03 and move_time < hit + 0.24
+		velocity.x = facing * float(data.through) if dashing else velocity.x * pow(0.7, delta * 60.0)
+		if dashing:
+			_ghost_trail(GOLD, 0.5, 0.22)
+			Effects.petals(global_position - Vector2(facing * 8.0, randf_range(8, 52)), -facing)
 	if data.get("flies", false) and not _mark and striking:
 		_mark = _nearest_foe(global_position.x + facing * 45.0, 45.0)
 	if is_instance_valid(_mark) and move_time <= hit_end:
@@ -666,9 +726,18 @@ func _tick_move(delta: float) -> void:
 		velocity.x = facing * clampf(gap / maxf(0.03, next - move_time), -130.0, 460.0)
 	if data.get("air", false):
 		if is_instance_valid(_mark) and move_time <= last_hit:
-			# Fly level with the enemy.
-			velocity.y = clampf((_mark.global_position.y + 6.0 - global_position.y) / maxf(0.03, _next_hit() - move_time), -900.0, 900.0)
+			# Fly level with the enemy. A flying uppercut dips below them first.
+			var below := 6.0
+			var goal := _next_hit()
+			if data.has("rise") and move_time < figure.marker(move, &"windup"):
+				below = 34.0
+				goal = figure.marker(move, &"windup")
+			velocity.y = clampf((_mark.global_position.y + below - global_position.y) / maxf(0.03, goal - move_time), -900.0, 900.0)
 			velocity.x = clampf(velocity.x * 1.6, -760.0, 760.0)
+		elif data.has("rise"):
+			if not _leapt:
+				_leapt = true
+				velocity.y = -float(data.rise)
 		elif data.has("dive"):
 			velocity.y = maxf(velocity.y, float(data.dive))
 		elif velocity.y < -60.0 or velocity.y > 200.0:
@@ -742,8 +811,12 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			var power: float = data.get("power", 0.0)
 			Effects.wave(global_position + Vector2(facing * 26.0, -38), facing, GOLD if power >= 1.0 else TEAL, 18.0 + 28.0 * power)
 			Effects.kick_dust(global_position, -facing, 4 + int(8.0 * power))
+		if data.get("clap", false) and number == _hit_times.size() - 1:
+			_clap(data)
 		if data.get("moon", false):
 			Effects.moon(global_position + Vector2(facing * 14.0, -44), facing)
+	if data.get("clap", false) and number == _hit_times.size() - 1:
+		return
 	if number < _hit_times.size() - 1:
 		data = data.merged(data.small, true)
 	_strike_foes(data)
@@ -810,12 +883,37 @@ func _strike_foes(data: Dictionary) -> void:
 		if data.get("pull", false) and forward > 47.0:
 			push = -push
 		var slam: float = data.get("slam", 0.0)
-		_strike(foe, roundi(damage), away * push, -slam if slam > 0.0 else data.get("up", 0), data.get("heavy", false), data.get("knock", false), data.get("finisher", false), data.get("head", false), away)
+		var up: float = data.get("up", 0)
+		if data.has("rise"):
+			# Weaker bounces near the top keep the enemy on the screen.
+			up = 330.0 if foe.global_position.y > -70.0 else (260.0 if foe.global_position.y > -118.0 else 190.0)
+		_strike(foe, roundi(damage), away * push, -slam if slam > 0.0 else up, data.get("heavy", false), data.get("knock", false), data.get("finisher", false), data.get("head", false), away)
+		if data.get("bounces", false):
+			_bouncing = true
+			_air_step = -1
+			_air_used = false
+		if data.get("hurls", false):
+			foe.hurl()
+		if data.has("through"):
+			_cut.append(foe)
+			foe.twirl(1.4)
 		if data.limb.begins_with("blade"):
 			if tip:
 				Effects.number(foe.global_position - Vector2(0, 90), "TIP HIT", weapon.colour)
 			_weapon_power(foe, away, data.get("heavy", false))
 			_first_hits.append(foe)
+
+
+## Hands together: everyone the dash went through goes off like a firework.
+func _clap(data: Dictionary) -> void:
+	var power: float = data.get("power", 0.0)
+	Effects.ring(global_position + Vector2(facing * 14.0, -42), 34.0, 0.25, GOLD)
+	Effects.sound(&"slash")
+	for foe in _cut:
+		if is_instance_valid(foe) and foe.is_inside_tree():
+			var away := signf(foe.global_position.x - global_position.x)
+			Effects.firework(foe.global_position - Vector2(0, 34), power)
+			_strike(foe, roundi(data.damage), away * float(data.push), data.up, true, true, true, false, away)
 
 
 ## What the special weapons do when they land.

@@ -12,6 +12,7 @@ var _speed := 0
 var _hits := 0
 var _hit_time := 0.0
 var _trail: PackedStringArray = []
+var _repeat := 1
 var _trail_time := 0.0
 var _tip_time := 0.0
 
@@ -84,6 +85,14 @@ func _physics_process(delta: float) -> void:
 func _on_move_started(title: String) -> void:
 	if _trail_time <= 0.0:
 		_trail.clear()
+	# The same move again and again shows as one name with a number.
+	var last := _trail[-1] if not _trail.is_empty() else ""
+	if last == title or last.begins_with(title + " ×"):
+		_repeat += 1
+		_trail[-1] = "%s ×%d" % [title, _repeat]
+		_trail_time = 1.6
+		return
+	_repeat = 1
 	_trail.append(title)
 	if _trail.size() > 6:
 		_trail.remove_at(0)
@@ -123,7 +132,9 @@ func _combo_list() -> String:
 			lines.append("[color=#c084fc]   pause after 2[/color]  %s" % _names(combos[key].slow.slice(2)))
 	lines.append("[color=#ffd76a]In the air (punch)[/color]  %s" % _names(air[&"punch"]))
 	lines.append("[color=#ffd76a]In the air (kick)[/color]  %s" % _names(air[&"kick"]))
-	lines.append("[color=#ff9d5c]Hold Punch[/color]  %s   [color=#ff9d5c]Hold Kick[/color]  %s   [color=#ffd76a]Air combo:[/color] launch, then keep hitting.   [color=#ffd76a]Wall:[/color] Jump or Kick off it." % ["Charged " + _names([combos[&"punch"].quick[-1]]) if captain.armed() else "Charged punch", _names([&"crescent_moon"])])
+	var held := "Charged " + _names([combos[&"punch"].quick[-1]]) if captain.armed() else _names([&"daisy_cutter"]) + "   [color=#ff9d5c]Toward + hold Punch[/color]  " + _names([&"charged_punch"])
+	lines.append("[color=#ff9d5c]Hold Punch[/color]  %s   [color=#ff9d5c]Hold Kick[/color]  %s   [color=#ffd76a]Wall:[/color] Jump or Kick off it." % [held, _names([&"crescent_moon"])])
+	lines.append("[color=#ff9d5c]Down + hold Punch[/color]  %s, then tap Punch to bounce them. [color=#ff9d5c]Away + Kick[/color] sends them flying." % _names([&"skybreaker"]))
 	return "\n".join(lines)
 
 

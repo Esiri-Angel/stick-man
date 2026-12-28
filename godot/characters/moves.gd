@@ -16,6 +16,9 @@ class_name Moves
 ## slam: drives the enemy down into the ground
 ## flies: keeps gliding forward until it reaches someone
 ## blast: a shockwave leaves the fist      moon: a glowing crescent follows the foot
+## through: dashes this fast, straight past the enemy      clap: the last hit goes off on everyone the dash touched
+## bounces: tapping punch keeps the enemy up      rise: swoops up from below the enemy
+## hurls: the enemy flies far and crashes if a wall is in the way
 ## small: what the earlier hits do; only the last one uses the full numbers
 const LIST: Dictionary[StringName, Dictionary] = {
 	&"jab": {name = "Jab", damage = 8, push = 90, reach = 38, step = 68, limb = &"hand_f", head = true},
@@ -70,6 +73,16 @@ const LIST: Dictionary[StringName, Dictionary] = {
 	},
 	# Only when you hold the button.
 	&"charged_punch": {name = "Charged punch", damage = 24, push = 400, reach = 62, step = 330, limb = &"hand_f", up = 200, high = 80, heavy = true, hits_down = true, blast = true},
+	## Dashes through everyone, then a clap sets off the fireworks.
+	&"daisy_cutter": {
+		name = "Daisy cutter", damage = 30, push = 40, reach = 44, step = 0, limb = &"hand_f", up = 430, high = 100, heavy = true, hits_down = true,
+		through = 660, clap = true, limbs = [&"hand_f", &"hand_f"], small = {damage = 10, push = 0, up = 400},
+	},
+	&"skybreaker": {name = "Skybreaker uppercut", damage = 22, push = 20, reach = 54, step = 110, limb = &"hand_f", up = 520, high = 90, heavy = true, launch = true, head = true, leap = 430, float = 0.8, bounces = true},
+	## Follows Skybreaker for as long as you keep tapping punch.
+	&"sky_uppercut": {name = "Sky uppercut", damage = 9, push = 15, reach = 50, step = 30, limb = &"hand_f", up = 330, high = 80, head = true, air = true, float = 0.6, rise = 270, bounces = true},
+	## Ends the bouncing: a jumping reverse roundhouse that sends the enemy across the room.
+	&"send_off": {name = "Reverse roundhouse", damage = 34, push = 880, reach = 58, step = 40, limb = &"ankle_b", up = 90, high = 80, heavy = true, finisher = true, air = true, float = 0.25, hurls = true},
 	&"crescent_moon": {name = "Crescent moon kick", damage = 26, push = 60, reach = 62, step = 90, limb = &"ankle_f", up = 540, high = 95, heavy = true, launch = true, head = true, leap = 330, float = 0.75, moon = true},
 	# Air combo moves.
 	&"air_fist": {name = "Air fist", damage = 9, push = 45, reach = 46, step = 40, limb = &"hand_f", up = 190, high = 70, air = true, float = 0.3},
