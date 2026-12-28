@@ -72,7 +72,7 @@ var _held_for: Dictionary[StringName, float] = {&"punch": -1.0, &"kick": -1.0}
 ## Building up a charged punch: the strike it will become, and how long so far.
 var _charge_move: StringName = &""
 var _charge := 0.0
-## After Skybreaker, every tap of punch is another flying uppercut until the enemy lands.
+## True after Skybreaker until the enemy lands.
 var _bouncing := false
 ## How many teleport strikes have been done in a row.
 var _vanish_step := 0
@@ -476,8 +476,8 @@ func _start_charge(key: StringName) -> void:
 
 
 ## Punch while holding down, and what can follow a launch. "launched" means the last move just threw them up.
-## Away and punch teleports to them, away and kick sends them flying after the uppercut,
-## and plain punch bounces them again after the uppercut.
+## Away and punch teleports to them, away and kick sends them flying after the uppercut.
+## Plain punch and kick carry on with the normal air combo.
 func _special_attack(button: StringName, stick := _direction(), launched := false) -> bool:
 	var chain := _vanish_step > 0
 	var foe := _airborne_foe(420.0 if _bouncing or chain else 150.0)
@@ -496,10 +496,6 @@ func _special_attack(button: StringName, stick := _direction(), launched := fals
 		if away and button == &"punch" and (_bouncing or chain or (not armed() and (launched or not is_on_floor()))):
 			_combo = &""
 			_vanish(foe)
-			return true
-		if button == &"punch" and _bouncing:
-			_combo = &""
-			_start_move(&"sky_uppercut", false)
 			return true
 	if button == &"punch" and Input.is_action_pressed(&"down") and is_on_floor():
 		_start_charge(&"skybreaker")
@@ -802,18 +798,9 @@ func _tick_move(delta: float) -> void:
 			velocity = Vector2.ZERO
 	elif data.get("air", false):
 		if is_instance_valid(_mark) and move_time <= last_hit:
-			# Fly level with the enemy. A flying uppercut dips below them first.
-			var below := 6.0
-			var goal := _next_hit()
-			if data.has("rise") and move_time < figure.marker(move, &"windup"):
-				below = 34.0
-				goal = figure.marker(move, &"windup")
-			velocity.y = clampf((_mark.global_position.y + below - global_position.y) / maxf(0.03, goal - move_time), -900.0, 900.0)
+			# Fly level with the enemy.
+			velocity.y = clampf((_mark.global_position.y + 6.0 - global_position.y) / maxf(0.03, _next_hit() - move_time), -900.0, 900.0)
 			velocity.x = clampf(velocity.x * 1.6, -760.0, 760.0)
-		elif data.has("rise"):
-			if not _leapt:
-				_leapt = true
-				velocity.y = -float(data.rise)
 		elif data.has("dive"):
 			velocity.y = maxf(velocity.y, float(data.dive))
 		elif velocity.y < -60.0 or velocity.y > 200.0:
@@ -966,9 +953,6 @@ func _strike_foes(data: Dictionary) -> void:
 			push = -push
 		var slam: float = data.get("slam", 0.0)
 		var up: float = data.get("up", 0)
-		if data.has("rise"):
-			# Weaker bounces near the top keep the enemy on the screen.
-			up = 330.0 if foe.global_position.y > -70.0 else (260.0 if foe.global_position.y > -118.0 else 190.0)
 		_strike(foe, roundi(damage), away * push, -slam if slam > 0.0 else up, data.get("heavy", false), data.get("knock", false), data.get("finisher", false), data.get("head", false), away)
 		if data.get("bounces", false):
 			_bouncing = true

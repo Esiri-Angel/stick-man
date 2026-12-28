@@ -17,7 +17,7 @@ class_name Moves
 ## flies: keeps gliding forward until it reaches someone
 ## blast: a shockwave leaves the fist      moon: a glowing crescent follows the foot
 ## through: dashes this fast, straight past the enemy      clap: the last hit goes off on everyone the dash touched
-## bounces: tapping punch keeps the enemy up      rise: swoops up from below the enemy
+## bounces: opens the follow-ups with away and punch or kick
 ## hurls: the enemy flies far and crashes if a wall is in the way
 ## palm: fires a giant hand that hits everyone in line      later: has to be learned first, see Captain.learn()
 ## blink: teleports next to the enemy first
@@ -83,8 +83,6 @@ const LIST: Dictionary[StringName, Dictionary] = {
 		through = 660, clap = true, limbs = [&"hand_f", &"hand_f"], small = {damage = 10, push = 0, up = 400},
 	},
 	&"skybreaker": {name = "Skybreaker uppercut", damage = 22, push = 20, reach = 54, step = 110, limb = &"hand_f", up = 520, high = 90, heavy = true, launch = true, head = true, leap = 430, float = 0.8, bounces = true},
-	## Follows Skybreaker for as long as you keep tapping punch.
-	&"sky_uppercut": {name = "Sky uppercut", damage = 9, push = 15, reach = 50, step = 30, limb = &"hand_f", up = 330, high = 80, head = true, air = true, float = 0.6, rise = 270, bounces = true},
 	## Ends the bouncing: a jumping reverse roundhouse that sends the enemy across the room.
 	&"send_off": {name = "Reverse roundhouse", damage = 34, push = 880, reach = 58, step = 40, limb = &"ankle_b", up = 90, high = 80, heavy = true, finisher = true, air = true, float = 0.25, hurls = true},
 	&"crescent_moon": {name = "Crescent moon kick", damage = 26, push = 60, reach = 62, step = 90, limb = &"ankle_f", up = 540, high = 95, heavy = true, launch = true, head = true, leap = 330, float = 0.75, moon = true},
