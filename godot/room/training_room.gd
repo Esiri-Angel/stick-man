@@ -134,16 +134,17 @@ func _combo_list() -> String:
 		if combos[key].slow != combos[key].quick and (captain.armed() or not key.begins_with("mix")):
 			lines.append("[color=#c084fc]   pause after 2[/color]  %s" % _names(combos[key].slow.slice(2)))
 	lines.append("[color=#ffd76a]In the air (punch)[/color]  %s" % _names(air[&"punch"]))
-	lines.append("[color=#ffd76a]In the air (kick)[/color]  %s" % _names(air[&"kick"]))
+	lines[-1] += "   [color=#ffd76a](kick)[/color]  %s" % _names(air[&"kick"])
 	var hold := func(way: String, key: StringName) -> String:
 		var next := Captain.second_of(key, captain.knows(&"giant_palm"))
 		return "[color=#ff9d5c]%s[/color]  %s" % [way, _names([key])] + ("  [color=#e29bff]tap again[/color] " + _names([next]) if next else "")
-	var held := "Charged " + _names([combos[&"punch"].quick[-1]]) if captain.armed() else _names([&"daisy_cutter"])
-	lines.append("[color=#ff9d5c]Hold Punch[/color]  %s   [color=#ff9d5c]Hold Kick[/color]  %s   [color=#ffd76a]Wall:[/color] Jump or Kick off it." % [held, _names([&"crescent_moon"])])
-	if not captain.armed():
-		lines.append(hold.call("Toward + hold Punch", &"cloudburst") + "   " + hold.call("Away + hold Punch", &"home_run"))
-	lines.append(hold.call("Down + hold Punch", &"skybreaker"))
-	lines.append("[color=#7ef9e5]After the uppercut:[/color] the air combo, [color=#7ef9e5]Away + Punch[/color] to teleport, or [color=#7ef9e5]Away + Kick[/color] to send them flying.")
+	if captain.armed():
+		lines.append("[color=#ff9d5c]Hold Punch[/color]  Charged %s   [color=#ff9d5c]Hold Kick[/color]  %s" % [_names([combos[&"punch"].quick[-1]]), _names([&"crescent_moon"])])
+		lines.append(hold.call("Down + hold Punch", &"skybreaker"))
+	else:
+		for row: Array in [["Hold", &"daisy_cutter", &"golden_goal"], ["Toward + hold", &"cloudburst", &"dragon_kick"], ["Down + hold", &"skybreaker", &"hailstorm"], ["Away + hold", &"home_run", &"rain_typhoon"]]:
+			lines.append(hold.call(row[0] + " Punch", row[1]) + "   " + hold.call(row[0] + " Kick", row[2]))
+	lines.append("[color=#7ef9e5]In the air fight:[/color] [color=#7ef9e5]Away + Punch or Kick[/color] to teleport, [color=#7ef9e5]Toward + Kick[/color] for the roundhouse.   [color=#ffd76a]Wall:[/color] Jump or Kick off it.")
 	return "\n".join(lines)
 
 

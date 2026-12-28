@@ -390,6 +390,15 @@ func twinkle(at: Vector2, way: float, text: String) -> void:
 	_numbers.append({at = at + Vector2(-way * 95.0, 66), text = text, colour = Color("ffd76a"), life = 1.7, size = 22, wide = 200})
 
 
+## The enemy is in the net.
+func goal(at: Vector2, way: float) -> void:
+	sound(&"cheer")
+	ring(at + Vector2(way * 12.0, 40), 70.0, 0.4, Color("ffd76a"))
+	_numbers.append({at = at + Vector2(-way * 40.0, -14), text = "GOOOAL!", colour = Color("ffd76a"), life = 1.5, size = 24, wide = 200})
+	for i in 26:
+		_bits.append({at = at + Vector2(randf_range(-50, 50), randf_range(-6, 30)), speed = Vector2(randf_range(-150, 150), randf_range(-260, -40)), life = 0.8, full = 0.8, colour = [Color("ffd76a"), Color("5eead4"), Color("ff7ab8"), Color.WHITE][i % 4], size = randf_range(1.6, 3.0), line = false})
+
+
 ## Speed lines behind someone flying fast.
 func streak(at: Vector2, speed: Vector2) -> void:
 	_bits.append({at = at, speed = speed * 0.5, life = 0.2, full = 0.2, colour = Color("e9e4ff"), size = 1.6, line = true})

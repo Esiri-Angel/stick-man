@@ -22,17 +22,22 @@ Big moves:
 
 - **Daisy cutter:** hold Punch, then let go. A dash straight through everyone that tosses them up spinning. Then the Captain claps and they go off like a firework.
 - **Skyline home run:** hold away from the enemy and Punch, then let go. A bat of light, a big swing, and the enemy flies off until they are a twinkle in the sky. In the training room the dummy drops back down.
-- **Skybreaker uppercut:** hold Down and Punch, then let go. A flying uppercut that throws the enemy up. Then tap Punch for the normal air combo. Hold away and press Kick to end it with a **Reverse roundhouse**, a jumping, spinning kick that sends them flying across the room and into the wall.
-- **Vanish strikes:** in the air next to a flying enemy, hold away and tap Punch. The Captain teleports ahead of them and hits them again, up to seven times. The eighth is a slam into the ground. It works after the Skybreaker uppercut and in any bare-hand air fight.
+- **Skybreaker uppercut:** hold Down and Punch, then let go. A flying uppercut that throws the enemy up. Then tap Punch for the normal air combo. Hold toward the enemy and press Kick to end it with a **Reverse roundhouse**, a jumping, spinning kick that sends them flying across the room and into the wall.
+- **Vanish strikes:** in the air next to a flying enemy, hold away and tap Punch or Kick. The Captain teleports ahead of them and hits them again, up to seven times. The eighth is a slam into the ground. Punches and kicks can be mixed. Keep the stick held to carry on, or let go and push toward the enemy with Kick to finish with the roundhouse. It works after the Skybreaker uppercut and in any bare-hand air fight.
 - **Cloudburst fists:** hold toward the enemy and Punch, then let go. Fourteen fast punches, a glowing hand, and one last hit. At full power it sends the enemy out of sight.
-- **Second powers:** let go of a hold and quickly press Punch again. The glow turns purple and he charges something else with the energy he already has:
+- **Second powers:** let go of a hold and quickly press the same button again. The glow turns purple and he charges something else with the energy he already has:
   - after Cloudburst fists, the **Rainbreaker palm**. A giant hand of light flies across the room and hits everyone in its way. The Captain learns it later in the game: the story calls `captain.learn(&"giant_palm")`. Until then it is a charged punch. In the training room, the Palm button locks and unlocks it.
   - after the Skybreaker uppercut, the **Ground bomb**. He punches the ground and everyone round him goes up.
   - after the Skyline home run, the **One drop punch**. A palm on the belly, a quiet moment, and a very short punch.
+  - after the kicks below, the move after "then".
   - The pairs are in `SECOND` in `characters/moves.gd`.
+- **Rain dragon kick:** hold toward the enemy and Kick. A dragon of light coils round him, then carries the enemy across the room. Then **Triple crescent**: three spinning kicks and the Crescent moon kick, which throws the enemy up for an air combo.
+- **Hailstorm kicks:** hold Down and Kick. Flat in the air, 4, 7 or 10 fast kicks depending on the charge, then both feet. Then **Thunder stomp**: three stomps that blow up the ground.
+- **Rooftop typhoon:** hold away from the enemy and Kick. He spins inside a tornado, pulls in everyone on both sides and throws them out. Then **Puddle samba**: both feet, spinning kicks on one hand, and a rising punch that throws the enemy up.
+- **Golden goal:** hold Kick. He juggles the enemy like a football with foot, knee and head, and volleys them into a net. Then **Boomerang boot**: his shoe flies off, hits everyone on the way out and back, and lands on his foot again.
 - While he charges, he powers up. The pictures for that are in `room/power_up.gd`.
-- The longer you hold any of these, the harder it hits. Blue means full power, or purple for a second power. Jump, Kick or Dodge cancels it. With a weapon, holding Punch charges that weapon's big ending.
-- **Crescent moon kick:** hold Kick. A backflip that throws the enemy up for an air combo.
+- The longer you hold any of these, the harder it hits. Blue means full power, or purple for a second power. Jump, Dodge or the other attack button cancels it. With a weapon, holding Punch charges that weapon's big ending and holding Kick does the Crescent moon kick.
+- **Crescent moon kick:** hold Kick with a weapon in hand. A backflip that throws the enemy up for an air combo.
 - **Air combo:** land an Uppercut or Handspring kick and keep attacking. After any big upward hit you can also press jump to follow the enemy.
 - **Bicycle kick:** hold toward the enemy and kick. The Captain flies forward, pedalling kicks.
 - **Backflip kick:** kick while jumping up, or press kick 6 times in a row.

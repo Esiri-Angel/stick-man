@@ -188,6 +188,14 @@ func fling(speed: Vector2) -> void:
 	_start_fall(speed.x)
 
 
+## Stopped by the net of a goal.
+func caught() -> void:
+	_hurled = false
+	_flung = false
+	_pull = 1.0
+	velocity = Vector2(-signf(velocity.x) * 35.0, -90.0)
+
+
 ## Where the enemy will be this many seconds from now.
 func path_ahead(seconds: float) -> Vector2:
 	if is_frozen() or state != State.AIR:

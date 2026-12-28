@@ -3,7 +3,15 @@ class_name Moves
 ## The timing (when it hits, when the next move may start) is in the animation markers.
 
 ## Let go of a charged move, quickly press again, and he charges the second one instead.
-const SECOND: Dictionary[StringName, StringName] = {&"cloudburst": &"giant_palm", &"skybreaker": &"ground_bomb", &"home_run": &"one_drop"}
+const SECOND: Dictionary[StringName, StringName] = {&"cloudburst": &"giant_palm", &"skybreaker": &"ground_bomb", &"home_run": &"one_drop",
+	&"dragon_kick": &"triple_crescent", &"golden_goal": &"boomerang_boot", &"rain_typhoon": &"puddle_samba", &"rain_typhoon_7": &"puddle_samba",
+	&"hailstorm": &"thunder_stomp", &"hailstorm_7": &"thunder_stomp", &"hailstorm_10": &"thunder_stomp",
+}
+## A longer charge gives more kicks: from this much power on, use this version of the move.
+const LONGER: Dictionary[StringName, Array] = {
+	&"hailstorm": [[1.0, &"hailstorm_10"], [0.55, &"hailstorm_7"]],
+	&"rain_typhoon": [[1.0, &"rain_typhoon_7"]],
+}
 
 ## damage: health taken      push: how far back the enemy goes
 ## reach: how close the enemy must be      step: speed forward during the strike
@@ -29,6 +37,10 @@ const SECOND: Dictionary[StringName, StringName] = {&"cloudburst": &"giant_palm"
 ## charge: the animation while the button is held (0.9 seconds of build-up, then a loop)
 ## fists: fists of light fly out with the punches      bomb: an explosion on the ground, on both sides
 ## eyes: he keeps facing the enemy even when the stick points away
+## button: the button that charges it, punch if not given      glow: where the energy gathers
+## ups: how high each hit throws the enemy, one number per hit
+## recoil: pushes him back off the enemy after the last hit      wind: a tornado, on both sides
+## dragon, stomps, goal, boot: their own pictures and rules, see captain.gd
 ## small: what the earlier hits do; only the last one uses the full numbers
 const LIST: Dictionary[StringName, Dictionary] = {
 	&"jab": {name = "Jab", damage = 8, push = 90, reach = 38, step = 68, limb = &"hand_f", head = true},
@@ -109,14 +121,47 @@ const LIST: Dictionary[StringName, Dictionary] = {
 	## Ends the bouncing: a jumping reverse roundhouse that sends the enemy across the room.
 	&"send_off": {name = "Reverse roundhouse", damage = 34, push = 880, reach = 58, step = 40, limb = &"ankle_b", up = 90, high = 80, heavy = true, finisher = true, air = true, float = 0.25, hurls = true},
 	&"crescent_moon": {name = "Crescent moon kick", damage = 26, push = 60, reach = 62, step = 90, limb = &"ankle_f", up = 540, high = 95, heavy = true, launch = true, head = true, leap = 330, float = 0.75, moon = true},
+	# The big kicks. Hold kick, with or without a direction.
+	&"dragon_kick": {name = "Rain dragon kick", damage = 48, push = 620, reach = 62, step = 60, rush = 1000, seek = 240, limb = &"ankle_f", up = 130, high = 80, heavy = true, finisher = true, hits_down = true, hurls = true, dragon = true, button = &"kick", glow = [&"ankle_f"], charge = &"dragon_charge"},
+	&"triple_crescent": {
+		name = "Triple crescent", damage = 32, push = 60, reach = 64, step = 40, rush = 900, seek = 190, limb = &"ankle_f", up = 580, high = 100, heavy = true, launch = true, head = true, leap = 330, float = 0.75, moon = true, button = &"kick", glow = [&"ankle_f"], charge = &"spin_charge",
+		limbs = [&"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f"], small = {damage = 5, push = 20, up = 0, heavy = false},
+	},
+	&"hailstorm": {name = "Hailstorm kicks", damage = 24, push = 300, reach = 58, step = 0, rush = 900, seek = 190, limb = &"ankle_f", up = 330, high = 90, heavy = true, finisher = true, hits_down = true, button = &"kick", glow = [&"ankle_f", &"ankle_b"], recoil = 190, charge = &"hail_charge", limbs = [&"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f"], small = {damage = 2, push = 12, up = 0, heavy = false, finisher = false, hits_down = false}},
+	&"hailstorm_7": {name = "Hailstorm kicks", damage = 24, push = 300, reach = 58, step = 0, rush = 900, seek = 190, limb = &"ankle_f", up = 330, high = 90, heavy = true, finisher = true, hits_down = true, button = &"kick", glow = [&"ankle_f", &"ankle_b"], recoil = 190, charge = &"hail_charge", limbs = [&"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_f"], small = {damage = 2, push = 12, up = 0, heavy = false, finisher = false, hits_down = false}},
+	&"hailstorm_10": {name = "Hailstorm kicks", damage = 24, push = 300, reach = 58, step = 0, rush = 900, seek = 190, limb = &"ankle_f", up = 330, high = 90, heavy = true, finisher = true, hits_down = true, button = &"kick", glow = [&"ankle_f", &"ankle_b"], recoil = 190, charge = &"hail_charge", limbs = [&"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f"], small = {damage = 2, push = 12, up = 0, heavy = false, finisher = false, hits_down = false}},
+	## Three stomps, and the ground goes off under every one.
+	&"thunder_stomp": {
+		name = "Thunder stomp", damage = 28, push = 20, reach = 58, step = 0, rush = 800, seek = 170, limb = &"ankle_f", high = 90, heavy = true, finisher = true, hits_down = true, slam = 900, stomps = true, button = &"kick", glow = [&"ankle_f"], charge = &"stomp_charge",
+		limbs = [&"ankle_f", &"ankle_f", &"ankle_f"], small = {damage = 8, push = 0, slam = 380, finisher = false},
+	},
+	## Pulls everyone in from both sides, then throws them out.
+	&"rain_typhoon": {name = "Rooftop typhoon", damage = 22, push = 620, reach = 66, rear = 66, step = 0, limb = &"ankle_f", up = 330, high = 100, heavy = true, finisher = true, hits_down = true, hurls = true, wind = true, eyes = true, button = &"kick", glow = [&"ankle_f"], charge = &"typhoon_charge", limbs = [&"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f"], small = {damage = 2, push = -80, up = 0, heavy = false, finisher = false, hurls = false, hits_down = false}},
+	&"rain_typhoon_7": {name = "Rooftop typhoon", damage = 22, push = 620, reach = 66, rear = 66, step = 0, limb = &"ankle_f", up = 330, high = 100, heavy = true, finisher = true, hits_down = true, hurls = true, wind = true, eyes = true, button = &"kick", glow = [&"ankle_f"], charge = &"typhoon_charge", limbs = [&"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f"], small = {damage = 2, push = -80, up = 0, heavy = false, finisher = false, hurls = false, hits_down = false}},
+	&"puddle_samba": {
+		name = "Puddle samba", damage = 26, push = 60, reach = 60, step = 0, rush = 900, seek = 190, limb = &"hand_f", up = 560, high = 90, heavy = true, launch = true, head = true, eyes = true, button = &"kick", glow = [&"ankle_f", &"ankle_b"], charge = &"samba_charge",
+		limbs = [&"ankle_f", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"hand_f"], small = {damage = 4, push = 14, up = 0, heavy = false},
+	},
+	## Foot, knee, head, and a volley into the net.
+	&"golden_goal": {
+		name = "Golden goal", damage = 34, push = 700, reach = 60, step = 0, rush = 900, seek = 190, limb = &"ankle_f", up = 110, high = 120, heavy = true, finisher = true, single = true, hits_down = true, hurls = true, goal = true, button = &"kick", glow = [], charge = &"goal_charge", ups = [330, 330, 360],
+		limbs = [&"ankle_f", &"knee_f", &"head", &"ankle_f"], small = {damage = 4, push = 0, up = 270, heavy = false, finisher = false, hurls = false},
+	},
+	## His shoe flies off, hits everyone on the way out and back, and lands on his foot again.
+	&"boomerang_boot": {name = "Boomerang boot", damage = 22, push = 130, reach = 40, step = 0, limb = &"ankle_f", up = 400, high = 80, heavy = true, finisher = true, boot = true, button = &"kick", glow = [&"ankle_f"], charge = &"boot_charge", small = {damage = 4}},
 	# Air combo moves.
-	## Teleport strikes, away and punch in the air: see VANISH for where each one appears.
+	## Teleport strikes, away and punch or kick in the air: see VANISH for where each one appears.
 	&"vanish_fist": {name = "Vanish strike", damage = 11, push = 20, reach = 60, step = 0, limb = &"hand_f", up = 60, air = true, float = 0.12, high = 90, blink = true},
 	&"vanish_spin": {name = "Vanish strike", damage = 11, push = 20, reach = 60, step = 0, limb = &"hand_f", up = 60, air = true, float = 0.12, high = 90, blink = true, head = true},
 	&"vanish_upper": {name = "Vanish strike", damage = 12, push = 20, reach = 60, step = 0, limb = &"hand_f", up = 60, air = true, float = 0.12, high = 90, blink = true, head = true},
 	&"vanish_hammer": {name = "Vanish strike", damage = 12, push = 20, reach = 60, step = 0, limb = &"hand_f", up = 60, air = true, float = 0.12, high = 90, blink = true, head = true},
 	&"vanish_palm": {name = "Vanish strike", damage = 13, push = 20, reach = 60, step = 0, limb = &"hand_f", up = 60, air = true, float = 0.12, high = 90, blink = true},
 	&"vanish_slam": {name = "Vanish slam", damage = 40, push = 60, reach = 60, step = 0, limb = &"hand_f", air = true, float = 0.12, high = 90, blink = true, heavy = true, finisher = true, slam = 900},
+	&"vanish_side": {name = "Vanish kick", damage = 11, push = 20, reach = 60, step = 0, limb = &"ankle_f", up = 60, air = true, float = 0.12, high = 90, blink = true},
+	&"vanish_heel": {name = "Vanish kick", damage = 11, push = 20, reach = 60, step = 0, limb = &"ankle_f", up = 60, air = true, float = 0.12, high = 90, blink = true, head = true},
+	&"vanish_flip": {name = "Vanish kick", damage = 12, push = 20, reach = 60, step = 0, limb = &"ankle_f", up = 60, air = true, float = 0.12, high = 90, blink = true, head = true},
+	&"vanish_axe": {name = "Vanish kick", damage = 12, push = 20, reach = 60, step = 0, limb = &"ankle_f", up = 60, air = true, float = 0.12, high = 90, blink = true, head = true},
+	&"vanish_meteor": {name = "Vanish meteor", damage = 40, push = 60, reach = 60, step = 0, limb = &"ankle_f", air = true, float = 0.12, high = 90, blink = true, heavy = true, finisher = true, slam = 900},
 	&"air_fist": {name = "Air fist", damage = 9, push = 45, reach = 46, step = 40, limb = &"hand_f", up = 190, high = 70, air = true, float = 0.3},
 	&"air_palm": {name = "Air palm", damage = 10, push = 45, reach = 46, step = 40, limb = &"hand_b", up = 190, high = 70, air = true, float = 0.3},
 	&"air_spin_kick": {name = "Air spin kick", damage = 11, push = 45, reach = 52, step = 40, limb = &"ankle_f", up = 200, high = 70, air = true, float = 0.3},
@@ -168,18 +213,18 @@ const COMBOS: Dictionary[StringName, Dictionary] = {
 }
 
 ## Hits in the air, one after another. You can swap between punch and kick.
-## Away and punch in the air: he vanishes, appears ahead of the flying enemy and hits them again.
+## Away and punch or kick in the air: he vanishes, appears ahead of the flying enemy and hits them again.
 ## level: how far below (+) or above (-) the enemy he appears      send: how fast the enemy flies off
-## (x is away from him; a y of 0 keeps them at a good height)
+## (x is away from him; a y of 0 keeps them at a good height)      kick: the move when kick was pressed
 const VANISH: Array[Dictionary] = [
-	{move = &"vanish_fist", level = 4.0, send = Vector2(560, 0)},
-	{move = &"vanish_spin", level = 4.0, send = Vector2(600, 0)},
-	{move = &"vanish_upper", level = 34.0, send = Vector2(200, -330)},
-	{move = &"vanish_hammer", level = -40.0, send = Vector2(330, 260)},
-	{move = &"vanish_palm", level = 4.0, send = Vector2(640, 0)},
-	{move = &"vanish_fist", level = 4.0, send = Vector2(640, 0)},
-	{move = &"vanish_upper", level = 34.0, send = Vector2(120, -350)},
-	{move = &"vanish_slam", level = -40.0, send = Vector2.ZERO},
+	{move = &"vanish_fist", kick = &"vanish_side", level = 4.0, send = Vector2(560, 0)},
+	{move = &"vanish_spin", kick = &"vanish_heel", level = 4.0, send = Vector2(600, 0)},
+	{move = &"vanish_upper", kick = &"vanish_flip", level = 34.0, send = Vector2(200, -330)},
+	{move = &"vanish_hammer", kick = &"vanish_axe", level = -40.0, send = Vector2(330, 260)},
+	{move = &"vanish_palm", kick = &"vanish_side", level = 4.0, send = Vector2(640, 0)},
+	{move = &"vanish_fist", kick = &"vanish_side", level = 4.0, send = Vector2(640, 0)},
+	{move = &"vanish_upper", kick = &"vanish_flip", level = 34.0, send = Vector2(120, -350)},
+	{move = &"vanish_slam", kick = &"vanish_meteor", level = -40.0, send = Vector2.ZERO},
 ]
 
 const AIR: Dictionary[StringName, Array] = {
