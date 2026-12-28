@@ -22,6 +22,8 @@ const BODY_FRONT := 6.0
 const HEAD_ROOM := 29.0
 ## Hold punch or kick this long for the charged punch or the crescent moon kick.
 const HOLD_TIME := 0.27
+## The flying bicycle kick needs a longer press before it stops for a charge.
+const LONG_HOLD := 0.36
 ## Holding the charge this long gives full power.
 const FULL_CHARGE := 0.9
 const GOLD := Color("ffd76a")
@@ -474,6 +476,10 @@ func _tick_holds(delta: float) -> void:
 			_held_for[button] = -1.0
 			continue
 		_held_for[button] += delta
+		if move == &"flying_bicycle" and button == &"kick" and _held_for[button] > LONG_HOLD and not armed():
+			# Still holding: he drops out of the bicycle kick to charge.
+			_end_move()
+			velocity = Vector2(0, 520)
 		if _held_for[button] < HOLD_TIME or _charge_move or _dodge_time > 0.0 or air_move or not is_on_floor():
 			continue
 		# The first quick strike of this press finishes before the big one starts.
@@ -1103,7 +1109,7 @@ func _strike_foes(data: Dictionary) -> void:
 				Effects.ring(_contact_point(foe), 46.0, 0.22, TEAL)
 		if data.get("sky", false):
 			Effects.sound(&"crack")
-			foe.to_the_sky(away, "HOME RUN!" if move == &"home_run" else "OUT OF SIGHT!")
+			foe.to_the_sky(away, "HOME RUN!" if move == &"home_run" else data.get("cheer", "OUT OF SIGHT!"), data.has("rebound"))
 		if data.get("hurls", false):
 			foe.hurl()
 		if data.has("through"):
@@ -1152,8 +1158,7 @@ func _kick_pictures(data: Dictionary, number: int) -> void:
 	var power: float = data.get("power", 0.0)
 	var colour := PowerUp.colour_at(power, _second)
 	var prey: Node2D = _mark if is_instance_valid(_mark) else null
-	if data.has("dragon"):
-		LightDragon.release(self, foot(), prey, power, colour)
+	if data.has("rebound"):
 		Effects.ring(foot(), 60.0, 0.3, colour)
 		Effects.kick_dust(global_position, -facing, 12)
 	if data.has("stomps"):
@@ -1475,9 +1480,7 @@ func _draw_front() -> void:
 		var power: float = _data.get("power", 0.0) if move else minf(1.0, _charge / FULL_CHARGE)
 		var palm := figure.figure_transform() * Stickman.solve(figure.read_pose()).hand_f
 		PowerUp.draw_orb(_front, palm, _grow, PowerUp.colour_at(power, _second), _clock)
-	if _charge_move == &"dragon_kick":
-		LightDragon.draw_coil(_front, true, minf(1.0, _charge_pose / 0.8), minf(1.0, _charge / FULL_CHARGE), PowerUp.colour_at(_charge / FULL_CHARGE), _clock)
-	elif _charge_move == &"golden_goal" or (move == &"golden_goal" and move_time < _hit_times[0]):
+	if _charge_move == &"golden_goal" or (move == &"golden_goal" and move_time < _hit_times[0]):
 		_draw_ball()
 	if move and _data.has("fists") and move_time > _hit_times[0] - 0.05 and move_time < _hit_times[-2] + 0.05:
 		PowerUp.draw_fists(_front, Vector2(facing * 8.0, -42), facing, _data.get("power", 0.0), PowerUp.colour_at(_data.get("power", 0.0)), _clock)
@@ -1511,8 +1514,6 @@ func _draw_charge() -> void:
 	var colour := PowerUp.colour_at(power, _second)
 	# For the palm the ball of light is the star, so the flames stay low.
 	PowerUp.draw_back(_glow, j, power, colour, _clock, 0.22 if _charge_move == &"giant_palm" else 1.0)
-	if _charge_move == &"dragon_kick":
-		LightDragon.draw_coil(_glow, false, minf(1.0, _charge_pose / 0.8), power, colour, _clock)
 	if _charge_move == &"giant_palm":
 		_grow = clampf((_charge_pose - (0.5 if _second else 0.0)) / 1.8, 0.05, 1.0)
 	elif Weapons.find(_charge_move).has("glow"):

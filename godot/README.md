@@ -31,7 +31,7 @@ Big moves:
   - after the Skyline home run, the **One drop punch**. A palm on the belly, a quiet moment, and a very short punch.
   - after the kicks below, the move after "then".
   - The pairs are in `SECOND` in `characters/moves.gd`.
-- **Rain dragon kick:** hold toward the enemy and Kick. A dragon of light coils round him, then carries the enemy across the room. Then **Triple crescent**: three spinning kicks and the Crescent moon kick, which throws the enemy up for an air combo.
+- **Rain dragon kick:** hold toward the enemy and Kick. Side-on with his fists up, one step in, one straight side kick. The enemy flies into the sky while the crowd cheers, bounces off something up there and crashes back down. Then **Triple crescent**: three spinning kicks and the Crescent moon kick, which throws the enemy up for an air combo.
 - **Hailstorm kicks:** hold Down and Kick. Flat in the air, 4, 7 or 10 fast kicks depending on the charge, then both feet. Then **Thunder stomp**: three stomps that blow up the ground.
 - **Rooftop typhoon:** hold away from the enemy and Kick. He spins inside a tornado, pulls in everyone on both sides and throws them out. Then **Puddle samba**: both feet, spinning kicks on one hand, and a rising punch that throws the enemy up.
 - **Golden goal:** hold Kick. He juggles the enemy like a football with foot, knee and head, and volleys them into a net. Then **Boomerang boot**: his shoe flies off, hits everyone on the way out and back, and lands on his foot again.

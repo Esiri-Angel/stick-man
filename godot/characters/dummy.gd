@@ -14,6 +14,9 @@ const FLING_PULL := 0.32
 ## Flying off into the sky takes this long, then the enemy is gone for a moment.
 const SKY_TIME := 0.85
 const SKY_GONE := 1.5
+## With a rebound: when they hit something up there, and how long the fall back takes.
+const SKY_CLANG := 0.45
+const SKY_DROP := 0.4
 const FREEZE_TIME := 2.6
 const ICE := Color("9fe3ff")
 
@@ -42,8 +45,11 @@ var _hurled := false
 var _flung := false
 var _slammed := false
 var _sky_from := Vector2.ZERO
+var _sky_star_at := Vector2.ZERO
 var _sky_way := 1.0
 var _sky_star := false
+var _sky_back := false
+var _sky_clang := false
 var _sky_cheer := ""
 ## Launched enemies hang in the air a little longer.
 var _pull := 1.0
@@ -134,13 +140,16 @@ func hurl() -> void:
 
 ## Knocked so far into the distance that only a twinkle is left.
 ## The practice dummy drops back down. In the real game this is where an enemy would be beaten.
-func to_the_sky(way: float, cheer := "HOME RUN!") -> void:
+## With rebound they hit something up there and crash back down right away.
+func to_the_sky(way: float, cheer := "HOME RUN!", rebound := false) -> void:
 	if is_frozen() or state == State.SKY:
 		return
 	_sky_from = global_position
 	_sky_way = way
 	_sky_cheer = cheer
 	_sky_star = false
+	_sky_back = rebound
+	_sky_clang = false
 	remove_from_group(&"foes")
 	_go(State.SKY)
 	figure.play(&"fly_back" if way != facing else &"fly_forward", 0.05, true)
@@ -163,6 +172,8 @@ func _fly_away(delta: float) -> void:
 		_sky_star = true
 		figure.visible = false
 		Effects.twinkle(global_position, _sky_way, _sky_cheer)
+	elif _sky_back:
+		_crash_back(_state_time - SKY_TIME - SKY_CLANG, delta)
 	elif _state_time > SKY_TIME + SKY_GONE:
 		_leave_sky()
 		global_position = Vector2(_home, -330.0)
@@ -170,6 +181,38 @@ func _fly_away(delta: float) -> void:
 		_pull = 1.0
 		_start_fall(-facing)
 	queue_redraw()
+
+
+## Out of the sky again, growing as they get closer, and down hard next to where they stood.
+func _crash_back(time: float, delta: float) -> void:
+	if time < 0.0:
+		return
+	if not _sky_clang:
+		_sky_clang = true
+		_sky_star_at = global_position
+		figure.visible = true
+		Effects.clang(global_position)
+	var t := minf(1.0, time / SKY_DROP)
+	var spot := Vector2(_sky_from.x + _sky_way * 55.0, _ground)
+	if test_move(Transform2D(0.0, Vector2(_sky_from.x, _ground - 2.0)), Vector2(_sky_way * 55.0, 0)):
+		spot.x = _sky_from.x
+	global_position = _sky_star_at.lerp(spot, t * t)
+	figure.scale = Vector2.ONE * lerpf(0.04, 1.0, t * t)
+	figure.advance(delta)
+	figure.body.rotation = -_sky_way * (1.0 - t) * 22.0
+	Effects.streak(global_position - Vector2(0, 24.0 * figure.scale.y), Vector2(-_sky_way * 200.0, 500.0))
+	get_tree().call_group(&"camera", &"watch", self, 0.3)
+	if t >= 1.0:
+		_leave_sky()
+		velocity = Vector2.ZERO
+		_pull = 1.0
+		_fell_forward = false
+		_go(State.DOWN)
+		figure.play(&"down_back", 0.0, true)
+		Effects.slam(global_position)
+		Effects.quake(global_position)
+		Effects.shake = maxf(Effects.shake, 14.0)
+		Effects.number(global_position - Vector2(0, 50), "CRASH 12", Color("ffd76a"))
 
 
 func _leave_sky() -> void:

@@ -390,6 +390,14 @@ func twinkle(at: Vector2, way: float, text: String) -> void:
 	_numbers.append({at = at + Vector2(-way * 95.0, 66), text = text, colour = Color("ffd76a"), life = 1.7, size = 22, wide = 200})
 
 
+## Someone hits something hard, far up in the sky.
+func clang(at: Vector2) -> void:
+	sound(&"crack")
+	_flares.append({at = at, angle = 0.3, length = 70.0, width = 8.0, colour = Color.WHITE, life = 0.3, full = 0.3, star = true})
+	ring(at, 26.0, 0.25, Color.WHITE)
+	number(at + Vector2(0, 22), "CLANG!", Color.WHITE)
+
+
 ## The enemy is in the net.
 func goal(at: Vector2, way: float) -> void:
 	sound(&"cheer")
