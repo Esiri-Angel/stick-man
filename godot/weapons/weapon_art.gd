@@ -6,7 +6,7 @@ class_name WeaponArt
 const DARK := Color("2c253c")
 const WOOD := Color("6b4a33")
 const LONG: Dictionary[StringName, float] = {
-	&"katana": 37.0, &"dual": 21.0, &"staff": 34.0, &"sai": 19.0, &"fans": 19.0, &"axes": 24.0, &"sickle": 21.0, &"machete": 27.0,
+	&"katana": 37.0, &"dual": 21.0, &"staff": 34.0, &"sai": 19.0, &"fans": 19.0, &"axes": 24.0, &"sickle": 21.0, &"machete": 27.0, &"bat": 36.0,
 }
 const BREEZE := Color("d9f7e8")
 const PAIRED: Array[StringName] = [&"dual", &"sai", &"fans", &"axes", &"sickle", &"machete"]
@@ -61,6 +61,8 @@ static func paint(c: CanvasItem, j: Dictionary[StringName, Vector2], weapon: Dic
 			_fan(brush, metal.darkened(0.25) if back else metal)
 		&"axes":
 			_axe(brush, metal)
+		&"bat":
+			_bat(brush, metal, clock)
 		&"machete":
 			_machete(brush, metal)
 		&"nunchaku":
@@ -120,6 +122,16 @@ static func _staff(b: Brush, metal: Color, maul: bool) -> void:
 		b.bar(Vector2(0, ends[0]), Vector2(0, ends[1]), 2.3, 2.3, metal)
 	if not b.plain:
 		b.bar(Vector2(0.7, -14), Vector2(0.7, 23), 0.4, 0.4, metal.lightened(0.2))
+
+
+## Made of light, for the home run swing.
+static func _bat(b: Brush, light: Color, clock: float) -> void:
+	b.bar(Vector2(0, -7), Vector2(0, -6), 2.6, 2.6, light)
+	b.bar(Vector2(0, -6), Vector2(0, 10), 1.5, 1.7, light)
+	b.bar(Vector2(0, 10), Vector2(0, 24), 1.7, 3.7, light)
+	b.bar(Vector2(0, 24), Vector2(0, 34), 3.7, 3.9, light)
+	if not b.plain:
+		b.bar(Vector2(0.4, 8), Vector2(0.6, 33), 0.6, 1.9 + 0.4 * sin(clock * 30.0), Color.WHITE)
 
 
 static func _machete(b: Brush, metal: Color) -> void:

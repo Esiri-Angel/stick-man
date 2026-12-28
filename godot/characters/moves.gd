@@ -21,6 +21,8 @@ class_name Moves
 ## hurls: the enemy flies far and crashes if a wall is in the way
 ## palm: fires a giant hand that hits everyone in line      later: has to be learned first, see Captain.learn()
 ## blink: teleports next to the enemy first
+## sky: knocks the enemy into the distance      single: only hits one enemy
+## rush, seek: how fast and how far he steps to reach that enemy
 ## small: what the earlier hits do; only the last one uses the full numbers
 const LIST: Dictionary[StringName, Dictionary] = {
 	&"jab": {name = "Jab", damage = 8, push = 90, reach = 38, step = 68, limb = &"hand_f", head = true},
@@ -77,6 +79,8 @@ const LIST: Dictionary[StringName, Dictionary] = {
 	&"charged_punch": {name = "Charged punch", damage = 24, push = 400, reach = 62, step = 330, limb = &"hand_f", up = 200, high = 80, heavy = true, hits_down = true, blast = true},
 	## A giant hand of light. Learned later in the game; until then this input is the charged punch.
 	&"giant_palm": {name = "Rainbreaker palm", damage = 62, push = 900, reach = 40, step = -90, limb = &"hand_f", up = 110, high = 80, heavy = true, finisher = true, hits_down = true, palm = true, later = true},
+	## A bat of light, and the enemy leaves for the sky.
+	&"home_run": {name = "Skyline home run", damage = 56, push = 60, reach = 62, step = 60, rush = 900, seek = 190, limb = &"blade_f", up = 300, high = 80, heavy = true, finisher = true, hits_down = true, sky = true, single = true},
 	## Dashes through everyone, then a clap sets off the fireworks.
 	&"daisy_cutter": {
 		name = "Daisy cutter", damage = 30, push = 40, reach = 44, step = 0, limb = &"hand_f", up = 430, high = 100, heavy = true, hits_down = true,

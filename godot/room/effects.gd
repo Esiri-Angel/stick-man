@@ -42,7 +42,7 @@ var _sounds: Dictionary[StringName, AudioStreamPlayer] = {}
 
 func _ready() -> void:
 	z_index = 100
-	for key: StringName in [&"whoosh", &"hit", &"heavy", &"jump", &"land", &"finisher", &"slash", &"spark"]:
+	for key: StringName in [&"whoosh", &"hit", &"heavy", &"jump", &"land", &"finisher", &"slash", &"spark", &"crack", &"twinkle", &"cheer"]:
 		var speaker := AudioStreamPlayer.new()
 		speaker.stream = load("res://sounds/%s.wav" % key)
 		speaker.volume_db = -4.0
@@ -367,6 +367,16 @@ func vanish(at: Vector2) -> void:
 		_bits.append({at = at + Vector2(randf_range(-8, 8), -34.0 + i * 5.0), speed = Vector2(side * randf_range(120, 420), 0), life = 0.22, full = 0.22, colour = Color.WHITE if i % 3 == 0 else Color("7ef9e5"), size = randf_range(1.4, 2.8), line = true})
 
 
+## The star left in the sky after a home run, and the crowd that saw it.
+func twinkle(at: Vector2, way: float) -> void:
+	sound(&"twinkle")
+	sound(&"cheer")
+	_flares.append({at = at, angle = PI / 2.0, length = 150.0, width = 9.0, colour = Color("fff3c4"), life = 0.6, full = 0.6, star = true})
+	_flares.append({at = at, angle = PI / 4.0, length = 60.0, width = 6.0, colour = Color.WHITE, life = 0.45, full = 0.45, star = true})
+	ring(at, 40.0, 0.4, Color("ffd76a"))
+	_numbers.append({at = at + Vector2(-way * 95.0, 66), text = "HOME RUN!", colour = Color("ffd76a"), life = 1.7, size = 22, wide = 200})
+
+
 ## Speed lines behind someone flying fast.
 func streak(at: Vector2, speed: Vector2) -> void:
 	_bits.append({at = at, speed = speed * 0.5, life = 0.2, full = 0.2, colour = Color("e9e4ff"), size = 1.6, line = true})
@@ -475,10 +485,11 @@ func _draw() -> void:
 	for number in _numbers:
 		var colour: Color = number.colour
 		colour.a = minf(1.0, number.life * 2.0)
-		var at: Vector2 = number.at - Vector2(30, 0)
+		var wide: float = number.get("wide", 60.0)
+		var at: Vector2 = number.at - Vector2(wide / 2.0, 0)
 		var size: int = number.size
-		draw_string_outline(font, at, number.text, HORIZONTAL_ALIGNMENT_CENTER, 60, size, 4, Color(0.13, 0.14, 0.17, colour.a))
-		draw_string(font, at, number.text, HORIZONTAL_ALIGNMENT_CENTER, 60, size, colour)
+		draw_string_outline(font, at, number.text, HORIZONTAL_ALIGNMENT_CENTER, wide, size, 4, Color(0.13, 0.14, 0.17, colour.a))
+		draw_string(font, at, number.text, HORIZONTAL_ALIGNMENT_CENTER, wide, size, colour)
 
 
 func _draw_spike(spike: Dictionary) -> void:

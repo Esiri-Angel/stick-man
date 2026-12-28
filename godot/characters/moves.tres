@@ -8492,6 +8492,267 @@ tracks/16/keys = {
 "values": [0.0]
 }
 
+[sub_resource type="Animation" id="Animation_yxndr"]
+length = 1.35
+step = 0.016666668
+markers = [{
+"color": Color(1, 1, 1, 1),
+"name": &"windup",
+"time": 0.2
+}, {
+"color": Color(1, 1, 1, 1),
+"name": &"hit",
+"time": 0.32
+}, {
+"color": Color(1, 1, 1, 1),
+"name": &"hit_end",
+"time": 0.38
+}, {
+"color": Color(1, 1, 1, 1),
+"name": &"link",
+"time": 0.98
+}]
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Body/Hip:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, -28.152), Vector2(0, -27.381), Vector2(0, -23.849), Vector2(0, -23.208), Vector2(0, -23.079), Vector2(0, -23.008), Vector2(0, -22.63), Vector2(0, -22.769), Vector2(0, -25.018), Vector2(0, -22.903), Vector2(0, -22.389), Vector2(0, -22.389), Vector2(0, -22.389), Vector2(0, -22.389), Vector2(0, -22.389), Vector2(0, -22.446), Vector2(0, -26.07), Vector2(0, -28.026), Vector2(0, -28.152)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".:turn")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath(".:grip_front")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [6.283, 5.18, 4.387, 3.879, 3.785, 3.8, 4.447, 4.814, 5.708, 7.612, 8.003, 8.129, 8.941, 10.041, 10.283, 10.241, 7.835, 6.336, 6.283]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath(".:grip_back")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [6.283, 5.18, 4.387, 3.879, 3.785, 3.8, 4.447, 4.814, 5.708, 7.612, 8.003, 8.129, 8.941, 10.041, 10.283, 10.241, 7.835, 6.336, 6.283]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath(".:line")
+tracks/6/interp = 1
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0, 12.0]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Body/Hip/Spine:rotation")
+tracks/7/interp = 1
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.07, 0.02, -0.016, -0.039, -0.043, -0.044, -0.034, -0.029, -0.015, 0.014, 0.02, 0.016, -0.009, -0.043, -0.05, -0.049, 0.024, 0.068, 0.07]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Body/Hip/Spine/Chest:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.1, -0.096, -0.237, -0.327, -0.344, -0.343, -0.26, -0.212, -0.097, 0.149, 0.2, 0.172, -0.006, -0.247, -0.3, -0.295, -0.034, 0.103, 0.1]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Body/Hip/Spine/Chest/ArmFront:rotation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-1.12, -0.242, 0.389, 0.792, 0.867, 0.866, 0.491, 0.278, -0.24, -1.343, -1.57, -1.602, -1.808, -2.088, -2.15, -2.139, -1.52, -1.134, -1.12]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Body/Hip/Spine/Chest/ArmFront/ForearmFront:rotation")
+tracks/10/interp = 1
+tracks/10/loop_wrap = false
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-1.25, -2.121, -2.747, -3.148, -3.222, -3.214, -2.758, -2.5, -1.869, -0.526, -0.25, -0.303, -0.641, -1.099, -1.2, -1.196, -1.155, -1.219, -1.25]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Body/Hip/Spine/Chest/ArmBack:rotation")
+tracks/11/interp = 1
+tracks/11/loop_wrap = false
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.579, 0.216, 0.787, 1.152, 1.22, 1.215, 0.825, 0.603, 0.064, -1.084, -1.32, -1.349, -1.538, -1.794, -1.85, -1.838, -1.087, -0.602, -0.579]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Body/Hip/Spine/Chest/ArmBack/ForearmBack:rotation")
+tracks/12/interp = 1
+tracks/12/loop_wrap = false
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-2.141, -2.668, -3.046, -3.288, -3.333, -3.315, -2.867, -2.612, -1.992, -0.672, -0.4, -0.45, -0.77, -1.204, -1.3, -1.303, -1.709, -2.087, -2.141]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Body/Hip/ThighFront:rotation")
+tracks/13/interp = 1
+tracks/13/loop_wrap = false
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.5, -0.595, -0.96, -1.392, -1.55, -1.55, -1.153, -1.026, -0.834, -1.013, -1.05, -1.05, -1.05, -1.05, -1.05, -1.046, -0.737, -0.517, -0.5]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Body/Hip/ThighFront/ShinFront:rotation")
+tracks/14/interp = 1
+tracks/14/loop_wrap = false
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.54, 0.522, 0.979, 1.64, 1.9, 1.9, 1.244, 1.041, 0.745, 1.081, 1.15, 1.15, 1.15, 1.15, 1.15, 1.145, 0.803, 0.559, 0.54]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Body/Hip/ThighBack:rotation")
+tracks/15/interp = 1
+tracks/15/loop_wrap = false
+tracks/15/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.42, 0.281, 0.18, 0.116, 0.104, 0.109, 0.223, 0.288, 0.445, 0.781, 0.85, 0.85, 0.85, 0.85, 0.85, 0.847, 0.606, 0.433, 0.42]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Body/Hip/ThighBack/ShinBack:rotation")
+tracks/16/interp = 1
+tracks/16/loop_wrap = false
+tracks/16/keys = {
+"times": PackedFloat32Array(0, 0.0333, 0.0708, 0.1208, 0.1458, 0.2, 0.2333, 0.2458, 0.2708, 0.3125, 0.3208, 0.35, 0.3917, 0.4417, 0.4708, 0.9833, 1.1542, 1.2542, 1.35),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.26, 0.539, 0.739, 0.867, 0.891, 0.892, 0.785, 0.725, 0.578, 0.264, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.234, 0.258, 0.26]
+}
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("Body/Hip/Spine/Chest/Head:rotation")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Body/Hip/ThighFront/ShinFront/FootFront:rotation")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Body/Hip/ThighBack/ShinBack/FootBack:rotation")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
 [sub_resource type="Animation" id="Animation_0hm7v"]
 length = 0.28
 step = 0.016666668
@@ -11822,7 +12083,7 @@ tracks/16/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_yxndr"]
+[sub_resource type="Animation" id="Animation_bmr2d"]
 length = 0.78
 step = 0.016666668
 markers = [{
@@ -12273,6 +12534,231 @@ tracks/16/keys = {
 }
 
 [sub_resource type="Animation" id="Animation_636ve"]
+length = 0.58
+step = 0.016666668
+markers = [{
+"color": Color(1, 1, 1, 1),
+"name": &"windup",
+"time": 0.09
+}, {
+"color": Color(1, 1, 1, 1),
+"name": &"hit",
+"time": 0.17
+}, {
+"color": Color(1, 1, 1, 1),
+"name": &"hit_end",
+"time": 0.22
+}, {
+"color": Color(1, 1, 1, 1),
+"name": &"link",
+"time": 0.27
+}]
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Body:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = false
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0167, 0.0417, 0.0793, 0.1085, 0.1294, 0.1419, 0.1586, 0.1711, 0.1919, 0.2295, 0.2629, 0.2921, 0.3129, 0.3672, 0.4047, 0.4381, 0.5007, 0.5174, 0.5424, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0), Vector2(0, 0)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Body:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = false
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.0167, 0.0417, 0.0793, 0.1085, 0.1294, 0.1419, 0.1586, 0.1711, 0.1919, 0.2295, 0.2629, 0.2921, 0.3129, 0.3672, 0.4047, 0.4381, 0.5007, 0.5174, 0.5424, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Body/Hip:position")
+tracks/2/interp = 1
+tracks/2/loop_wrap = false
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.0167, 0.0417, 0.0793, 0.1085, 0.1294, 0.1419, 0.1586, 0.1711, 0.1919, 0.2295, 0.2629, 0.2921, 0.3129, 0.3672, 0.4047, 0.4381, 0.5007, 0.5174, 0.5424, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0, -28.152), Vector2(0, -26.35), Vector2(0, -27.055), Vector2(0, -28.867), Vector2(0, -29), Vector2(0, -29), Vector2(0, -29), Vector2(0, -29), Vector2(0, -29), Vector2(0, -29), Vector2(0, -29), Vector2(0, -29), Vector2(0, -29), Vector2(0, -28.97), Vector2(0, -28.707), Vector2(0, -28.42), Vector2(0, -27.791), Vector2(0, -25.985), Vector2(0, -26.377), Vector2(0, -27.898), Vector2(0, -28.152)]
+}
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".:turn")
+tracks/3/interp = 1
+tracks/3/loop_wrap = false
+tracks/3/keys = {
+"times": PackedFloat32Array(0, 0.0167, 0.0417, 0.0793, 0.1085, 0.1294, 0.1419, 0.1586, 0.1711, 0.1919, 0.2295, 0.2629, 0.2921, 0.3129, 0.3672, 0.4047, 0.4381, 0.5007, 0.5174, 0.5424, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 0.999, 0.77, -0.159, -0.952, -0.874, 0.712, 0.997, 1.0, 1.0, 1.0, 1.0, 1.0]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Body/Hip/Spine:rotation")
+tracks/4/interp = 1
+tracks/4/loop_wrap = false
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 0.0167, 0.0417, 0.0793, 0.1085, 0.1294, 0.1419, 0.1586, 0.1711, 0.1919, 0.2295, 0.2629, 0.2921, 0.3129, 0.3672, 0.4047, 0.4381, 0.5007, 0.5174, 0.5424, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.07, 0.165, 0.253, 0.297, 0.292, 0.224, 0.158, 0.057, 0.025, 0.055, 0.055, 0.055, 0.055, 0.055, 0.055, 0.055, 0.05, 0.053, 0.058, 0.066, 0.07]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Body/Hip/Spine/Chest:rotation")
+tracks/5/interp = 1
+tracks/5/loop_wrap = false
+tracks/5/keys = {
+"times": PackedFloat32Array(0, 0.0167, 0.0417, 0.0793, 0.1085, 0.1294, 0.1419, 0.1586, 0.1711, 0.1919, 0.2295, 0.2629, 0.2921, 0.3129, 0.3672, 0.4047, 0.4381, 0.5007, 0.5174, 0.5424, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.1, 0.183, 0.259, 0.298, 0.285, 0.149, 0.009, -0.246, -0.35, -0.35, -0.35, -0.35, -0.35, -0.35, -0.35, -0.35, -0.315, -0.103, -0.028, 0.079, 0.1]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Body/Hip/Spine/Chest/ArmFront:rotation")
+tracks/6/interp = 1
+tracks/6/loop_wrap = false
+tracks/6/keys = {
+"times": PackedFloat32Array(0, 0.0167, 0.0417, 0.0793, 0.1085, 0.1294, 0.1419, 0.1586, 0.1711, 0.1919, 0.2295, 0.2629, 0.2921, 0.3129, 0.3672, 0.4047, 0.4381, 0.5007, 0.5174, 0.5424, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-1.12, -0.655, -0.231, -0.012, -0.06, -0.6, -1.156, -2.21, -2.656, -2.705, -2.705, -2.705, -2.705, -2.705, -2.705, -2.705, -2.572, -1.818, -1.56, -1.187, -1.12]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Body/Hip/Spine/Chest/ArmFront/ForearmFront:rotation")
+tracks/7/interp = 1
+tracks/7/loop_wrap = false
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 0.0167, 0.0417, 0.0793, 0.1085, 0.1294, 0.1419, 0.1586, 0.1711, 0.1919, 0.2295, 0.2629, 0.2921, 0.3129, 0.3672, 0.4047, 0.4381, 0.5007, 0.5174, 0.5424, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-1.25, -1.022, -0.813, -0.706, -0.686, -0.56, -0.431, -0.189, -0.088, -0.08, -0.08, -0.08, -0.08, -0.08, -0.08, -0.08, -0.173, -0.725, -0.918, -1.197, -1.25]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Body/Hip/Spine/Chest/ArmBack:rotation")
+tracks/8/interp = 1
+tracks/8/loop_wrap = false
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 0.0167, 0.0417, 0.0793, 0.1085, 0.1294, 0.1419, 0.1586, 0.1711, 0.1919, 0.2295, 0.2629, 0.2921, 0.3129, 0.3672, 0.4047, 0.4381, 0.5007, 0.5174, 0.5424, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.579, -1.003, -1.389, -1.589, -1.54, -1.0, -0.448, 0.569, 0.987, 0.995, 0.995, 0.995, 0.995, 0.995, 0.995, 0.995, 0.871, 0.128, -0.132, -0.507, -0.579]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("Body/Hip/Spine/Chest/ArmBack/ForearmBack:rotation")
+tracks/9/interp = 1
+tracks/9/loop_wrap = false
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 0.0167, 0.0417, 0.0793, 0.1085, 0.1294, 0.1419, 0.1586, 0.1711, 0.1919, 0.2295, 0.2629, 0.2921, 0.3129, 0.3672, 0.4047, 0.4381, 0.5007, 0.5174, 0.5424, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-2.141, -1.709, -1.315, -1.112, -1.098, -1.077, -1.063, -1.09, -1.124, -1.2, -1.2, -1.2, -1.2, -1.2, -1.2, -1.2, -1.259, -1.692, -1.853, -2.089, -2.141]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("Body/Hip/ThighFront:rotation")
+tracks/10/interp = 1
+tracks/10/loop_wrap = false
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 0.0167, 0.0417, 0.0793, 0.1085, 0.1294, 0.1419, 0.1586, 0.1711, 0.1919, 0.2295, 0.2629, 0.2921, 0.3129, 0.3672, 0.4047, 0.4381, 0.5007, 0.5174, 0.5424, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [-0.5, -0.853, -1.175, -1.341, -1.35, -1.35, -1.346, -1.313, -1.288, -1.25, -1.25, -1.25, -1.25, -1.25, -1.25, -1.25, -1.199, -0.85, -0.724, -0.539, -0.5]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("Body/Hip/ThighFront/ShinFront:rotation")
+tracks/11/interp = 1
+tracks/11/loop_wrap = false
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 0.0167, 0.0417, 0.0793, 0.1085, 0.1294, 0.1419, 0.1586, 0.1711, 0.1919, 0.2295, 0.2629, 0.2921, 0.3129, 0.3672, 0.4047, 0.4381, 0.5007, 0.5174, 0.5424, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.54, 1.084, 1.58, 1.836, 1.85, 1.85, 1.846, 1.813, 1.788, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.75, 1.663, 1.098, 0.895, 0.6, 0.54]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("Body/Hip/ThighBack:rotation")
+tracks/12/interp = 1
+tracks/12/loop_wrap = false
+tracks/12/keys = {
+"times": PackedFloat32Array(0, 0.0167, 0.0417, 0.0793, 0.1085, 0.1294, 0.1419, 0.1586, 0.1711, 0.1919, 0.2295, 0.2629, 0.2921, 0.3129, 0.3672, 0.4047, 0.4381, 0.5007, 0.5174, 0.5424, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.42, 0.37, 0.325, 0.301, 0.3, 0.3, 0.298, 0.281, 0.269, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.267, 0.35, 0.376, 0.414, 0.42]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Body/Hip/ThighBack/ShinBack:rotation")
+tracks/13/interp = 1
+tracks/13/loop_wrap = false
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 0.0167, 0.0417, 0.0793, 0.1085, 0.1294, 0.1419, 0.1586, 0.1711, 0.1919, 0.2295, 0.2629, 0.2921, 0.3129, 0.3672, 0.4047, 0.4381, 0.5007, 0.5174, 0.5424, 0.58),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.26, 0.609, 0.927, 1.091, 1.1, 1.1, 1.07, 0.803, 0.603, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.355, 0.377, 0.349, 0.299, 0.26]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("Body/Hip/Spine/Chest/Head:rotation")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Body/Hip/ThighFront/ShinFront/FootFront:rotation")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Body/Hip/ThighBack/ShinBack/FootBack:rotation")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [0.0]
+}
+
+[sub_resource type="Animation" id="Animation_w6oyc"]
 length = 0.95
 step = 0.016666668
 markers = [{
@@ -14403,7 +14889,7 @@ tracks/16/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_w6oyc"]
+[sub_resource type="Animation" id="Animation_0j80k"]
 length = 0.5
 step = 0.016666668
 markers = [{
@@ -14628,7 +15114,7 @@ tracks/16/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_0j80k"]
+[sub_resource type="Animation" id="Animation_irb6s"]
 length = 0.5
 step = 0.016666668
 markers = [{
@@ -14853,7 +15339,7 @@ tracks/16/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_irb6s"]
+[sub_resource type="Animation" id="Animation_mrrgu"]
 length = 0.5
 step = 0.016666668
 markers = [{
@@ -15078,7 +15564,7 @@ tracks/16/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_mrrgu"]
+[sub_resource type="Animation" id="Animation_31x7n"]
 length = 0.85
 step = 0.016666668
 markers = [{
@@ -15303,7 +15789,7 @@ tracks/16/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_31x7n"]
+[sub_resource type="Animation" id="Animation_n4nj0"]
 length = 0.5
 step = 0.016666668
 markers = [{
@@ -15528,7 +16014,7 @@ tracks/16/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_n4nj0"]
+[sub_resource type="Animation" id="Animation_khbtn"]
 length = 0.5
 step = 0.016666668
 markers = [{
@@ -16371,6 +16857,7 @@ _data = {
 &"giant_palm": SubResource("Animation_37pwj"),
 &"handspring_kick": SubResource("Animation_kdgx7"),
 &"heel_kick": SubResource("Animation_rjfyw"),
+&"home_run": SubResource("Animation_yxndr"),
 &"hook": SubResource("Animation_0hm7v"),
 &"hurt_high": SubResource("Animation_kejry"),
 &"hurt_low": SubResource("Animation_2i4c7"),
@@ -16387,9 +16874,10 @@ _data = {
 &"rapid_fists": SubResource("Animation_hutn3"),
 &"roundhouse": SubResource("Animation_0qfwe"),
 &"run": SubResource("Animation_1i3fn"),
-&"send_off": SubResource("Animation_yxndr"),
+&"send_off": SubResource("Animation_bmr2d"),
 &"side_kick": SubResource("Animation_fuppl"),
-&"skybreaker": SubResource("Animation_636ve"),
+&"sky_uppercut": SubResource("Animation_636ve"),
+&"skybreaker": SubResource("Animation_w6oyc"),
 &"slip": SubResource("Animation_5p16d"),
 &"snap_kick": SubResource("Animation_5614n"),
 &"spin_backfist": SubResource("Animation_uv3vf"),
@@ -16399,12 +16887,12 @@ _data = {
 &"turn_plant": SubResource("Animation_o1a15"),
 &"turn_push": SubResource("Animation_jhc7h"),
 &"uppercut": SubResource("Animation_l78po"),
-&"vanish_fist": SubResource("Animation_w6oyc"),
-&"vanish_hammer": SubResource("Animation_0j80k"),
-&"vanish_palm": SubResource("Animation_irb6s"),
-&"vanish_slam": SubResource("Animation_mrrgu"),
-&"vanish_spin": SubResource("Animation_31x7n"),
-&"vanish_upper": SubResource("Animation_n4nj0"),
+&"vanish_fist": SubResource("Animation_0j80k"),
+&"vanish_hammer": SubResource("Animation_irb6s"),
+&"vanish_palm": SubResource("Animation_mrrgu"),
+&"vanish_slam": SubResource("Animation_31x7n"),
+&"vanish_spin": SubResource("Animation_n4nj0"),
+&"vanish_upper": SubResource("Animation_khbtn"),
 &"walk": SubResource("Animation_hc00w"),
 &"wall_kick": SubResource("Animation_vxaly"),
 &"wall_slide": SubResource("Animation_w0ggr")

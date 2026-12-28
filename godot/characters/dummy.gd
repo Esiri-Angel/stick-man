@@ -2,7 +2,7 @@ class_name PracticeDummy
 extends CharacterBody2D
 ## Takes hits, falls, gets up and walks back to its spot. It never fights back.
 
-enum State { IDLE, HURT, AIR, DOWN, GET_UP, FROZEN }
+enum State { IDLE, HURT, AIR, DOWN, GET_UP, FROZEN, SKY }
 
 @export var gravity := 1500.0
 
@@ -11,6 +11,9 @@ const JUGGLE_HEIGHT := 95.0
 const FLING_DRAG := 3.0
 const FLING_PULL := 0.32
 ## How long the ice holds, in seconds.
+## Flying off into the sky takes this long, then the enemy is gone for a moment.
+const SKY_TIME := 0.85
+const SKY_GONE := 1.5
 const FREEZE_TIME := 2.6
 const ICE := Color("9fe3ff")
 
@@ -38,6 +41,9 @@ var _hurled := false
 ## Sent flying by a teleport strike: fast at first, then hanging in the air.
 var _flung := false
 var _slammed := false
+var _sky_from := Vector2.ZERO
+var _sky_way := 1.0
+var _sky_star := false
 ## Launched enemies hang in the air a little longer.
 var _pull := 1.0
 var _air_length := 1.0
@@ -67,6 +73,8 @@ func set_alight() -> void:
 
 ## Back to a calm stand, with no fire, ice or wind left.
 func reset() -> void:
+	if state == State.SKY:
+		_leave_sky()
 	velocity = Vector2.ZERO
 	_burn = 0.0
 	_chill = 0.0
@@ -121,6 +129,52 @@ func hurl() -> void:
 	if not is_frozen():
 		_hurled = true
 		_pull = 0.38
+
+
+## Knocked so far into the distance that only a twinkle is left.
+## The practice dummy drops back down. In the real game this is where an enemy would be beaten.
+func to_the_sky(way: float) -> void:
+	if is_frozen() or state == State.SKY:
+		return
+	_sky_from = global_position
+	_sky_way = way
+	_sky_star = false
+	remove_from_group(&"foes")
+	_go(State.SKY)
+	figure.play(&"fly_back" if way != facing else &"fly_forward", 0.05, true)
+
+
+func _fly_away(delta: float) -> void:
+	_state_time += delta
+	var t := minf(1.0, _state_time / SKY_TIME)
+	if t < 1.0:
+		var out := 1.0 - pow(1.0 - t, 2.2)
+		global_position = _sky_from + Vector2(_sky_way * 185.0 * out, -(170.0 + _sky_from.y) * (1.0 - pow(1.0 - t, 3.0)))
+		figure.scale = Vector2.ONE * lerpf(1.0, 0.04, out)
+		figure.advance(delta)
+		figure.body.rotation = _sky_way * t * 26.0
+		figure.flash = Color.WHITE if _flash > 0.0 else Color(0, 0, 0, 0)
+		_flash -= delta
+		Effects.streak(global_position - Vector2(0, 24.0 * figure.scale.y), Vector2(_sky_way * 300.0, -260.0))
+		get_tree().call_group(&"camera", &"watch", self, 0.5)
+	elif not _sky_star:
+		_sky_star = true
+		figure.visible = false
+		Effects.twinkle(global_position, _sky_way)
+	elif _state_time > SKY_TIME + SKY_GONE:
+		_leave_sky()
+		global_position = Vector2(_home, -330.0)
+		velocity = Vector2.ZERO
+		_pull = 1.0
+		_start_fall(-facing)
+	queue_redraw()
+
+
+func _leave_sky() -> void:
+	figure.visible = true
+	figure.scale = Vector2.ONE
+	figure.body.rotation = 0.0
+	add_to_group(&"foes")
 
 
 func fling(speed: Vector2) -> void:
@@ -212,6 +266,9 @@ func _start_fall(push: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	if Effects.hitstop > 0.0:
+		return
+	if state == State.SKY:
+		_fly_away(delta)
 		return
 	_flash -= delta
 	if _shock > 0.0:
@@ -338,6 +395,8 @@ func _go(next: State) -> void:
 
 
 func _draw() -> void:
+	if state == State.SKY:
+		return
 	var drop := maxf(0.0, -global_position.y)
 	var size := maxf(0.25, 1.0 - drop / 140.0)
 	draw_set_transform(Vector2(0, drop + 1.5), 0.0, Vector2(1.0, 0.21))

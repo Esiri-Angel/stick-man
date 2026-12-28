@@ -77,6 +77,8 @@ var _bouncing := false
 ## How many teleport strikes have been done in a row.
 var _vanish_step := 0
 var _blink: Dictionary = {}
+## The bat of light for the home run. It turns gold with a full charge.
+var _bat := {name = "Bat", kind = &"bat", colour = TEAL, power = &""}
 ## No room behind the enemy: this hit throws them back over his head, away from the wall.
 var _cornered := false
 ## Moves marked "later" in moves.gd that the Captain has learned so far.
@@ -164,6 +166,11 @@ func learn(key: StringName, known := true) -> void:
 
 func knows(key: StringName) -> bool:
 	return _learned.get(key, false) or not Moves.LIST[key].get("later", false)
+
+
+## What he is swinging right now: his weapon, or the bat during a home run.
+func _in_hand() -> Dictionary:
+	return _bat if move == &"home_run" or _charge_move == &"home_run" else weapon
 
 
 func armed() -> bool:
@@ -461,6 +468,10 @@ func _tick_holds(delta: float) -> void:
 
 ## Which bare-hand special the stick asks for while punch is held.
 func _held_punch() -> StringName:
+	var foe := _nearest_foe(global_position.x, 320.0)
+	var stick := _direction()
+	if foe and absf(stick) > 0.3 and stick * (foe.global_position.x - global_position.x) < 0.0:
+		return &"home_run"
 	if _aim() == "_front":
 		return &"giant_palm" if knows(&"giant_palm") else &"charged_punch"
 	return &"skybreaker" if Input.is_action_pressed(&"down") else &"daisy_cutter"
@@ -546,7 +557,13 @@ func _tick_charge(delta: float) -> void:
 	if _charge_move == &"daisy_cutter" and _held_punch() != &"daisy_cutter":
 		_charge_move = _held_punch()
 		figure.play(_charge_move, 0.12, true)
-	if absf(_direction()) > 0.3:
+	if _charge_move == &"home_run":
+		# The stick points away, but his eyes stay on the enemy.
+		_bat.colour = GOLD if _charge >= FULL_CHARGE else TEAL
+		var foe := _nearest_foe(global_position.x, 320.0)
+		if foe and absf(foe.global_position.x - global_position.x) > 3.0:
+			facing = signf(foe.global_position.x - global_position.x)
+	elif absf(_direction()) > 0.3:
 		facing = signf(_direction())
 	if before < FULL_CHARGE and _charge >= FULL_CHARGE:
 		Effects.sound(&"spark")
@@ -572,7 +589,7 @@ func _release_charge() -> void:
 		extra.merge({up = data.up + 70.0 * power, leap = data.leap + 50.0 * power})
 	elif key == &"charged_punch" and power >= 1.0:
 		extra.merge({finisher = true, name = "Full charged punch"})
-	_start_move(key, false, false, extra)
+	_start_move(key, false, key == &"home_run", extra)
 
 
 func _stop_charge() -> void:
@@ -760,6 +777,9 @@ func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {
 		_mark = null
 	if chased:
 		_mark = chased
+	if data.has("seek"):
+		var ahead := _nearest_foe(global_position.x + facing * float(data.seek) / 2.0, float(data.seek) / 2.0)
+		_mark = ahead if ahead else _mark
 	if data.has("through") or data.has("palm"):
 		_mark = null
 	if data.get("heavy", false) or from_dodge:
@@ -790,7 +810,7 @@ func _tick_move(delta: float) -> void:
 		# Step to exactly the right distance for this strike.
 		var next := _next_hit()
 		var gap: float = (_mark.global_position.x - global_position.x) * facing - _strike_distance(move, next)
-		velocity.x = facing * clampf(gap / maxf(0.03, next - move_time), -130.0, 460.0)
+		velocity.x = facing * clampf(gap / maxf(0.03, next - move_time), -130.0, float(data.get("rush", 460.0)))
 	if data.has("blink"):
 		velocity = Vector2(0, minf(velocity.y, 40.0))
 		if is_instance_valid(_mark) and _hit_number < 0:
@@ -907,13 +927,13 @@ func _touch(j: Dictionary[StringName, Vector2], limb: StringName) -> Vector2:
 	if not limb.begins_with("blade"):
 		return j[limb]
 	var back := limb == &"blade_b"
-	var far := 0.95 if weapon.kind in [&"rope", &"sickle"] and not back else 0.68
-	return WeaponArt.base(j, weapon.kind, back).lerp(WeaponArt.tip(j, weapon.kind, back), far)
+	var far := 0.95 if _in_hand().kind in [&"rope", &"sickle"] and not back else 0.68
+	return WeaponArt.base(j, _in_hand().kind, back).lerp(WeaponArt.tip(j, _in_hand().kind, back), far)
 
 
 func _colour_of(limb: StringName) -> Color:
 	if limb.begins_with("blade"):
-		return weapon.colour
+		return _in_hand().colour
 	return TEAL if limb.begins_with("hand") else PURPLE
 
 
@@ -935,6 +955,8 @@ func _strike_foes(data: Dictionary) -> void:
 		var forward: float = gap.x * facing
 		var high: float = data.get("high", 70.0 if data.get("up", 0) else 46.0)
 		if forward < -float(data.get("rear", 10.0)) or forward > data.reach + 10.0 or absf(gap.y) > high:
+			continue
+		if data.get("single", false) and is_instance_valid(_mark) and foe != _mark:
 			continue
 		_already_hit.append(foe)
 		var away := signf(gap.x) if absf(gap.x) > 8.0 else facing
@@ -970,6 +992,9 @@ func _strike_foes(data: Dictionary) -> void:
 					send.y = clampf((-100.0 - foe.global_position.y) * 2.2, -260.0, 120.0)
 				foe.fling(Vector2(send.x * facing * (-1.0 if _cornered else 1.0), send.y))
 				Effects.ring(_contact_point(foe), 46.0, 0.22, TEAL)
+		if data.get("sky", false):
+			Effects.sound(&"crack")
+			foe.to_the_sky(away)
 		if data.get("hurls", false):
 			foe.hurl()
 		if data.has("through"):
@@ -1173,6 +1198,7 @@ func _animate(delta: float) -> void:
 	else:
 		var calm := _is_calm()
 		figure.play(&"idle_calm" if calm else _held(&"idle"), 0.35 if calm else 0.17)
+	figure.weapon = _in_hand()
 	figure.advance(delta)
 	figure.visible = not (move and _data.has("blink") and move_time < GONE)
 	figure.facing = facing
@@ -1253,7 +1279,7 @@ func _draw_charge() -> void:
 	var full := power >= 1.0
 	var colour := GOLD if full else TEAL
 	var j := Stickman.solve(figure.read_pose())
-	var at := figure.figure_transform() * (j.hand_f.lerp(WeaponArt.tip(j, weapon.kind), 0.6) if armed() else j.hand_f)
+	var at := figure.figure_transform() * (j.hand_f.lerp(WeaponArt.tip(j, _in_hand().kind), 0.6) if _in_hand().kind != &"none" else j.hand_f)
 	var beat := 1.0 + 0.15 * sin(_clock * (40.0 if full else 22.0))
 	var size := (3.0 + 8.0 * power) * beat
 	if _charge_move == &"giant_palm":
@@ -1288,8 +1314,8 @@ func _draw_arc_of(limb: StringName, start: float, hit: float, wide: bool) -> voi
 		var pose := figure.pose_at(move, lerpf(start, end, float(i) / PIECES))
 		var j := Stickman.solve(pose)
 		var xf := figure.figure_transform(pose[&"turn"])
-		var from := WeaponArt.base(j, weapon.kind, limb == &"blade_b") if blade else j[root]
-		var tip := WeaponArt.tip(j, weapon.kind, limb == &"blade_b") if blade else j[limb] + (j[limb] - from).normalized() * (7.0 if heavy else 4.0)
+		var from := WeaponArt.base(j, _in_hand().kind, limb == &"blade_b") if blade else j[root]
+		var tip := WeaponArt.tip(j, _in_hand().kind, limb == &"blade_b") if blade else j[limb] + (j[limb] - from).normalized() * (7.0 if heavy else 4.0)
 		var width := lerpf(0.05, 1.15 if heavy and wide else 0.85, float(i) / PIECES) * strength
 		inner.append(xf * tip.lerp(from, width * 0.8))
 		outer.append(xf * tip)
