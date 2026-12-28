@@ -3,8 +3,6 @@ extends Node2D
 ## A giant glowing hand that flies ahead and hits everyone in its way.
 
 const SPEED := 640.0
-const FULL := Color("ffd76a")
-const WEAK := Color("46e6d1")
 
 ## One outline made from a palm, four fingers and a thumb, about 2 units tall.
 static var _outline := PackedVector2Array()
@@ -62,7 +60,7 @@ func _physics_process(delta: float) -> void:
 
 ## The hand slams into a wall.
 func _burst() -> void:
-	var colour := FULL if power >= 1.0 else WEAK
+	var colour := PowerUp.colour_at(power)
 	Effects.shake = maxf(Effects.shake, 14.0)
 	Effects.sound(&"heavy")
 	Effects.ring(global_position, size * 2.2, 0.35, colour)
@@ -74,7 +72,7 @@ func _burst() -> void:
 func _draw() -> void:
 	var fade := clampf((_life - _age) / 0.2, 0.0, 1.0)
 	var grow := lerpf(0.45, 1.0, 1.0 - exp(-14.0 * _age))
-	var colour := FULL if power >= 1.0 else WEAK
+	var colour := PowerUp.colour_at(power)
 	# Streaks of light behind the hand.
 	for i in 9:
 		var y := (i - 4) / 4.0 * size * 0.85 * grow

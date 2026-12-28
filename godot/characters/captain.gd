@@ -72,12 +72,15 @@ var _held_for: Dictionary[StringName, float] = {&"punch": -1.0, &"kick": -1.0}
 ## Building up a charged punch: the strike it will become, and how long so far.
 var _charge_move: StringName = &""
 var _charge := 0.0
+## Time in the powering-up animation, and how strongly the scene reacts to it.
+var _charge_pose := 0.0
+var _might := 0.0
 ## True after Skybreaker until the enemy lands.
 var _bouncing := false
 ## How many teleport strikes have been done in a row.
 var _vanish_step := 0
 var _blink: Dictionary = {}
-## The bat of light for the home run. It turns gold with a full charge.
+## The bat of light for the home run. It goes from yellow to blue as he charges.
 var _bat := {name = "Bat", kind = &"bat", colour = TEAL, power = &""}
 ## No room behind the enemy: this hit throws them back over his head, away from the wall.
 var _cornered := false
@@ -127,6 +130,7 @@ var _spin_turn := 0.0
 var _ghosts: Array[Dictionary] = []
 var _ghost_wait := 0.0
 
+@onready var _outline: Color = $Stickman.outline
 @onready var figure: Stickman = $Stickman
 
 
@@ -483,7 +487,8 @@ func _start_charge(key: StringName) -> void:
 	_combo = &""
 	_charge = 0.0
 	_charge_move = key
-	figure.play(key, 0.12, true)
+	_charge_pose = 0.0
+	figure.play(Weapons.find(key).get("charge", key), 0.12, true)
 
 
 ## Punch while holding down, and what can follow a launch. "launched" means the last move just threw them up.
@@ -556,10 +561,11 @@ func _tick_charge(delta: float) -> void:
 	# The direction can come a little late: it still picks the move until punch is let go.
 	if _charge_move == &"daisy_cutter" and _held_punch() != &"daisy_cutter":
 		_charge_move = _held_punch()
-		figure.play(_charge_move, 0.12, true)
+		_charge_pose = 0.0
+		figure.play(Moves.LIST[_charge_move].get("charge", _charge_move), 0.12, true)
 	if _charge_move == &"home_run":
 		# The stick points away, but his eyes stay on the enemy.
-		_bat.colour = GOLD if _charge >= FULL_CHARGE else TEAL
+		_bat.colour = PowerUp.colour_at(_charge / FULL_CHARGE)
 		var foe := _nearest_foe(global_position.x, 320.0)
 		if foe and absf(foe.global_position.x - global_position.x) > 3.0:
 			facing = signf(foe.global_position.x - global_position.x)
@@ -567,7 +573,8 @@ func _tick_charge(delta: float) -> void:
 		facing = signf(_direction())
 	if before < FULL_CHARGE and _charge >= FULL_CHARGE:
 		Effects.sound(&"spark")
-		Effects.ring(global_position - Vector2(0, 34), 52.0, 0.3, GOLD)
+		Effects.power_burst(global_position, PowerUp.colour_at(1.0))
+		_might = 1.6
 	if not is_on_floor() or _jump_buffer > 0.0 or _wanted.has(&"kick"):
 		_stop_charge()
 	elif _charge > 0.1 and not Input.is_action_pressed(&"punch"):
@@ -892,7 +899,7 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			Effects.sound(&"whoosh")
 		if data.get("blast", false) and number == _hit_times.size() - 1:
 			var power: float = data.get("power", 0.0)
-			Effects.wave(global_position + Vector2(facing * 26.0, -38), facing, GOLD if power >= 1.0 else TEAL, 18.0 + 28.0 * power)
+			Effects.wave(global_position + Vector2(facing * 26.0, -38), facing, PowerUp.colour_at(power), 18.0 + 28.0 * power)
 			Effects.kick_dust(global_position, -facing, 4 + int(8.0 * power))
 		if data.get("clap", false) and number == _hit_times.size() - 1:
 			_clap(data)
@@ -900,7 +907,7 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			PalmBlast.fire(self, global_position + Vector2(facing * 34.0, -42), data)
 			Effects.shake = maxf(Effects.shake, 10.0)
 			Effects.sound(&"heavy")
-			Effects.ring(global_position + Vector2(facing * 26.0, -42), 60.0, 0.3, GOLD if data.power >= 1.0 else TEAL)
+			Effects.ring(global_position + Vector2(facing * 26.0, -42), 60.0, 0.3, PowerUp.colour_at(data.power))
 			Effects.kick_dust(global_position, -facing, 12)
 		if data.get("moon", false):
 			Effects.moon(global_position + Vector2(facing * 14.0, -44), facing)
@@ -1176,8 +1183,12 @@ func _animate(delta: float) -> void:
 	elif move:
 		pass
 	elif _charge_move:
-		# Hold still with the strike pulled back.
-		figure.time = minf(figure.time, figure.marker(_charge_move, &"windup") - delta)
+		_charge_pose += delta
+		if Weapons.find(_charge_move).has("charge"):
+			# Build up for 0.9 seconds, then keep looping the last part.
+			figure.time = (_charge_pose if _charge_pose < 0.9 else 0.9 + fmod(_charge_pose - 0.9, 0.6)) - delta
+		else:
+			figure.time = minf(figure.time, figure.marker(_charge_move, &"windup") - delta)
 	elif not on_floor:
 		if _wall != 0.0:
 			figure.play(&"wall_slide", 0.08)
@@ -1198,6 +1209,7 @@ func _animate(delta: float) -> void:
 	else:
 		var calm := _is_calm()
 		figure.play(&"idle_calm" if calm else _held(&"idle"), 0.35 if calm else 0.17)
+	_feel_power(delta)
 	figure.weapon = _in_hand()
 	figure.advance(delta)
 	figure.visible = not (move and _data.has("blink") and move_time < GONE)
@@ -1210,6 +1222,19 @@ func _animate(delta: float) -> void:
 		figure.squash = 0.13 * minf(1.0, _land_time / 0.12)
 	elif not on_floor and velocity.y < -250.0:
 		figure.squash = -0.07
+
+
+## While powering up the light dims, the scarf blows upwards, the camera leans in and his edges glow.
+func _feel_power(delta: float) -> void:
+	var power := minf(1.0, _charge / FULL_CHARGE) if _charge_move else 0.0
+	_might = lerpf(_might, power, 1.0 - exp(-(10.0 if _charge_move else 14.0) * delta))
+	figure.updraft = (430.0 + 190.0 * sin(_clock * 5.0)) * _might
+	figure.modulate = Color.WHITE.lerp(Color(1.22, 1.18, 1.08), minf(1.0, _might) * 0.8)
+	figure.outline = _outline.lerp(PowerUp.colour_at(power), minf(1.0, _might))
+	if _charge_move:
+		Effects.focus = global_position + Vector2(facing * 14.0, -44)
+		Effects.zoom = maxf(Effects.zoom, 0.2 * power)
+		Effects.shake = maxf(Effects.shake, 0.5 + 1.1 * power)
 
 
 ## With empty hands and no enemy close by, the Captain relaxes. Fists come up when a fight is near.
@@ -1241,6 +1266,10 @@ func _animate_run(delta: float, speed: float) -> void:
 # ---------- drawing behind the Captain ----------
 
 func _draw() -> void:
+	if _might > 0.02:
+		draw_rect(Rect2(-1500, -1200, 3000, 2400), Color(0.05, 0.05, 0.1, 0.46 * minf(1.0, _might)))
+		if _charge_move:
+			PowerUp.draw_stones(self, minf(1.0, _might), _clock)
 	var drop := maxf(0.0, -global_position.y)
 	var size := maxf(0.25, 1.0 - drop / 140.0)
 	draw_set_transform(Vector2(0, drop + 1.5), 0.0, Vector2(1.0, 0.21))
@@ -1273,28 +1302,23 @@ func _draw_swoosh() -> void:
 		_draw_many_fists()
 
 
-## Energy gathers in the fist, or along the weapon, and turns gold at full power.
+## Powering up: see power_up.gd for the pictures.
 func _draw_charge() -> void:
-	var power := minf(1.0, _charge / FULL_CHARGE)
-	var full := power >= 1.0
-	var colour := GOLD if full else TEAL
 	var j := Stickman.solve(figure.read_pose())
-	var at := figure.figure_transform() * (j.hand_f.lerp(WeaponArt.tip(j, _in_hand().kind), 0.6) if _in_hand().kind != &"none" else j.hand_f)
-	var beat := 1.0 + 0.15 * sin(_clock * (40.0 if full else 22.0))
-	var size := (3.0 + 8.0 * power) * beat
+	var xf := figure.figure_transform()
+	for key in j:
+		if key != &"line" and key != &"up" and key != &"look" and not key.begins_with("grip") and not key.begins_with("toe"):
+			j[key] = xf * j[key]
+	var power := minf(1.0, _charge / FULL_CHARGE)
+	var colour := PowerUp.colour_at(power)
+	PowerUp.draw_back(_glow, j, power, colour, _clock, facing)
 	if _charge_move == &"giant_palm":
-		PalmBlast.draw_hand(_glow, at, 9.0 + 15.0 * power * beat, facing, colour, 0.35 + 0.4 * power)
-	_glow.draw_circle(at, size * 2.4, Color(colour, 0.12 + 0.12 * power), true, -1.0, true)
-	_glow.draw_circle(at, size * 1.4, Color(colour, 0.35), true, -1.0, true)
-	_glow.draw_circle(at, size * 0.65, Color(1, 1, 1, 0.9), true, -1.0, true)
-	for i in 9:
-		# Sparks rush in from all around.
-		var t := fposmod(_clock * 2.4 + i * 0.37, 1.0)
-		var way := Vector2.from_angle(i * 2.4)
-		var far := (1.0 - t) * (26.0 + 20.0 * power)
-		_glow.draw_line(at + way * (size + far), at + way * (size + far + 8.0 * (1.0 - t) + 2.0), Color(colour, t), 1.6, true)
-	if full:
-		_glow.draw_arc(at, 17.0 + 3.0 * sin(_clock * 18.0), _clock * 7.0, _clock * 7.0 + 4.4, 28, Color(GOLD, 0.8), 1.8, true)
+		PowerUp.draw_spirit_hand(_glow, power, colour, _clock, facing)
+	if _in_hand().kind == &"none":
+		PowerUp.draw_core(_glow, j.hand_f, power, colour, _clock)
+	else:
+		var pose := Stickman.solve(figure.read_pose())
+		PowerUp.draw_blade(_glow, j.hand_f, xf * WeaponArt.tip(pose, _in_hand().kind), power, colour, _clock)
 
 
 func _draw_arc_of(limb: StringName, start: float, hit: float, wide: bool) -> void:

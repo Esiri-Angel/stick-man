@@ -367,6 +367,19 @@ func vanish(at: Vector2) -> void:
 		_bits.append({at = at + Vector2(randf_range(-8, 8), -34.0 + i * 5.0), speed = Vector2(side * randf_range(120, 420), 0), life = 0.22, full = 0.22, colour = Color.WHITE if i % 3 == 0 else Color("7ef9e5"), size = randf_range(1.4, 2.8), line = true})
 
 
+## The moment a charge is full.
+func power_burst(at: Vector2, colour: Color) -> void:
+	shake = maxf(shake, 7.0)
+	ring(at - Vector2(0, 2), 120.0, 0.45, colour, true)
+	ring(at - Vector2(0, 38), 74.0, 0.3, Color.WHITE)
+	_flares.append({at = at - Vector2(0, 38), angle = PI / 2.0, length = 150.0, width = 9.0, colour = colour, life = 0.16, full = 0.16, star = true})
+	for side: float in [-1.0, 1.0]:
+		kick_dust(at + Vector2(side * 14.0, 0), side * 1.8, 9)
+	for i in 18:
+		var way := Vector2.from_angle(randf_range(-PI, 0.0))
+		_bits.append({at = at + way * 16.0 - Vector2(0, 20), speed = way * randf_range(160, 420), life = 0.35, full = 0.35, colour = colour, size = 2.0, line = true})
+
+
 ## The star left in the sky after a home run, and the crowd that saw it.
 func twinkle(at: Vector2, way: float) -> void:
 	sound(&"twinkle")

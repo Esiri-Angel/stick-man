@@ -72,6 +72,8 @@ var facing := 1.0
 var squash := 0.0
 ## Sideways speed, so the scarf blows back.
 var wind := 0.0
+## Air rushing up from the ground while powering up. It lifts the scarf.
+var updraft := 0.0
 ## Paint the whole figure in one colour (alpha 0 means normal colours).
 var flash := Color(0, 0, 0, 0)
 ## Name and time of the animation that is showing.
@@ -427,7 +429,7 @@ func _move_cloth(delta: float) -> void:
 		for i in range(1, line.size()):
 			var here := line[i]
 			var flutter := sin(_clock * 9.0 - i * 0.8 + r * 1.7) * (60.0 + absf(wind) * 1.6) * i / line.size()
-			var push := Vector2(-facing * (170.0 if r < 2 else 40.0), 330.0 + flutter)
+			var push := Vector2(-facing * (170.0 if r < 2 else 40.0), 330.0 + flutter - updraft)
 			line[i] = here + (here - before[i]) * drag + push * delta * delta
 			before[i] = here
 		line[0] = global_position + roots[r]

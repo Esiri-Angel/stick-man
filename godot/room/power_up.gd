@@ -1,0 +1,150 @@
+class_name PowerUp
+## The pictures round the Captain while he charges a big move: a flame aura, light on the
+## ground, floating stones, the spirit hand and the energy in his fist or weapon.
+## Everything is worked out from the clock, so there is nothing to clean up afterwards.
+
+## The glow starts yellow and ends blue. White in between keeps the change from looking grey.
+const START := Color("ffb31f")
+const BETWEEN := Color("ffe9b0")
+const FULL := Color("3f9bff")
+
+static var _soft: GradientTexture2D
+
+
+static func colour_at(power: float) -> Color:
+	var t := clampf(power, 0.0, 1.0)
+	if t < 0.7:
+		return START.lerp(BETWEEN, smoothstep(0.5, 0.7, t))
+	return BETWEEN.lerp(FULL, smoothstep(0.7, 0.9, t))
+
+
+## A soft round light.
+static func light(on: CanvasItem, at: Vector2, size: Vector2, colour: Color) -> void:
+	if not _soft:
+		var fade := Gradient.new()
+		fade.offsets = PackedFloat32Array([0.0, 0.35, 0.7, 1.0])
+		fade.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.5), Color(1, 1, 1, 0.12), Color(1, 1, 1, 0)])
+		_soft = GradientTexture2D.new()
+		_soft.gradient = fade
+		_soft.fill = GradientTexture2D.FILL_RADIAL
+		_soft.fill_from = Vector2(0.5, 0.5)
+		_soft.fill_to = Vector2(1.0, 0.5)
+		_soft.width = 64
+		_soft.height = 64
+	on.draw_texture_rect(_soft, Rect2(at - size, size * 2.0), false, colour)
+
+
+static func draw_back(on: CanvasItem, j: Dictionary[StringName, Vector2], power: float, colour: Color, clock: float, facing: float) -> void:
+	var full := power >= 1.0
+	# Less light while the colour is nearly white. The small first flames are a bit stronger.
+	var dim := lerpf(1.0, 0.5, smoothstep(0.6, 0.85, colour.get_luminance())) * lerpf(1.7, 1.0, minf(1.0, power * 1.5))
+	var middle := (j.hip + j.shoulder) / 2.0
+	# Light on the ground, with rings running outwards.
+	light(on, Vector2(middle.x, 1), Vector2(70 + 60 * power, 11 + 7 * power), Color(colour, (0.35 + 0.4 * power) * dim))
+	on.draw_set_transform(Vector2(middle.x, 1), 0.0, Vector2(1.0, 0.2))
+	for i in 3:
+		var t := fposmod(clock * 1.5 + i / 3.0, 1.0)
+		on.draw_arc(Vector2.ZERO, 14.0 + t * (50.0 + 55.0 * power), 0, TAU, 48, Color(colour, (1.0 - t) * 0.55 * (0.4 + power)), 3.0, true)
+	on.draw_set_transform(Vector2.ZERO)
+	light(on, middle, Vector2(52, 66) * (0.7 + 0.5 * power), Color(colour, (0.2 + 0.15 * power) * dim))
+	# The aura: tongues of flame that lick upwards from the edge of his body.
+	for layer: Array in [[1.0, 0.1, 0.0], [0.82, 0.12, 1.7], [0.64, 0.12, 3.1]]:
+		_flames(on, middle, layer[0] * (0.62 + 0.5 * power), Color(colour, layer[1] * (0.5 + power) * dim), clock + layer[2], power)
+	# Small flames leaving his arms, legs and head.
+	var from: Array[Vector2] = [j.hand_f, j.elbow_f, j.shoulder, j.head, j.hand_b, j.elbow_b, j.hip, j.knee_f, j.knee_b, j.ankle_f, j.ankle_b, j.mid]
+	for i in 30:
+		var t := fposmod(clock * (1.7 + 0.13 * (i % 5)) + i * 0.618, 1.0)
+		var at: Vector2 = from[i % 12].lerp(from[(i * 5 + 1) % 12], 0.25 * (i % 3))
+		at += Vector2(sin(clock * 7.0 + i * 2.1) * 5.0 * t, -t * (20.0 + 34.0 * power))
+		var size := (8.0 + 5.0 * power) * (1.0 - t * 0.7)
+		light(on, at, Vector2(size * 0.62, size * 1.7), Color(colour.lightened(0.25), sin(PI * t) * (0.3 + 0.3 * power) * dim))
+	# Streaks of rising air.
+	for i in 12:
+		var t := fposmod(clock * (1.3 + 0.21 * (i % 4)) + i * 0.377, 1.0)
+		var x := middle.x + sin(i * 2.4) * (26.0 + 34.0 * power)
+		var y := -t * (70.0 + 60.0 * power)
+		on.draw_line(Vector2(x, y), Vector2(x, y - 8.0 - 20.0 * power * (1.0 - t)), Color(colour.lightened(0.4), (1.0 - t) * 0.6 * (0.3 + power) * dim), 1.4, true)
+	if full:
+		# Sparks jump over him, in a new shape about 20 times a second.
+		var beat := int(clock * 20.0)
+		for i in 3:
+			if (beat + i) % 3 == 0:
+				continue
+			var a: Vector2 = from[(beat * 5 + i * 4) % 12]
+			var b := a + Vector2.from_angle(beat * 1.9 + i * 2.2) * 34.0
+			Electric.draw(on, Electric.arc(a, b, 9.0, beat * 7 + i, 4), 1.0, 0.9, colour)
+
+
+## One layer of the aura: soft tongues of flame that climb his outline and meet above his head.
+static func _flames(on: CanvasItem, middle: Vector2, size: float, colour: Color, clock: float, power: float) -> void:
+	const TONGUES := 34
+	for i in TONGUES:
+		var side := -1.0 if i % 2 else 1.0
+		var t := fposmod(clock * (0.95 + 0.11 * (i % 4)) + i * 0.618, 1.0)
+		# Wide at his hips, narrow over his head.
+		var wide := (29.0 * sqrt(maxf(0.0, 1.0 - t * t)) * (1.0 - 0.28 * (i % 3)) + 3.0) * size
+		var at := Vector2(middle.x + side * wide + sin(clock * 6.0 + i * 1.7) * 3.0, lerpf(-6.0, middle.y - 66.0 * size, t))
+		var tall := (17.0 + 17.0 * sin(PI * minf(1.0, t * 1.15))) * size * (0.8 + 0.35 * power)
+		on.draw_set_transform(at, -side * 0.5 * t * (1.0 - t * 0.5), Vector2.ONE)
+		var strong := minf(1.0, t * 5.0) * minf(1.0, (1.0 - t) * 3.0)
+		light(on, Vector2.ZERO, Vector2(tall * 0.42, tall), Color(colour, strong * colour.a * 2.0))
+		light(on, Vector2(0, tall * 0.2), Vector2(tall * 0.16, tall * 0.6), Color(colour.lightened(0.6), strong * colour.a * 1.1))
+	on.draw_set_transform(Vector2.ZERO)
+
+
+## The giant hand rises behind him before it is thrown.
+static func draw_spirit_hand(on: CanvasItem, power: float, colour: Color, clock: float, facing: float) -> void:
+	var rise := 1.0 - pow(1.0 - power, 2.0)
+	var tall := lerpf(12.0, 34.0, rise) * (1.0 + 0.025 * sin(clock * 9.0))
+	var at := Vector2(-facing * (34.0 + 12.0 * rise), lerpf(-20.0, -74.0, rise) + 2.5 * sin(clock * 3.0))
+	light(on, at, Vector2.ONE * tall * 1.9, Color(colour, 0.14 * rise))
+	for i in 3:
+		# It shivers with power: faint copies on both sides.
+		if power >= 1.0 and i > 0:
+			PalmBlast.draw_hand(on, at + Vector2(sin(clock * 40.0 + i * 2.0) * 3.0, cos(clock * 33.0 + i) * 2.0), tall * 1.03, facing, colour, 0.12)
+	PalmBlast.draw_hand(on, at, tall, facing, colour, (0.12 + 0.3 * rise) * lerpf(1.7, 0.75, minf(1.0, power * 1.4)))
+
+
+## Energy pulled into his fist in bright curls.
+static func draw_core(on: CanvasItem, at: Vector2, power: float, colour: Color, clock: float) -> void:
+	var beat := 1.0 + 0.12 * sin(clock * 30.0)
+	light(on, at, Vector2.ONE * (12.0 + 14.0 * power) * beat, Color(colour, 0.8))
+	light(on, at, Vector2.ONE * (6.0 + 5.0 * power) * beat, Color.WHITE)
+	for i in 6:
+		var t := fposmod(clock * 1.4 + i / 6.0, 1.0)
+		var last := at
+		# Each curl is thin at the back and thick at the front.
+		for k in 10:
+			var s := clampf(t + k * 0.022, 0.0, 1.0)
+			var next := at + Vector2.from_angle(i * TAU / 6.0 + s * 3.0) * pow(1.0 - s, 1.3) * (30.0 + 20.0 * power)
+			if k > 0:
+				on.draw_line(last, next, Color(colour.lightened(0.4), sin(PI * t) * 0.09 * k), 0.3 + 0.2 * k, true)
+			last = next
+
+
+## The same energy running along a weapon.
+static func draw_blade(on: CanvasItem, hand: Vector2, tip: Vector2, power: float, colour: Color, clock: float) -> void:
+	for i in 6:
+		var s := (i + 1) / 6.0
+		light(on, hand.lerp(tip, s), Vector2.ONE * (9.0 + 13.0 * power) * (0.6 + 0.5 * s), Color(colour, 0.3 + 0.2 * power))
+	for i in 14:
+		var t := fposmod(clock * 2.1 + i * 0.618, 1.0)
+		var at := hand.lerp(tip, 0.25 + 0.75 * fposmod(i * 0.37, 1.0)) + Vector2(sin(clock * 9.0 + i) * 3.0, -t * (14.0 + 20.0 * power))
+		var size := (6.0 + 3.0 * power) * (1.0 - 0.7 * t)
+		light(on, at, Vector2(size * 0.6, size * 1.6), Color(colour.lightened(0.3), sin(PI * t) * 0.8))
+	if power >= 1.0:
+		var glint := 0.6 + 0.4 * sin(clock * 16.0)
+		for way: Vector2 in [Vector2.RIGHT, Vector2.DOWN]:
+			on.draw_line(tip - way * 15.0 * glint, tip + way * 15.0 * glint, Color(1, 1, 1, 0.9), 1.6, true)
+		light(on, tip, Vector2.ONE * 14.0, Color.WHITE)
+
+
+## Pebbles that come loose and float up.
+static func draw_stones(on: CanvasItem, power: float, clock: float) -> void:
+	for i in 9:
+		var t := fposmod(clock * (0.45 + 0.07 * (i % 4)) + i * 0.31, 1.0)
+		var at := Vector2(sin(i * 2.7) * (30.0 + 32.0 * power), -t * (16.0 + 52.0 * power))
+		var s := (1.4 + 0.6 * (i % 3)) * minf(1.0, (1.0 - t) * 4.0) * minf(1.0, t * 8.0)
+		on.draw_set_transform(at, clock * (1.5 + i * 0.3) + i)
+		on.draw_rect(Rect2(-s, -s * 0.8, s * 2.0, s * 1.6), Color("8a90a6").lerp(Color("5b6070"), (i % 3) / 2.0))
+	on.draw_set_transform(Vector2.ZERO)

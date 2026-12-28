@@ -26,6 +26,7 @@ Big moves:
 - **Vanish strikes:** in the air next to a flying enemy, hold away and tap Punch. The Captain teleports ahead of them and hits them again, up to seven times. The eighth is a slam into the ground. It works after the Skybreaker uppercut and in any bare-hand air fight.
 - **Rainbreaker palm:** hold toward the enemy and Punch, then let go. A giant hand of light flies across the room and hits everyone in its way. The Captain learns it later in the game: the story calls `captain.learn(&"giant_palm")`. In the training room, the Palm button locks and unlocks it.
 - **Charged punch:** the same buttons, until the palm is learned.
+- While he charges, he powers up. The pictures for that are in `room/power_up.gd`.
 - The longer you hold any of these, the harder it hits. Gold means full power. Jump, Kick or Dodge cancels it. With a weapon, holding Punch charges that weapon's big ending.
 - **Crescent moon kick:** hold Kick. A backflip that throws the enemy up for an air combo.
 - **Air combo:** land an Uppercut or Handspring kick and keep attacking. After any big upward hit you can also press jump to follow the enemy.
