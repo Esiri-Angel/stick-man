@@ -637,6 +637,10 @@ func _tick_charge(delta: float) -> void:
 			facing = signf(foe.global_position.x - global_position.x)
 	elif absf(_direction()) > 0.3:
 		facing = signf(_direction())
+	var room: float = Weapons.find(_charge_move).get("room", 0.0)
+	var close := _nearest_foe(global_position.x + facing * room / 2.0, room / 2.0) if room > 0.0 else null
+	if close:
+		velocity.x = -facing * 130.0
 	if before < FULL_CHARGE and _charge >= FULL_CHARGE:
 		Effects.sound(&"spark")
 		Effects.power_burst(global_position, PowerUp.colour_at(1.0, _second))
@@ -906,7 +910,7 @@ func _tick_move(delta: float) -> void:
 		# Step to exactly the right distance for this strike.
 		var next := _next_hit()
 		var gap: float = (_mark.global_position.x - global_position.x) * facing - _strike_distance(move, next)
-		velocity.x = facing * clampf(gap / maxf(0.03, next - move_time), -130.0, float(data.get("rush", 460.0)))
+		velocity.x = 0.0 if move_time < float(data.get("wait", 0.0)) else facing * clampf(gap / maxf(0.03, next - move_time), -130.0, float(data.get("rush", 460.0)))
 	if data.has("blink"):
 		velocity = Vector2(0, minf(velocity.y, 40.0))
 		if is_instance_valid(_mark) and _hit_number < 0:
