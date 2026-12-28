@@ -37,7 +37,7 @@ const LONGER: Dictionary[StringName, Array] = {
 ## charge: the animation while the button is held (0.9 seconds of build-up, then a loop)
 ## fists: fists of light fly out with the punches      bomb: an explosion on the ground, on both sides
 ## eyes: he keeps facing the enemy even when the stick points away
-## button: the button that charges it, punch if not given      glow: where the energy gathers
+## button: the button that charges it, punch if not given      glow: where the energy gathers (glow_charge: while charging)
 ## ups: how high each hit throws the enemy, one number per hit
 ## recoil: pushes him back off the enemy after the last hit      wind: a tornado, on both sides
 ## wait: seconds before he moves toward the enemy      room: bounces back this far from them while charging
@@ -124,8 +124,8 @@ const LIST: Dictionary[StringName, Dictionary] = {
 	&"send_off": {name = "Reverse roundhouse", damage = 34, push = 880, reach = 58, step = 40, limb = &"ankle_b", up = 90, high = 80, heavy = true, finisher = true, air = true, float = 0.25, hurls = true},
 	&"crescent_moon": {name = "Crescent moon kick", damage = 26, push = 60, reach = 62, step = 90, limb = &"ankle_f", up = 540, high = 95, heavy = true, launch = true, head = true, leap = 330, float = 0.75, moon = true},
 	# The big kicks. Hold kick, with or without a direction.
-	## One plain kick up at the face, then a taunt. The enemy flies into the sky, bounces off something up there and crashes back down.
-	&"dragon_kick": {name = "Rain dragon kick", damage = 48, push = 620, reach = 62, step = 0, rush = 900, seek = 240, limb = &"ankle_f", up = 300, high = 80, heavy = true, finisher = true, single = true, hits_down = true, sky = true, rebound = true, wait = 0.09, room = 88.0, cheer = "WHAT A KICK!", button = &"kick", glow = [&"ankle_f"], charge = &"dragon_charge"},
+	## One long step and a kick up at the face. Then he watches them go and strikes a pose. The enemy flies into the sky, bounces off something up there and crashes back down.
+	&"dragon_kick": {name = "Rain dragon kick", damage = 48, push = 620, reach = 62, step = 0, rush = 900, seek = 240, limb = &"ankle_f", up = 300, high = 80, heavy = true, finisher = true, single = true, hits_down = true, sky = true, rebound = true, wait = 0.04, room = 88.0, cheer = "OFF TO SPACE!", button = &"kick", glow = [&"hand_f", &"ankle_f"], glow_charge = [&"hand_f"], charge = &"dragon_charge"},
 	&"triple_crescent": {
 		name = "Triple crescent", damage = 32, push = 60, reach = 64, step = 40, rush = 900, seek = 190, limb = &"ankle_f", up = 580, high = 100, heavy = true, launch = true, head = true, leap = 330, float = 0.75, moon = true, button = &"kick", glow = [&"ankle_f"], charge = &"spin_charge",
 		limbs = [&"ankle_f", &"ankle_f", &"ankle_f", &"ankle_f"], small = {damage = 5, push = 20, up = 0, heavy = false},

@@ -1458,6 +1458,13 @@ func _draw_swoosh() -> void:
 		for limb: StringName in _data.get("glow", []):
 			if move_time < _hit_times[-1] + 0.05 and not (_data.has("boot") and move_time > _hit_times[0]):
 				PowerUp.draw_core(_glow, figure.figure_transform() * Stickman.solve(figure.read_pose())[limb], _data.power, PowerUp.colour_at(_data.power, _second), _clock)
+		var flash := 1.0 - (move_time - _hit_times[0]) / 0.4
+		if _data.has("rebound") and flash > 0.0 and flash <= 1.0:
+			# A burst of light behind the kicking leg.
+			var spot := foot() - global_position - Vector2(facing * 8.0, -8)
+			var light := PowerUp.colour_at(_data.power, _second)
+			PowerUp.light(_glow, spot, Vector2.ONE * (30.0 + 34.0 * (1.0 - flash)), Color(light, flash))
+			PowerUp.light(_glow, spot, Vector2.ONE * 24.0 * flash, Color(1, 1, 1, flash))
 	for i in _hit_times.size():
 		if _limb_of(move, i) == &"head":
 			continue
@@ -1521,7 +1528,8 @@ func _draw_charge() -> void:
 	if _charge_move == &"giant_palm":
 		_grow = clampf((_charge_pose - (0.5 if _second else 0.0)) / 1.8, 0.05, 1.0)
 	elif Weapons.find(_charge_move).has("glow"):
-		for limb: StringName in Weapons.find(_charge_move).glow:
+		var charging := Weapons.find(_charge_move)
+		for limb: StringName in charging.get("glow_charge", charging.glow):
 			PowerUp.draw_core(_glow, j[limb], power, colour, _clock)
 	elif _in_hand().kind == &"none":
 		PowerUp.draw_core(_glow, j.hand_f, power, colour, _clock)
