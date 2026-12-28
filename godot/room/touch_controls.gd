@@ -16,23 +16,49 @@ const BUTTONS: Array[Dictionary] = [
 	{action = &"jump", text = "JUMP", from_corner = Vector2(122, 118), size = 27.0},
 ]
 
-var _stick_finger := -1
+## Finger numbers can be anything, even below 0, so this says whether the stick is held.
+var _stick_held := false
+var _stick_finger := 0
 var _stick_from := Vector2.ZERO
 var _stick := Vector2.ZERO
 var _stick_jump := false
 var _fingers: Dictionary[int, StringName] = {}
+var _web_touch: JavaScriptObject
 
 
 func _ready() -> void:
 	visible = DisplayServer.is_touchscreen_available()
 	set_process_input(visible)
+	if OS.has_feature("web"):
+		# Browsers sometimes forget to say that a finger was lifted. The page always knows how many are left.
+		_web_touch = JavaScriptBridge.create_callback(_on_web_touch)
+		var page := JavaScriptBridge.get_interface("window")
+		for what: String in ["touchstart", "touchend", "touchcancel"]:
+			page.addEventListener(what, _web_touch, true)
+
+
+func _on_web_touch(args: Array) -> void:
+	var left: int = args[0].touches.length
+	if left == 0 or (left == 1 and args[0].type == "touchstart"):
+		_let_go()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_let_go()
+
+
+func _let_go() -> void:
+	for finger: int in _fingers.keys():
+		_finger_up(finger)
+	if _stick_held:
+		_finger_up(_stick_finger)
 
 
 ## Hides the buttons while a menu is open, and lets go of everything.
 func set_active(on: bool) -> void:
 	on = on and DisplayServer.is_touchscreen_available()
-	for finger: int in _fingers.keys() + [_stick_finger]:
-		_finger_up(finger)
+	_let_go()
 	visible = on
 	set_process_input(on)
 
@@ -51,7 +77,7 @@ func _input(event: InputEvent) -> void:
 			_finger_down(event.index, event.position)
 		else:
 			_finger_up(event.index)
-	elif event is InputEventScreenDrag and event.index == _stick_finger:
+	elif event is InputEventScreenDrag and _stick_held and event.index == _stick_finger:
 		_stick = (event.position - _stick_from).limit_length(STICK_REACH) / STICK_REACH
 		_send_stick()
 
@@ -63,16 +89,19 @@ func _finger_down(finger: int, at: Vector2) -> void:
 			Input.action_press(button.action)
 			queue_redraw()
 			return
-	if _stick_finger < 0 and at.x < size.x * 0.5 and at.y > size.y * 0.3:
+	# A new finger always takes over the stick, in case the last one was never let go.
+	if at.x < size.x * 0.5 and at.y > size.y * 0.3:
+		_stick_held = true
 		_stick_finger = finger
 		_stick_from = at
 		_stick = Vector2.ZERO
+		_send_stick()
 		queue_redraw()
 
 
 func _finger_up(finger: int) -> void:
-	if finger >= 0 and finger == _stick_finger:
-		_stick_finger = -1
+	if _stick_held and finger == _stick_finger:
+		_stick_held = false
 		_stick = Vector2.ZERO
 		_send_stick()
 	elif _fingers.has(finger):
@@ -104,7 +133,7 @@ func _send_stick() -> void:
 
 
 func _draw() -> void:
-	var held := _stick_finger >= 0
+	var held := _stick_held
 	var middle := _stick_from if held else _stick_home()
 	_circle(middle, 50.0, false)
 	draw_circle(middle + _stick * STICK_REACH, 21.0, Color(1, 1, 1, 0.5), true, -1.0, true)
