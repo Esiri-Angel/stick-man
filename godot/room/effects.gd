@@ -359,6 +359,19 @@ func _draw_daisy(d: Dictionary) -> void:
 	_glow.draw_circle(d.at, long * 0.2, Color(1.0, 0.8, 0.3, 0.8 * fade), true, -1.0, true)
 
 
+## The blur left when the Captain teleports: his shape breaks up into sideways streaks.
+func vanish(at: Vector2) -> void:
+	ring(at, 34.0, 0.18, TEAL)
+	for i in 14:
+		var side := -1.0 if i % 2 else 1.0
+		_bits.append({at = at + Vector2(randf_range(-8, 8), -34.0 + i * 5.0), speed = Vector2(side * randf_range(120, 420), 0), life = 0.22, full = 0.22, colour = Color.WHITE if i % 3 == 0 else Color("7ef9e5"), size = randf_range(1.4, 2.8), line = true})
+
+
+## Speed lines behind someone flying fast.
+func streak(at: Vector2, speed: Vector2) -> void:
+	_bits.append({at = at, speed = speed * 0.5, life = 0.2, full = 0.2, colour = Color("e9e4ff"), size = 1.6, line = true})
+
+
 ## Broken pieces and dust flying off a wall.
 func wall_dust(at: Vector2, side: float) -> void:
 	for i in 12:

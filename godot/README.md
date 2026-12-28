@@ -22,6 +22,7 @@ Big moves:
 
 - **Daisy cutter:** hold Punch, then let go. A dash straight through everyone that tosses them up spinning. Then the Captain claps and they go off like a firework.
 - **Skybreaker uppercut:** hold Down and Punch, then let go. A flying uppercut that throws the enemy up. Keep tapping Punch to bounce them with more flying uppercuts. Hold away and press Kick to end it with a **Reverse roundhouse**, a jumping, spinning kick that sends them flying across the room and into the wall.
+- **Vanish strikes:** in the air next to a flying enemy, hold away and tap Punch. The Captain teleports ahead of them and hits them again, up to seven times. The eighth is a slam into the ground. It works after the Skybreaker uppercut and in any bare-hand air fight.
 - **Rainbreaker palm:** hold toward the enemy and Punch, then let go. A giant hand of light flies across the room and hits everyone in its way. The Captain learns it later in the game: the story calls `captain.learn(&"giant_palm")`. In the training room, the Palm button locks and unlocks it.
 - **Charged punch:** the same buttons, until the palm is learned.
 - The longer you hold any of these, the harder it hits. Gold means full power. Jump, Kick or Dodge cancels it. With a weapon, holding Punch charges that weapon's big ending.

@@ -20,6 +20,7 @@ class_name Moves
 ## bounces: tapping punch keeps the enemy up      rise: swoops up from below the enemy
 ## hurls: the enemy flies far and crashes if a wall is in the way
 ## palm: fires a giant hand that hits everyone in line      later: has to be learned first, see Captain.learn()
+## blink: teleports next to the enemy first
 ## small: what the earlier hits do; only the last one uses the full numbers
 const LIST: Dictionary[StringName, Dictionary] = {
 	&"jab": {name = "Jab", damage = 8, push = 90, reach = 38, step = 68, limb = &"hand_f", head = true},
@@ -88,6 +89,13 @@ const LIST: Dictionary[StringName, Dictionary] = {
 	&"send_off": {name = "Reverse roundhouse", damage = 34, push = 880, reach = 58, step = 40, limb = &"ankle_b", up = 90, high = 80, heavy = true, finisher = true, air = true, float = 0.25, hurls = true},
 	&"crescent_moon": {name = "Crescent moon kick", damage = 26, push = 60, reach = 62, step = 90, limb = &"ankle_f", up = 540, high = 95, heavy = true, launch = true, head = true, leap = 330, float = 0.75, moon = true},
 	# Air combo moves.
+	## Teleport strikes, away and punch in the air: see VANISH for where each one appears.
+	&"vanish_fist": {name = "Vanish strike", damage = 11, push = 20, reach = 60, step = 0, limb = &"hand_f", up = 60, air = true, float = 0.12, high = 90, blink = true},
+	&"vanish_spin": {name = "Vanish strike", damage = 11, push = 20, reach = 60, step = 0, limb = &"hand_f", up = 60, air = true, float = 0.12, high = 90, blink = true, head = true},
+	&"vanish_upper": {name = "Vanish strike", damage = 12, push = 20, reach = 60, step = 0, limb = &"hand_f", up = 60, air = true, float = 0.12, high = 90, blink = true, head = true},
+	&"vanish_hammer": {name = "Vanish strike", damage = 12, push = 20, reach = 60, step = 0, limb = &"hand_f", up = 60, air = true, float = 0.12, high = 90, blink = true, head = true},
+	&"vanish_palm": {name = "Vanish strike", damage = 13, push = 20, reach = 60, step = 0, limb = &"hand_f", up = 60, air = true, float = 0.12, high = 90, blink = true},
+	&"vanish_slam": {name = "Vanish slam", damage = 40, push = 60, reach = 60, step = 0, limb = &"hand_f", air = true, float = 0.12, high = 90, blink = true, heavy = true, finisher = true, slam = 900},
 	&"air_fist": {name = "Air fist", damage = 9, push = 45, reach = 46, step = 40, limb = &"hand_f", up = 190, high = 70, air = true, float = 0.3},
 	&"air_palm": {name = "Air palm", damage = 10, push = 45, reach = 46, step = 40, limb = &"hand_b", up = 190, high = 70, air = true, float = 0.3},
 	&"air_spin_kick": {name = "Air spin kick", damage = 11, push = 45, reach = 52, step = 40, limb = &"ankle_f", up = 200, high = 70, air = true, float = 0.3},
@@ -139,6 +147,20 @@ const COMBOS: Dictionary[StringName, Dictionary] = {
 }
 
 ## Hits in the air, one after another. You can swap between punch and kick.
+## Away and punch in the air: he vanishes, appears ahead of the flying enemy and hits them again.
+## level: how far below (+) or above (-) the enemy he appears      send: how fast the enemy flies off
+## (x is away from him; a y of 0 keeps them at a good height)
+const VANISH: Array[Dictionary] = [
+	{move = &"vanish_fist", level = 4.0, send = Vector2(560, 0)},
+	{move = &"vanish_spin", level = 4.0, send = Vector2(600, 0)},
+	{move = &"vanish_upper", level = 34.0, send = Vector2(200, -330)},
+	{move = &"vanish_hammer", level = -40.0, send = Vector2(330, 260)},
+	{move = &"vanish_palm", level = 4.0, send = Vector2(640, 0)},
+	{move = &"vanish_fist", level = 4.0, send = Vector2(640, 0)},
+	{move = &"vanish_upper", level = 34.0, send = Vector2(120, -350)},
+	{move = &"vanish_slam", level = -40.0, send = Vector2.ZERO},
+]
+
 const AIR: Dictionary[StringName, Array] = {
 	&"punch": [&"air_fist", &"air_palm", &"air_whirl", &"air_drop"],
 	&"kick": [&"air_spin_kick", &"air_split_kick", &"air_whirl", &"air_drop"],

@@ -25,6 +25,8 @@ const HOLD_TIME := 0.27
 ## Holding the charge this long gives full power.
 const FULL_CHARGE := 0.9
 const GOLD := Color("ffd76a")
+## A teleport strike hides the Captain for this long.
+const GONE := 0.045
 
 @export_group("Running")
 @export var run_speed := 190.0
@@ -72,6 +74,11 @@ var _charge_move: StringName = &""
 var _charge := 0.0
 ## After Skybreaker, every tap of punch is another flying uppercut until the enemy lands.
 var _bouncing := false
+## How many teleport strikes have been done in a row.
+var _vanish_step := 0
+var _blink: Dictionary = {}
+## No room behind the enemy: this hit throws them back over his head, away from the wall.
+var _cornered := false
 ## Moves marked "later" in moves.gd that the Captain has learned so far.
 var _learned: Dictionary[StringName, bool] = {}
 ## Where the stick pointed when the queued button was pressed.
@@ -226,8 +233,9 @@ func _tick_timers(delta: float) -> void:
 	_flip_time -= delta
 	_chase_time -= delta
 	_wall_lock -= delta
-	if _bouncing and not move and not _airborne_foe(400.0):
+	if (_bouncing or _vanish_step > 0) and not move and not _airborne_foe(400.0):
 		_bouncing = false
+		_vanish_step = 0
 	_brake_time -= delta
 	_jump_buffer -= delta
 	_ghost_wait -= delta
@@ -467,31 +475,71 @@ func _start_charge(key: StringName) -> void:
 	figure.play(key, 0.12, true)
 
 
-## Punch while holding down, and what follows it while the enemy is still being bounced:
-## punch bounces them again, away and kick sends them flying.
-func _special_attack(button: StringName, stick := _direction()) -> bool:
-	var bounced := _airborne_foe(260.0) if _bouncing else null
-	if button == &"kick" and bounced:
-		var gap := bounced.global_position.x - global_position.x
+## Punch while holding down, and what can follow a launch. "launched" means the last move just threw them up.
+## Away and punch teleports to them, away and kick sends them flying after the uppercut,
+## and plain punch bounces them again after the uppercut.
+func _special_attack(button: StringName, stick := _direction(), launched := false) -> bool:
+	var chain := _vanish_step > 0
+	var foe := _airborne_foe(420.0 if _bouncing or chain else 150.0)
+	if foe:
+		var gap := foe.global_position.x - global_position.x
 		var side := signf(gap) if absf(gap) > 4.0 else facing
-		if stick * side > -0.3:
-			return false
-		facing = side
-		_bouncing = false
-		_air_used = true
-		_combo = &""
-		_start_move(&"send_off", false)
-		return true
-	if button != &"punch":
-		return false
-	if bounced:
-		_combo = &""
-		_start_move(&"sky_uppercut", false)
-		return true
-	if Input.is_action_pressed(&"down") and is_on_floor():
+		# He changes sides with every teleport, so once it has started any direction carries on.
+		var away := absf(stick) > 0.3 if chain else stick * side < -0.3
+		if away and button == &"kick" and (_bouncing or chain):
+			facing = side
+			_bouncing = false
+			_air_used = true
+			_combo = &""
+			_start_move(&"send_off", false)
+			return true
+		if away and button == &"punch" and (_bouncing or chain or (not armed() and (launched or not is_on_floor()))):
+			_combo = &""
+			_vanish(foe)
+			return true
+		if button == &"punch" and _bouncing:
+			_combo = &""
+			_start_move(&"sky_uppercut", false)
+			return true
+	if button == &"punch" and Input.is_action_pressed(&"down") and is_on_floor():
 		_start_charge(&"skybreaker")
 		return true
 	return false
+
+
+## Vanish here and appear ahead of the enemy, wherever the last hit sent them.
+func _vanish(foe: Node2D) -> void:
+	_blink = Moves.VANISH[_vanish_step]
+	_vanish_step += 1
+	Effects.vanish(global_position - Vector2(0, 34))
+	_ghost(TEAL, 0.75, 0.3)
+	var side := signf(foe.velocity.x) if absf(foe.velocity.x) > 5.0 else facing
+	_start_move(_blink.move, false)
+	_mark = foe
+	facing = -side
+	# No room between the enemy and a wall: come from the other side.
+	var spot := _blink_spot()
+	_cornered = _wall_between(foe.global_position, spot - Vector2(facing * 12.0, 0))
+	if _cornered:
+		facing = side
+		spot = _blink_spot()
+	global_position = spot
+	velocity = Vector2.ZERO
+	Effects.vanish(spot - Vector2(0, 34))
+
+
+## Where to stand so the fist lands exactly when the enemy arrives.
+func _blink_spot() -> Vector2:
+	var hit := _hit_times[0]
+	var meet: Vector2 = _mark.path_ahead(maxf(0.0, hit - move_time))
+	if _wall_between(_mark.global_position, meet):
+		meet.x = _mark.global_position.x
+	return Vector2(meet.x - facing * _strike_distance(move, hit), minf(meet.y + float(_blink.level), -2.0))
+
+
+func _wall_between(from: Vector2, to: Vector2) -> bool:
+	var ray := PhysicsRayQueryParameters2D.create(Vector2(from.x, minf(from.y, -4.0)), Vector2(to.x, minf(from.y, -4.0)), 1)
+	return not get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
 
 
 func _tick_charge(delta: float) -> void:
@@ -558,7 +606,7 @@ func _attack(button: StringName) -> void:
 
 ## The button that was pressed during a move plays now.
 func _follow_up(button: StringName, after: StringName, launched: bool) -> void:
-	if _special_attack(button, _queued_stick):
+	if _special_attack(button, _queued_stick, launched):
 		return
 	var was_air: bool = _data.get("air", false) or after == &"wall_kick"
 	# Weapon combos stay on the ground until their big ending. Jump still follows the enemy up.
@@ -687,6 +735,8 @@ func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {
 	_leapt = false
 	_hit_times = _find_hits(move)
 	_data = Weapons.find(move).duplicate()
+	if not _data.has("blink"):
+		_vanish_step = 0
 	if Weapons.MOVES.has(move):
 		_data.damage *= weapon.damage
 		_data.reach += maxf(0.0, weapon.reach - 7.0) + (13.0 if weapon.power == &"edge" and move == &"pass_cut" else 0.0)
@@ -745,7 +795,12 @@ func _tick_move(delta: float) -> void:
 		var next := _next_hit()
 		var gap: float = (_mark.global_position.x - global_position.x) * facing - _strike_distance(move, next)
 		velocity.x = facing * clampf(gap / maxf(0.03, next - move_time), -130.0, 460.0)
-	if data.get("air", false):
+	if data.has("blink"):
+		velocity = Vector2(0, minf(velocity.y, 40.0))
+		if is_instance_valid(_mark) and _hit_number < 0:
+			global_position = _blink_spot()
+			velocity = Vector2.ZERO
+	elif data.get("air", false):
 		if is_instance_valid(_mark) and move_time <= last_hit:
 			# Fly level with the enemy. A flying uppercut dips below them first.
 			var below := 6.0
@@ -919,6 +974,18 @@ func _strike_foes(data: Dictionary) -> void:
 			_bouncing = true
 			_air_step = -1
 			_air_used = false
+		if data.has("blink"):
+			_air_used = false
+			_air_step = -1
+			if _vanish_step >= Moves.VANISH.size():
+				_bouncing = false
+				_vanish_step = 0
+			else:
+				var send: Vector2 = _blink.send
+				if send.y == 0.0:
+					send.y = clampf((-100.0 - foe.global_position.y) * 2.2, -260.0, 120.0)
+				foe.fling(Vector2(send.x * facing * (-1.0 if _cornered else 1.0), send.y))
+				Effects.ring(_contact_point(foe), 46.0, 0.22, TEAL)
 		if data.get("hurls", false):
 			foe.hurl()
 		if data.has("through"):
@@ -1123,6 +1190,7 @@ func _animate(delta: float) -> void:
 		var calm := _is_calm()
 		figure.play(&"idle_calm" if calm else _held(&"idle"), 0.35 if calm else 0.17)
 	figure.advance(delta)
+	figure.visible = not (move and _data.has("blink") and move_time < GONE)
 	figure.facing = facing
 	figure.wind = velocity.x
 	if _spin_turn > 0.0 and not move:

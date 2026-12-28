@@ -8,6 +8,8 @@ enum State { IDLE, HURT, AIR, DOWN, GET_UP, FROZEN }
 
 ## Small hits cannot lift anyone above this.
 const JUGGLE_HEIGHT := 95.0
+const FLING_DRAG := 3.0
+const FLING_PULL := 0.32
 ## How long the ice holds, in seconds.
 const FREEZE_TIME := 2.6
 const ICE := Color("9fe3ff")
@@ -33,6 +35,8 @@ var _shock := 0.0
 var _twirl := 0.0
 ## Flying across the room after a big kick.
 var _hurled := false
+## Sent flying by a teleport strike: fast at first, then hanging in the air.
+var _flung := false
 var _slammed := false
 ## Launched enemies hang in the air a little longer.
 var _pull := 1.0
@@ -70,6 +74,7 @@ func reset() -> void:
 	_shock = 0.0
 	_twirl = 0.0
 	_hurled = false
+	_flung = false
 	figure.position.x = 0.0
 	_go(State.IDLE)
 	_ice.queue_redraw()
@@ -118,6 +123,23 @@ func hurl() -> void:
 		_pull = 0.38
 
 
+func fling(speed: Vector2) -> void:
+	if is_frozen():
+		return
+	velocity = speed
+	_pull = FLING_PULL
+	_flung = true
+	_start_fall(speed.x)
+
+
+## Where the enemy will be this many seconds from now.
+func path_ahead(seconds: float) -> Vector2:
+	if is_frozen() or state != State.AIR:
+		return global_position
+	var x := velocity.x * ((1.0 - exp(-FLING_DRAG * seconds)) / FLING_DRAG if _flung else seconds)
+	return global_position + Vector2(x, minf(-30.0 - global_position.y, velocity.y * seconds + 0.5 * gravity * _pull * seconds * seconds))
+
+
 ## Hang in the air and spin on the spot.
 func twirl(seconds: float) -> void:
 	if not is_frozen():
@@ -150,6 +172,7 @@ func take_hit(_damage: int, push: float, up: float, on_head: bool, knock: bool) 
 		return
 	_twirl = 0.0
 	_hurled = false
+	_flung = false
 	velocity.x = push
 	_slammed = up < 0.0
 	if is_on_floor():
@@ -233,6 +256,10 @@ func _physics_process(delta: float) -> void:
 		_twirl -= delta
 		velocity.y = minf(velocity.y, 14.0)
 		Effects.petals(global_position - Vector2(0, randf_range(0, 60)), signf(sin(_twirl * 22.0)))
+	if _flung:
+		if absf(velocity.x) > 150.0:
+			Effects.streak(global_position - Vector2(0, randf_range(8, 58)), velocity)
+		velocity.x *= exp(-FLING_DRAG * delta)
 	var falling_speed := velocity.y
 	velocity *= pace
 	move_and_slide()
@@ -257,6 +284,7 @@ func _physics_process(delta: float) -> void:
 				_go(State.IDLE)
 		State.AIR:
 			if is_on_floor() and falling_speed > 0.0 and _state_time > 0.03:
+				_flung = false
 				Effects.dust(global_position)
 				if _slammed:
 					_slammed = false
