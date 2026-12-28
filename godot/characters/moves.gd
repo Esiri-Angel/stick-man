@@ -19,6 +19,7 @@ class_name Moves
 ## through: dashes this fast, straight past the enemy      clap: the last hit goes off on everyone the dash touched
 ## bounces: tapping punch keeps the enemy up      rise: swoops up from below the enemy
 ## hurls: the enemy flies far and crashes if a wall is in the way
+## palm: fires a giant hand that hits everyone in line      later: has to be learned first, see Captain.learn()
 ## small: what the earlier hits do; only the last one uses the full numbers
 const LIST: Dictionary[StringName, Dictionary] = {
 	&"jab": {name = "Jab", damage = 8, push = 90, reach = 38, step = 68, limb = &"hand_f", head = true},
@@ -73,6 +74,8 @@ const LIST: Dictionary[StringName, Dictionary] = {
 	},
 	# Only when you hold the button.
 	&"charged_punch": {name = "Charged punch", damage = 24, push = 400, reach = 62, step = 330, limb = &"hand_f", up = 200, high = 80, heavy = true, hits_down = true, blast = true},
+	## A giant hand of light. Learned later in the game; until then this input is the charged punch.
+	&"giant_palm": {name = "Rainbreaker palm", damage = 62, push = 900, reach = 40, step = -90, limb = &"hand_f", up = 110, high = 80, heavy = true, finisher = true, hits_down = true, palm = true, later = true},
 	## Dashes through everyone, then a clap sets off the fireworks.
 	&"daisy_cutter": {
 		name = "Daisy cutter", damage = 30, push = 40, reach = 44, step = 0, limb = &"hand_f", up = 430, high = 100, heavy = true, hits_down = true,

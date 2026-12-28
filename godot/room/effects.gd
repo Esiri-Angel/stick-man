@@ -359,6 +359,14 @@ func _draw_daisy(d: Dictionary) -> void:
 	_glow.draw_circle(d.at, long * 0.2, Color(1.0, 0.8, 0.3, 0.8 * fade), true, -1.0, true)
 
 
+## Broken pieces and dust flying off a wall.
+func wall_dust(at: Vector2, side: float) -> void:
+	for i in 12:
+		_rocks.append({at = at + Vector2(0, randf_range(-34, 30)), floor = ground_under(at - Vector2(side * 14.0, 0)).y - 1.5, speed = Vector2(-side * randf_range(30, 260), randf_range(-280, 40)), angle = randf() * TAU, spin = randf_range(-14, 14), size = randf_range(2.0, 5.0), life = randf_range(0.6, 1.1), colour = Color("6b7184")})
+	for i in 6:
+		_puff(at + Vector2(-side * 4.0, randf_range(-26, 26)), Vector2(-side * randf_range(20, 90), randf_range(-60, 30)), 0.5)
+
+
 ## Someone hits a wall hard: a ring, cracks and broken pieces.
 func wall_crash(at: Vector2, side: float) -> void:
 	sound(&"finisher")

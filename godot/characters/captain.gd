@@ -72,6 +72,8 @@ var _charge_move: StringName = &""
 var _charge := 0.0
 ## After Skybreaker, every tap of punch is another flying uppercut until the enemy lands.
 var _bouncing := false
+## Moves marked "later" in moves.gd that the Captain has learned so far.
+var _learned: Dictionary[StringName, bool] = {}
 ## Where the stick pointed when the queued button was pressed.
 var _queued_stick := 0.0
 ## Everyone the Daisy cutter dashed through, waiting for the clap.
@@ -146,6 +148,15 @@ func equip(next: Dictionary) -> void:
 		Effects.ring(global_position - Vector2(0, 32), 34.0, 0.3, next.colour)
 		Effects.sound(&"slash")
 	weapon_changed.emit(next)
+
+
+## Call this when the story teaches the Captain a new move. False takes it away again.
+func learn(key: StringName, known := true) -> void:
+	_learned[key] = known
+
+
+func knows(key: StringName) -> bool:
+	return _learned.get(key, false) or not Moves.LIST[key].get("later", false)
 
 
 func armed() -> bool:
@@ -376,7 +387,7 @@ func _check_landing() -> void:
 			Effects.ring(global_position - Vector2(0, 4), 90.0, 0.38, TEAL, true)
 			Effects.ring(global_position - Vector2(0, 4), 58.0, 0.28, PURPLE, true)
 			Effects.sound(&"heavy")
-			for foe: Node2D in _foes():
+			for foe: Node2D in foes():
 				var gap: Vector2 = foe.global_position - global_position
 				if absf(gap.x) < 84.0 and gap.y > -40.0:
 					_strike(foe, 24, (signf(gap.x) if gap.x else 1.0) * 175.0, 320.0, true, false)
@@ -437,8 +448,14 @@ func _tick_holds(delta: float) -> void:
 		if button == &"kick":
 			_start_move(&"crescent_moon", false)
 		else:
-			var key: StringName = &"charged_punch" if _aim() == "_front" else &"daisy_cutter"
-			_start_charge(_combos[&"punch"].quick[-1] if armed() else key)
+			_start_charge(_combos[&"punch"].quick[-1] if armed() else _held_punch())
+
+
+## Which bare-hand special the stick asks for while punch is held.
+func _held_punch() -> StringName:
+	if _aim() == "_front":
+		return &"giant_palm" if knows(&"giant_palm") else &"charged_punch"
+	return &"skybreaker" if Input.is_action_pressed(&"down") else &"daisy_cutter"
 
 
 func _start_charge(key: StringName) -> void:
@@ -481,6 +498,10 @@ func _tick_charge(delta: float) -> void:
 	var before := _charge
 	_charge += delta
 	velocity.x *= pow(0.75, delta * 60.0)
+	# The direction can come a little late: it still picks the move until punch is let go.
+	if _charge_move == &"daisy_cutter" and _held_punch() != &"daisy_cutter":
+		_charge_move = _held_punch()
+		figure.play(_charge_move, 0.12, true)
 	if absf(_direction()) > 0.3:
 		facing = signf(_direction())
 	if before < FULL_CHARGE and _charge >= FULL_CHARGE:
@@ -587,7 +608,7 @@ func _attack_in_air(button: StringName) -> void:
 ## An enemy in the air, close enough to follow.
 func _airborne_foe(within := 150.0) -> Node2D:
 	var best: Node2D = null
-	for foe: Node2D in _foes():
+	for foe: Node2D in foes():
 		var gap := foe.global_position.distance_to(global_position)
 		if foe.is_airborne() and gap < within:
 			within = gap
@@ -693,7 +714,7 @@ func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {
 		_mark = null
 	if chased:
 		_mark = chased
-	if data.has("through"):
+	if data.has("through") or data.has("palm"):
 		_mark = null
 	if data.get("heavy", false) or from_dodge:
 		_ghost(TEAL, 0.42, 0.18)
@@ -813,9 +834,15 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			Effects.kick_dust(global_position, -facing, 4 + int(8.0 * power))
 		if data.get("clap", false) and number == _hit_times.size() - 1:
 			_clap(data)
+		if data.has("palm"):
+			PalmBlast.fire(self, global_position + Vector2(facing * 34.0, -42), data)
+			Effects.shake = maxf(Effects.shake, 10.0)
+			Effects.sound(&"heavy")
+			Effects.ring(global_position + Vector2(facing * 26.0, -42), 60.0, 0.3, GOLD if data.power >= 1.0 else TEAL)
+			Effects.kick_dust(global_position, -facing, 12)
 		if data.get("moon", false):
 			Effects.moon(global_position + Vector2(facing * 14.0, -44), facing)
-	if data.get("clap", false) and number == _hit_times.size() - 1:
+	if data.has("palm") or (data.get("clap", false) and number == _hit_times.size() - 1):
 		return
 	if number < _hit_times.size() - 1:
 		data = data.merged(data.small, true)
@@ -859,7 +886,7 @@ func _contact_point(foe: Node2D) -> Vector2:
 
 
 func _strike_foes(data: Dictionary) -> void:
-	for foe: Node2D in _foes():
+	for foe: Node2D in foes():
 		if foe in _already_hit or (foe.is_down() and not data.get("hits_down", false)):
 			continue
 		var gap: Vector2 = foe.global_position - global_position
@@ -914,6 +941,12 @@ func _clap(data: Dictionary) -> void:
 			var away := signf(foe.global_position.x - global_position.x)
 			Effects.firework(foe.global_position - Vector2(0, 34), power)
 			_strike(foe, roundi(data.damage), away * float(data.push), data.up, true, true, true, false, away)
+
+
+## The giant hand reached someone.
+func blast_hit(foe: Node2D, data: Dictionary, away: float) -> void:
+	_strike(foe, roundi(data.damage), away * float(data.push), data.up, true, true, true, false, away)
+	foe.hurl()
 
 
 ## What the special weapons do when they land.
@@ -1029,7 +1062,7 @@ func _start_air_move(button: StringName) -> void:
 func _tick_air_move(delta: float) -> void:
 	_air_time += delta
 	_ghost_trail(Color("5eead4"), 0.35, 0.14)
-	for foe: Node2D in _foes():
+	for foe: Node2D in foes():
 		if foe in _already_hit or foe.is_down():
 			continue
 		var gap: Vector2 = foe.global_position - global_position
@@ -1041,13 +1074,13 @@ func _tick_air_move(delta: float) -> void:
 				_strike(foe, 15, facing * 85.0, 330.0, true, false)
 
 
-func _foes() -> Array[Node]:
+func foes() -> Array[Node]:
 	return get_tree().get_nodes_in_group(&"foes")
 
 
 func _nearest_foe(x: float, within: float) -> Node2D:
 	var best: Node2D = null
-	for foe: Node2D in _foes():
+	for foe: Node2D in foes():
 		var gap: float = absf(foe.global_position.x - x)
 		if gap < within:
 			within = gap
@@ -1171,6 +1204,8 @@ func _draw_charge() -> void:
 	var at := figure.figure_transform() * (j.hand_f.lerp(WeaponArt.tip(j, weapon.kind), 0.6) if armed() else j.hand_f)
 	var beat := 1.0 + 0.15 * sin(_clock * (40.0 if full else 22.0))
 	var size := (3.0 + 8.0 * power) * beat
+	if _charge_move == &"giant_palm":
+		PalmBlast.draw_hand(_glow, at, 9.0 + 15.0 * power * beat, facing, colour, 0.35 + 0.4 * power)
 	_glow.draw_circle(at, size * 2.4, Color(colour, 0.12 + 0.12 * power), true, -1.0, true)
 	_glow.draw_circle(at, size * 1.4, Color(colour, 0.35), true, -1.0, true)
 	_glow.draw_circle(at, size * 0.65, Color(1, 1, 1, 0.9), true, -1.0, true)

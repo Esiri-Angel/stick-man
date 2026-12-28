@@ -30,8 +30,8 @@ func _physics_process(delta: float) -> void:
 		middle = (middle + _flyer.global_position.x) / 2.0
 		apart = absf(target.position.x - _flyer.global_position.x)
 	# Step back until both fit on the screen.
-	_wide = lerpf(_wide, clampf(320.0 / (apart / 2.0 + 60.0) / closeness, 0.7, 1.0), 1.0 - exp(-14.0 * delta))
-	position.x = lerpf(position.x, middle, 1.0 - exp(-(22.0 if _flyer_time > 0.0 else 6.0) * delta))
+	_wide = lerpf(_wide, clampf(320.0 / (apart / 2.0 + 80.0) / closeness, 0.5, 1.0), 1.0 - exp(-26.0 * delta))
+	position.x = lerpf(position.x, middle, 1.0 - exp(-(34.0 if _flyer_time > 0.0 else 6.0) * delta))
 	# Look up a little when the Captain is high in the air.
 	var rise := minf(0.0, target.position.y + 70.0) * 0.6
 	position.y = lerpf(position.y, _height + rise, 1.0 - exp(-7.0 * delta))
