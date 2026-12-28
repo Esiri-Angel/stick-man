@@ -60,7 +60,7 @@ func _physics_process(delta: float) -> void:
 
 ## The hand slams into a wall.
 func _burst() -> void:
-	var colour := PowerUp.colour_at(power)
+	var colour := PowerUp.colour_at(power, data.get("second", false))
 	Effects.shake = maxf(Effects.shake, 14.0)
 	Effects.sound(&"heavy")
 	Effects.ring(global_position, size * 2.2, 0.35, colour)
@@ -72,7 +72,7 @@ func _burst() -> void:
 func _draw() -> void:
 	var fade := clampf((_life - _age) / 0.2, 0.0, 1.0)
 	var grow := lerpf(0.45, 1.0, 1.0 - exp(-14.0 * _age))
-	var colour := PowerUp.colour_at(power)
+	var colour := PowerUp.colour_at(power, data.get("second", false))
 	# Streaks of light behind the hand.
 	for i in 9:
 		var y := (i - 4) / 4.0 * size * 0.85 * grow
@@ -81,7 +81,7 @@ func _draw() -> void:
 	draw_hand(self, Vector2.ZERO, size * grow * (1.0 + 0.03 * sin(_age * 50.0)), way, colour, fade)
 
 
-## Also used for the hand that grows round the Captain's fist while charging.
+## A hand of light with the palm forward.
 static func draw_hand(on: CanvasItem, at: Vector2, tall: float, side: float, colour: Color, alpha: float) -> void:
 	if _outline.is_empty():
 		_build()

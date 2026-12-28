@@ -381,13 +381,13 @@ func power_burst(at: Vector2, colour: Color) -> void:
 
 
 ## The star left in the sky after a home run, and the crowd that saw it.
-func twinkle(at: Vector2, way: float) -> void:
+func twinkle(at: Vector2, way: float, text: String) -> void:
 	sound(&"twinkle")
 	sound(&"cheer")
 	_flares.append({at = at, angle = PI / 2.0, length = 150.0, width = 9.0, colour = Color("fff3c4"), life = 0.6, full = 0.6, star = true})
 	_flares.append({at = at, angle = PI / 4.0, length = 60.0, width = 6.0, colour = Color.WHITE, life = 0.45, full = 0.45, star = true})
 	ring(at, 40.0, 0.4, Color("ffd76a"))
-	_numbers.append({at = at + Vector2(-way * 95.0, 66), text = "HOME RUN!", colour = Color("ffd76a"), life = 1.7, size = 22, wide = 200})
+	_numbers.append({at = at + Vector2(-way * 95.0, 66), text = text, colour = Color("ffd76a"), life = 1.7, size = 22, wide = 200})
 
 
 ## Speed lines behind someone flying fast.

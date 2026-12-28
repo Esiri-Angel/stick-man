@@ -74,6 +74,12 @@ var _charge_move: StringName = &""
 var _charge := 0.0
 ## Time in the powering-up animation, and how strongly the scene reacts to it.
 var _charge_pose := 0.0
+## Size of the ball of light in his palm, 0 to 1.
+var _grow := 0.0
+## True while he charges or does the second power of a hold.
+var _second := false
+## Pressing punch again before this moment of the current move switches to its second power.
+var _retap_until := 0.0
 var _might := 0.0
 ## True after Skybreaker until the enemy lands.
 var _bouncing := false
@@ -102,6 +108,8 @@ var _hit_times: PackedFloat32Array = []
 var _hit_number := -1
 var _leapt := false
 var _glow: Node2D
+## Drawn over everyone: the storm of light fists and the ball of light.
+var _front: Node2D
 var _mark: Node2D
 var _flow := 0.0
 var _flow_time := 0.0
@@ -143,6 +151,10 @@ func _ready() -> void:
 	_glow.draw.connect(_draw_swoosh)
 	add_child(_glow)
 	move_child(_glow, 0)
+	_front = Node2D.new()
+	_front.z_index = 30
+	_front.draw.connect(_draw_front)
+	add_child(_front)
 	figure.play(&"idle_calm", 0.0)
 	figure.advance(0.0)
 
@@ -218,6 +230,7 @@ func _physics_process(delta: float) -> void:
 	_wanted.clear()
 	queue_redraw()
 	_glow.queue_redraw()
+	_front.queue_redraw()
 
 
 # ---------- buttons ----------
@@ -477,7 +490,7 @@ func _held_punch() -> StringName:
 	if foe and absf(stick) > 0.3 and stick * (foe.global_position.x - global_position.x) < 0.0:
 		return &"home_run"
 	if _aim() == "_front":
-		return &"giant_palm" if knows(&"giant_palm") else &"charged_punch"
+		return &"cloudburst"
 	return &"skybreaker" if Input.is_action_pressed(&"down") else &"daisy_cutter"
 
 
@@ -488,7 +501,31 @@ func _start_charge(key: StringName) -> void:
 	_charge = 0.0
 	_charge_move = key
 	_charge_pose = 0.0
+	_second = false
 	figure.play(Weapons.find(key).get("charge", key), 0.12, true)
+
+
+## The second power of a hold. The palm has to be learned first.
+static func second_of(key: StringName, palm: bool) -> StringName:
+	var next: StringName = Moves.SECOND.get(key, &"")
+	return &"charged_punch" if next == &"giant_palm" and not palm else next
+
+
+## A quick press right after letting go: keep the energy, change the power.
+func _retap() -> void:
+	var kept := _charge
+	var next := second_of(move, knows(&"giant_palm"))
+	_end_move()
+	_start_charge(next)
+	_second = true
+	_charge = kept
+	# Join the new pose halfway, so it is there at once.
+	_charge_pose = 0.5
+	velocity.x = 0.0
+	Effects.sound(&"spark")
+	Effects.power_burst(global_position, PowerUp.colour_at(0.0, true))
+	_ghost(PowerUp.colour_at(0.0, true), 0.8, 0.3)
+	_might = 1.4
 
 
 ## Punch while holding down, and what can follow a launch. "launched" means the last move just threw them up.
@@ -563,9 +600,9 @@ func _tick_charge(delta: float) -> void:
 		_charge_move = _held_punch()
 		_charge_pose = 0.0
 		figure.play(Moves.LIST[_charge_move].get("charge", _charge_move), 0.12, true)
-	if _charge_move == &"home_run":
+	if Weapons.find(_charge_move).has("eyes"):
 		# The stick points away, but his eyes stay on the enemy.
-		_bat.colour = PowerUp.colour_at(_charge / FULL_CHARGE)
+		_bat.colour = PowerUp.colour_at(_charge / FULL_CHARGE, _second)
 		var foe := _nearest_foe(global_position.x, 320.0)
 		if foe and absf(foe.global_position.x - global_position.x) > 3.0:
 			facing = signf(foe.global_position.x - global_position.x)
@@ -573,11 +610,11 @@ func _tick_charge(delta: float) -> void:
 		facing = signf(_direction())
 	if before < FULL_CHARGE and _charge >= FULL_CHARGE:
 		Effects.sound(&"spark")
-		Effects.power_burst(global_position, PowerUp.colour_at(1.0))
+		Effects.power_burst(global_position, PowerUp.colour_at(1.0, _second))
 		_might = 1.6
 	if not is_on_floor() or _jump_buffer > 0.0 or _wanted.has(&"kick"):
 		_stop_charge()
-	elif _charge > 0.1 and not Input.is_action_pressed(&"punch"):
+	elif _charge > 0.1 and (not _second or _charge_pose > 0.6) and not Input.is_action_pressed(&"punch"):
 		_release_charge()
 
 
@@ -588,7 +625,7 @@ func _release_charge() -> void:
 	_stop_charge()
 	var data := Weapons.find(key)
 	var damage: float = data.damage * (weapon.damage if Weapons.MOVES.has(key) else 1.0) * (1.0 + 1.2 * power)
-	var extra := {damage = damage, push = data.push * (1.0 + 0.6 * power), power = power}
+	var extra := {damage = damage, push = data.push * (1.0 + 0.6 * power), power = power, second = _second}
 	if Weapons.MOVES.has(key):
 		extra.name = "Charged " + data.name
 		extra.blast = true
@@ -596,7 +633,16 @@ func _release_charge() -> void:
 		extra.merge({up = data.up + 70.0 * power, leap = data.leap + 50.0 * power})
 	elif key == &"charged_punch" and power >= 1.0:
 		extra.merge({finisher = true, name = "Full charged punch"})
-	_start_move(key, false, key == &"home_run", extra)
+	elif key == &"cloudburst":
+		extra.small = {damage = data.small.damage * (1.0 + 1.2 * power)}
+		if power < 1.0:
+			# Not enough power for the sky: across the room it is.
+			extra.merge({sky = false, hurls = true, up = 160.0})
+	elif key == &"ground_bomb":
+		extra.merge({reach = data.reach + 80.0 * power, rear = data.rear + 80.0 * power})
+	_start_move(key, false, data.has("eyes"), extra)
+	if not _second and Moves.SECOND.has(key):
+		_retap_until = _hit_times[0] - 0.035
 
 
 func _stop_charge() -> void:
@@ -606,7 +652,9 @@ func _stop_charge() -> void:
 # ---------- combos ----------
 
 func _attack(button: StringName) -> void:
-	if move:
+	if move and button == &"punch" and move_time < _retap_until:
+		_retap()
+	elif move:
 		_queued = button
 		_queued_stick = _direction()
 	elif air_move:
@@ -746,6 +794,7 @@ func _next_move(button: StringName, pause: float, from_dodge := false) -> void:
 
 func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {}) -> void:
 	_stop_charge()
+	_retap_until = 0.0
 	move = next
 	move_time = 0.0
 	_queued = &""
@@ -787,7 +836,7 @@ func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {
 	if data.has("seek"):
 		var ahead := _nearest_foe(global_position.x + facing * float(data.seek) / 2.0, float(data.seek) / 2.0)
 		_mark = ahead if ahead else _mark
-	if data.has("through") or data.has("palm"):
+	if data.has("through") or data.has("palm") or data.has("bomb"):
 		_mark = null
 	if data.get("heavy", false) or from_dodge:
 		_ghost(TEAL, 0.42, 0.18)
@@ -899,7 +948,7 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			Effects.sound(&"whoosh")
 		if data.get("blast", false) and number == _hit_times.size() - 1:
 			var power: float = data.get("power", 0.0)
-			Effects.wave(global_position + Vector2(facing * 26.0, -38), facing, PowerUp.colour_at(power), 18.0 + 28.0 * power)
+			Effects.wave(global_position + Vector2(facing * 26.0, -38), facing, PowerUp.colour_at(power, _second), 18.0 + 28.0 * power)
 			Effects.kick_dust(global_position, -facing, 4 + int(8.0 * power))
 		if data.get("clap", false) and number == _hit_times.size() - 1:
 			_clap(data)
@@ -907,8 +956,15 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			PalmBlast.fire(self, global_position + Vector2(facing * 34.0, -42), data)
 			Effects.shake = maxf(Effects.shake, 10.0)
 			Effects.sound(&"heavy")
-			Effects.ring(global_position + Vector2(facing * 26.0, -42), 60.0, 0.3, PowerUp.colour_at(data.power))
+			Effects.ring(global_position + Vector2(facing * 26.0, -42), 60.0, 0.3, PowerUp.colour_at(data.power, _second))
 			Effects.kick_dust(global_position, -facing, 12)
+		if data.has("bomb"):
+			BombBlast.burst(self, global_position + Vector2(facing * 12.0, 0), float(data.reach), PowerUp.colour_at(data.power, _second))
+			Effects.quake(global_position + Vector2(facing * 12.0, 0))
+			Effects.slam(global_position + Vector2(facing * 12.0, 0))
+			Effects.shake = maxf(Effects.shake, 12.0 + 8.0 * float(data.power))
+			for side: float in [-1.0, 1.0]:
+				Effects.kick_dust(global_position, side * 2.0, 12)
 		if data.get("moon", false):
 			Effects.moon(global_position + Vector2(facing * 14.0, -44), facing)
 	if data.has("palm") or (data.get("clap", false) and number == _hit_times.size() - 1):
@@ -983,6 +1039,8 @@ func _strike_foes(data: Dictionary) -> void:
 		var slam: float = data.get("slam", 0.0)
 		var up: float = data.get("up", 0)
 		_strike(foe, roundi(damage), away * push, -slam if slam > 0.0 else up, data.get("heavy", false), data.get("knock", false), data.get("finisher", false), data.get("head", false), away)
+		if data.has("fists") and not data.get("heavy", false):
+			foe.flash_briefly()
 		if data.get("bounces", false):
 			_bouncing = true
 			_air_step = -1
@@ -1001,7 +1059,7 @@ func _strike_foes(data: Dictionary) -> void:
 				Effects.ring(_contact_point(foe), 46.0, 0.22, TEAL)
 		if data.get("sky", false):
 			Effects.sound(&"crack")
-			foe.to_the_sky(away)
+			foe.to_the_sky(away, "HOME RUN!" if move == &"home_run" else "OUT OF SIGHT!")
 		if data.get("hurls", false):
 			foe.hurl()
 		if data.has("through"):
@@ -1230,7 +1288,7 @@ func _feel_power(delta: float) -> void:
 	_might = lerpf(_might, power, 1.0 - exp(-(10.0 if _charge_move else 14.0) * delta))
 	figure.updraft = (430.0 + 190.0 * sin(_clock * 5.0)) * _might
 	figure.modulate = Color.WHITE.lerp(Color(1.22, 1.18, 1.08), minf(1.0, _might) * 0.8)
-	figure.outline = _outline.lerp(PowerUp.colour_at(power), minf(1.0, _might))
+	figure.outline = _outline.lerp(PowerUp.colour_at(power, _second), minf(1.0, _might))
 	if _charge_move:
 		Effects.focus = global_position + Vector2(facing * 14.0, -44)
 		Effects.zoom = maxf(Effects.zoom, 0.2 * power)
@@ -1298,8 +1356,26 @@ func _draw_swoosh() -> void:
 		_draw_arc_of(_limb_of(move, i), start, hit, _hit_times.size() < 4)
 		if _data.get("both", false):
 			_draw_arc_of(&"blade_b", start, hit, true)
+	if _hit_times.size() > 1 and _data.has("power") and (_data.has("fists") or _data.has("eyes")) and move_time < _hit_times[-1]:
+		# The energy waits in his hand for the last hit.
+		var from := _hit_times[-2] if _data.has("fists") else 0.0
+		if move_time > from:
+			var hand := figure.figure_transform() * Stickman.solve(figure.read_pose()).hand_f
+			var glow := PowerUp.colour_at(_data.power, _second)
+			PowerUp.light(_glow, hand, Vector2.ONE * 46.0, Color(glow, 0.5))
+			PowerUp.draw_core(_glow, hand, _data.power, glow, _clock)
 	if move == &"rapid_fists" and move_time > _hit_times[0] - 0.03 and move_time < _hit_times[-2] + 0.04:
 		_draw_many_fists()
+
+
+func _draw_front() -> void:
+	if _charge_move == &"giant_palm" or (move == &"giant_palm" and move_time < _hit_times[0]):
+		# He brings the ball of light forward, and it becomes the giant hand.
+		var power: float = _data.get("power", 0.0) if move else minf(1.0, _charge / FULL_CHARGE)
+		var palm := figure.figure_transform() * Stickman.solve(figure.read_pose()).hand_f
+		PowerUp.draw_orb(_front, palm, _grow, PowerUp.colour_at(power, _second), _clock)
+	if move and _data.has("fists") and move_time > _hit_times[0] - 0.05 and move_time < _hit_times[-2] + 0.05:
+		PowerUp.draw_fists(_front, Vector2(facing * 8.0, -42), facing, _data.get("power", 0.0), PowerUp.colour_at(_data.get("power", 0.0)), _clock)
 
 
 ## Powering up: see power_up.gd for the pictures.
@@ -1310,12 +1386,15 @@ func _draw_charge() -> void:
 		if key != &"line" and key != &"up" and key != &"look" and not key.begins_with("grip") and not key.begins_with("toe"):
 			j[key] = xf * j[key]
 	var power := minf(1.0, _charge / FULL_CHARGE)
-	var colour := PowerUp.colour_at(power)
-	PowerUp.draw_back(_glow, j, power, colour, _clock, facing)
+	var colour := PowerUp.colour_at(power, _second)
+	# For the palm the ball of light is the star, so the flames stay low.
+	PowerUp.draw_back(_glow, j, power, colour, _clock, 0.22 if _charge_move == &"giant_palm" else 1.0)
 	if _charge_move == &"giant_palm":
-		PowerUp.draw_spirit_hand(_glow, power, colour, _clock, facing)
-	if _in_hand().kind == &"none":
+		_grow = clampf((_charge_pose - (0.5 if _second else 0.0)) / 1.8, 0.05, 1.0)
+	elif _in_hand().kind == &"none":
 		PowerUp.draw_core(_glow, j.hand_f, power, colour, _clock)
+		if _charge_move == &"cloudburst":
+			PowerUp.draw_core(_glow, j.hand_b, power, colour, _clock + 0.4)
 	else:
 		var pose := Stickman.solve(figure.read_pose())
 		PowerUp.draw_blade(_glow, j.hand_f, xf * WeaponArt.tip(pose, _in_hand().kind), power, colour, _clock)

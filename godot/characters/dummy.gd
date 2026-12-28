@@ -44,6 +44,7 @@ var _slammed := false
 var _sky_from := Vector2.ZERO
 var _sky_way := 1.0
 var _sky_star := false
+var _sky_cheer := ""
 ## Launched enemies hang in the air a little longer.
 var _pull := 1.0
 var _air_length := 1.0
@@ -133,11 +134,12 @@ func hurl() -> void:
 
 ## Knocked so far into the distance that only a twinkle is left.
 ## The practice dummy drops back down. In the real game this is where an enemy would be beaten.
-func to_the_sky(way: float) -> void:
+func to_the_sky(way: float, cheer := "HOME RUN!") -> void:
 	if is_frozen() or state == State.SKY:
 		return
 	_sky_from = global_position
 	_sky_way = way
+	_sky_cheer = cheer
 	_sky_star = false
 	remove_from_group(&"foes")
 	_go(State.SKY)
@@ -160,7 +162,7 @@ func _fly_away(delta: float) -> void:
 	elif not _sky_star:
 		_sky_star = true
 		figure.visible = false
-		Effects.twinkle(global_position, _sky_way)
+		Effects.twinkle(global_position, _sky_way, _sky_cheer)
 	elif _state_time > SKY_TIME + SKY_GONE:
 		_leave_sky()
 		global_position = Vector2(_home, -330.0)
@@ -244,6 +246,11 @@ func take_hit(_damage: int, push: float, up: float, on_head: bool, knock: bool) 
 	figure.flash = Color.WHITE
 	figure.queue_redraw()
 	_bounced = false
+
+
+## For a storm of small hits, so the enemy is not white all the time.
+func flash_briefly() -> void:
+	_flash = 0.02
 
 
 func _start_fall(push: float) -> void:

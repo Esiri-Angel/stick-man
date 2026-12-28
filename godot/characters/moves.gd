@@ -2,6 +2,9 @@ class_name Moves
 ## Every punch and kick: how hard it hits and what follows it.
 ## The timing (when it hits, when the next move may start) is in the animation markers.
 
+## Let go of a charged move, quickly press again, and he charges the second one instead.
+const SECOND: Dictionary[StringName, StringName] = {&"cloudburst": &"giant_palm", &"skybreaker": &"ground_bomb", &"home_run": &"one_drop"}
+
 ## damage: health taken      push: how far back the enemy goes
 ## reach: how close the enemy must be      step: speed forward during the strike
 ## limb: the part that hits   up: throws the enemy into the air
@@ -24,6 +27,8 @@ class_name Moves
 ## sky: knocks the enemy into the distance      single: only hits one enemy
 ## rush, seek: how fast and how far he steps to reach that enemy
 ## charge: the animation while the button is held (0.9 seconds of build-up, then a loop)
+## fists: fists of light fly out with the punches      bomb: an explosion on the ground, on both sides
+## eyes: he keeps facing the enemy even when the stick points away
 ## small: what the earlier hits do; only the last one uses the full numbers
 const LIST: Dictionary[StringName, Dictionary] = {
 	&"jab": {name = "Jab", damage = 8, push = 90, reach = 38, step = 68, limb = &"hand_f", head = true},
@@ -80,8 +85,21 @@ const LIST: Dictionary[StringName, Dictionary] = {
 	&"charged_punch": {name = "Charged punch", damage = 24, push = 400, reach = 62, step = 330, limb = &"hand_f", up = 200, high = 80, heavy = true, hits_down = true, blast = true},
 	## A giant hand of light. Learned later in the game; until then this input is the charged punch.
 	&"giant_palm": {name = "Rainbreaker palm", damage = 62, push = 900, reach = 40, step = -90, limb = &"hand_f", up = 110, high = 80, heavy = true, finisher = true, hits_down = true, palm = true, charge = &"palm_charge", later = true},
+	## A storm of punches, and a last one that sends the enemy into the sky at full power.
+	&"cloudburst": {
+		name = "Cloudburst fists", damage = 24, push = 640, reach = 50, step = 16, rush = 900, seek = 190, limb = &"hand_f", up = 330, high = 80, heavy = true, finisher = true, head = true, hits_down = true,
+		fists = true, sky = true, charge = &"fists_charge", small = {damage = 2, push = 26, up = 0, heavy = false, finisher = false, head = true, sky = false, hurls = false, hits_down = false},
+		limbs = [&"hand_f", &"hand_b", &"hand_f", &"hand_b", &"hand_f", &"hand_b", &"hand_f", &"hand_b", &"hand_f", &"hand_b", &"hand_f", &"hand_b", &"hand_f", &"hand_b", &"hand_f"],
+	},
+	## He punches the ground, and everyone round him goes up.
+	&"ground_bomb": {name = "Ground bomb", damage = 32, push = 50, reach = 70, rear = 70, step = 0, limb = &"hand_f", up = 540, high = 90, heavy = true, finisher = true, launch = true, hits_down = true, bomb = true, charge = &"bomb_charge"},
+	## Palm on the belly, a quiet moment, and then a very short punch.
+	&"one_drop": {
+		name = "One drop punch", damage = 45, push = 980, reach = 46, step = 10, rush = 900, seek = 190, limb = &"hand_f", up = 120, high = 80, heavy = true, finisher = true, hits_down = true, single = true, hurls = true, blast = true, eyes = true, charge = &"drop_charge",
+		small = {damage = 1, push = 0, up = 0, heavy = false, finisher = false, hurls = false, hits_down = false},
+	},
 	## A bat of light, and the enemy leaves for the sky.
-	&"home_run": {name = "Skyline home run", damage = 56, push = 60, reach = 62, step = 60, rush = 900, seek = 190, limb = &"blade_f", up = 300, high = 80, heavy = true, finisher = true, hits_down = true, sky = true, single = true, charge = &"bat_charge"},
+	&"home_run": {name = "Skyline home run", damage = 56, push = 60, reach = 62, step = 60, rush = 900, seek = 190, limb = &"blade_f", up = 300, high = 80, heavy = true, finisher = true, hits_down = true, sky = true, single = true, eyes = true, charge = &"bat_charge"},
 	## Dashes through everyone, then a clap sets off the fireworks.
 	&"daisy_cutter": {
 		name = "Daisy cutter", damage = 30, push = 40, reach = 44, step = 0, limb = &"hand_f", up = 430, high = 100, heavy = true, hits_down = true,

@@ -1,21 +1,26 @@
 class_name PowerUp
 ## The pictures round the Captain while he charges a big move: a flame aura, light on the
-## ground, floating stones, the spirit hand and the energy in his fist or weapon.
+## ground, floating stones, the ball of light and the energy in his fist or weapon.
 ## Everything is worked out from the clock, so there is nothing to clean up afterwards.
 
 ## The glow starts yellow and ends blue. White in between keeps the change from looking grey.
 const START := Color("ffb31f")
 const BETWEEN := Color("ffe9b0")
 const FULL := Color("3f9bff")
+## Second powers are pink first and end purple.
+const SECOND_START := Color("ff5fae")
+const SECOND_BETWEEN := Color("ffd3f3")
+const SECOND_FULL := Color("9a4dff")
 
 static var _soft: GradientTexture2D
 
 
-static func colour_at(power: float) -> Color:
+static func colour_at(power: float, second := false) -> Color:
 	var t := clampf(power, 0.0, 1.0)
+	var between := SECOND_BETWEEN if second else BETWEEN
 	if t < 0.7:
-		return START.lerp(BETWEEN, smoothstep(0.5, 0.7, t))
-	return BETWEEN.lerp(FULL, smoothstep(0.7, 0.9, t))
+		return (SECOND_START if second else START).lerp(between, smoothstep(0.5, 0.7, t))
+	return between.lerp(SECOND_FULL if second else FULL, smoothstep(0.7, 0.9, t))
 
 
 ## A soft round light.
@@ -34,10 +39,10 @@ static func light(on: CanvasItem, at: Vector2, size: Vector2, colour: Color) -> 
 	on.draw_texture_rect(_soft, Rect2(at - size, size * 2.0), false, colour)
 
 
-static func draw_back(on: CanvasItem, j: Dictionary[StringName, Vector2], power: float, colour: Color, clock: float, facing: float) -> void:
+static func draw_back(on: CanvasItem, j: Dictionary[StringName, Vector2], power: float, colour: Color, clock: float, strength := 1.0) -> void:
 	var full := power >= 1.0
 	# Less light while the colour is nearly white. The small first flames are a bit stronger.
-	var dim := lerpf(1.0, 0.5, smoothstep(0.6, 0.85, colour.get_luminance())) * lerpf(1.7, 1.0, minf(1.0, power * 1.5))
+	var dim := lerpf(1.0, 0.5, smoothstep(0.6, 0.85, colour.get_luminance())) * lerpf(1.7, 1.0, minf(1.0, power * 1.5)) * strength
 	var middle := (j.hip + j.shoulder) / 2.0
 	# Light on the ground, with rings running outwards.
 	light(on, Vector2(middle.x, 1), Vector2(70 + 60 * power, 11 + 7 * power), Color(colour, (0.35 + 0.4 * power) * dim))
@@ -92,17 +97,62 @@ static func _flames(on: CanvasItem, middle: Vector2, size: float, colour: Color,
 	on.draw_set_transform(Vector2.ZERO)
 
 
-## The giant hand rises behind him before it is thrown.
-static func draw_spirit_hand(on: CanvasItem, power: float, colour: Color, clock: float, facing: float) -> void:
-	var rise := 1.0 - pow(1.0 - power, 2.0)
-	var tall := lerpf(12.0, 34.0, rise) * (1.0 + 0.025 * sin(clock * 9.0))
-	var at := Vector2(-facing * (34.0 + 12.0 * rise), lerpf(-20.0, -74.0, rise) + 2.5 * sin(clock * 3.0))
-	light(on, at, Vector2.ONE * tall * 1.9, Color(colour, 0.14 * rise))
-	for i in 3:
-		# It shivers with power: faint copies on both sides.
-		if power >= 1.0 and i > 0:
-			PalmBlast.draw_hand(on, at + Vector2(sin(clock * 40.0 + i * 2.0) * 3.0, cos(clock * 33.0 + i) * 2.0), tall * 1.03, facing, colour, 0.12)
-	PalmBlast.draw_hand(on, at, tall, facing, colour, (0.12 + 0.3 * rise) * lerpf(1.7, 0.75, minf(1.0, power * 1.4)))
+## A ball of light in his palm. It keeps growing for as long as he holds it.
+static func draw_orb(on: CanvasItem, at: Vector2, grow: float, colour: Color, clock: float) -> void:
+	var size := (4.0 + 17.0 * grow) * (1.0 + 0.05 * sin(clock * 26.0))
+	light(on, at, Vector2.ONE * size * 3.4, Color(colour, 0.55))
+	# Rays that turn slowly and flicker.
+	for i in 12:
+		var a := i * TAU / 12.0 + clock * (1.3 if i % 2 else -0.9)
+		var far := size * (1.7 + 0.8 * sin(clock * 13.0 + i * 2.7))
+		var side := Vector2.from_angle(a + PI / 2.0) * size * 0.16
+		var clear := Color(colour, 0.0)
+		var lit := Color(colour.lightened(0.3), 0.6)
+		on.draw_primitive([at - side, at + Vector2.from_angle(a) * far, at + side], [lit, clear, lit], PackedVector2Array())
+	on.draw_circle(at, size, Color(colour, 0.75), true, -1.0, true)
+	on.draw_circle(at, size * 0.82, Color(colour.lightened(0.45), 0.85), true, -1.0, true)
+	light(on, at, Vector2.ONE * size * 1.3, Color.WHITE)
+	on.draw_circle(at, size * 0.55, Color(1, 1, 1, 0.95), true, -1.0, true)
+	# Rings that spin round it like a small planet.
+	for i in 2:
+		on.draw_set_transform(at, clock * (2.2 if i else -1.7) + i, Vector2(1.0, 0.32))
+		on.draw_arc(Vector2.ZERO, size * (1.45 + 0.2 * i), 0.0, TAU * 0.8, 32, Color(colour.lightened(0.6), 0.8), 1.6, true)
+	on.draw_set_transform(Vector2.ZERO)
+	# Drops of light falling into it.
+	for i in 10:
+		var t := fposmod(clock * 1.6 + i * 0.618, 1.0)
+		var from := at + Vector2.from_angle(i * 2.4 + clock * 0.6) * (size + (1.0 - t) * 46.0)
+		on.draw_line(from, from + (from - at).normalized() * 9.0 * (1.0 - t), Color(colour.lightened(0.5), t), 1.5, true)
+
+
+## A storm of fists of light, in new places about 30 times a second.
+static func draw_fists(on: CanvasItem, from: Vector2, facing: float, power: float, colour: Color, clock: float) -> void:
+	for i in 8:
+		var beat := floorf(clock * 8.0 + i / 8.0)
+		var t := fposmod(clock * 8.0 + i / 8.0, 1.0)
+		var place := Vector2(fposmod(sin(beat * 12.9 + i * 78.2) * 437.5, 1.0), fposmod(sin(beat * 39.3 + i * 11.1) * 911.7, 1.0))
+		var way := Vector2(facing, 0).rotated((float((i * 3) % 8) / 7.0 - 0.5) * 1.3 + (place.y - 0.5) * 0.25)
+		var start := from + Vector2(0, (float((i * 3) % 8) / 7.0 - 0.5) * 34.0)
+		var at := start + way * (8.0 + (26.0 + 12.0 * place.x) * sqrt(t))
+		var size := (4.2 + 1.8 * place.x) * (0.85 + 0.45 * power)
+		var alpha := sin(PI * minf(1.0, t * 1.2)) * 0.8 if t < 0.83 else 0.0
+		var side := way.orthogonal() * size
+		var clear := Color(colour, 0.0)
+		var lit := Color(colour, alpha * 0.4)
+		on.draw_primitive([start - side * 0.3, at - side, at + side, start + side * 0.3], [clear, lit, lit, clear], PackedVector2Array())
+		light(on, at, Vector2.ONE * size * 2.2, Color(colour, alpha * 0.4))
+		# A fist seen from the side: dark edge, bright hand, lines between the fingers and a thumb.
+		var ink := Color(colour.darkened(0.55), alpha)
+		var skin := Color(colour.lightened(0.62), alpha)
+		var tall := way * size * 0.42
+		for part: Array in [[size * 1.24, ink], [size, skin]]:
+			on.draw_line(at - tall, at + tall, part[1], part[0] * 2.0, true)
+			on.draw_circle(at - tall, part[0], part[1], true, -1.0, true)
+			on.draw_circle(at + tall + side * 0.32, part[0] * 0.8, part[1], true, -1.0, true)
+			on.draw_circle(at + tall - side * 0.32, part[0] * 0.8, part[1], true, -1.0, true)
+		for k: float in [-0.45, 0.0, 0.45]:
+			on.draw_line(at + tall * 1.2 + side * k, at + tall + way * size * 0.72 + side * k, ink, 0.9, true)
+		on.draw_line(at - tall * 0.4 + side * 0.45 * facing, at + tall * 1.3 + side * 0.5 * facing, ink, 1.1, true)
 
 
 ## Energy pulled into his fist in bright curls.

@@ -135,11 +135,15 @@ func _combo_list() -> String:
 			lines.append("[color=#c084fc]   pause after 2[/color]  %s" % _names(combos[key].slow.slice(2)))
 	lines.append("[color=#ffd76a]In the air (punch)[/color]  %s" % _names(air[&"punch"]))
 	lines.append("[color=#ffd76a]In the air (kick)[/color]  %s" % _names(air[&"kick"]))
-	var held := "Charged " + _names([combos[&"punch"].quick[-1]]) if captain.armed() else _names([&"daisy_cutter"]) + "   [color=#ff9d5c]Toward + hold Punch[/color]  " + _names([&"giant_palm" if captain.knows(&"giant_palm") else &"charged_punch"])
+	var hold := func(way: String, key: StringName) -> String:
+		var next := Captain.second_of(key, captain.knows(&"giant_palm"))
+		return "[color=#ff9d5c]%s[/color]  %s" % [way, _names([key])] + ("  [color=#e29bff]tap again[/color] " + _names([next]) if next else "")
+	var held := "Charged " + _names([combos[&"punch"].quick[-1]]) if captain.armed() else _names([&"daisy_cutter"])
 	lines.append("[color=#ff9d5c]Hold Punch[/color]  %s   [color=#ff9d5c]Hold Kick[/color]  %s   [color=#ffd76a]Wall:[/color] Jump or Kick off it." % [held, _names([&"crescent_moon"])])
 	if not captain.armed():
-		lines.append("[color=#ff9d5c]Away + hold Punch[/color]  %s" % _names([&"home_run"]))
-	lines.append("[color=#ff9d5c]Down + hold Punch[/color]  %s, then the air combo, [color=#ff9d5c]Away + Punch[/color] to teleport, or [color=#ff9d5c]Away + Kick[/color] to send them flying." % _names([&"skybreaker"]))
+		lines.append(hold.call("Toward + hold Punch", &"cloudburst") + "   " + hold.call("Away + hold Punch", &"home_run"))
+	lines.append(hold.call("Down + hold Punch", &"skybreaker"))
+	lines.append("[color=#7ef9e5]After the uppercut:[/color] the air combo, [color=#7ef9e5]Away + Punch[/color] to teleport, or [color=#7ef9e5]Away + Kick[/color] to send them flying.")
 	return "\n".join(lines)
 
 
