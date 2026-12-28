@@ -20,6 +20,11 @@ const PUSH_OFF := 0.72
 const BODY_FRONT := 6.0
 ## From the Captain's head to the middle of the enemy, so heads never overlap.
 const HEAD_ROOM := 29.0
+## Hold punch or kick this long for the charged punch or the crescent moon kick.
+const HOLD_TIME := 0.27
+## Holding the charge this long gives full power.
+const FULL_CHARGE := 0.9
+const GOLD := Color("ffd76a")
 
 @export_group("Running")
 @export var run_speed := 190.0
@@ -60,6 +65,11 @@ var _next_storm := 0.0
 var _power_used := false
 var _first_hits: Array[Node] = []
 
+## How long punch and kick have been held. Below zero means this press is used up.
+var _held_for: Dictionary[StringName, float] = {&"punch": -1.0, &"kick": -1.0}
+## Building up a charged punch: the strike it will become, and how long so far.
+var _charge_move: StringName = &""
+var _charge := 0.0
 var _wanted: Dictionary[StringName, bool] = {}
 var _clock := 0.0
 var _queued: StringName = &""
@@ -118,6 +128,7 @@ func _ready() -> void:
 
 ## Put a weapon in the Captain's hands. Use an entry from Weapons.LIST.
 func equip(next: Dictionary) -> void:
+	_stop_charge()
 	_end_move()
 	_combo = &""
 	weapon = next
@@ -139,15 +150,20 @@ func _physics_process(delta: float) -> void:
 	for action: StringName in [&"punch", &"kick", &"dodge", &"jump"]:
 		if Input.is_action_just_pressed(action):
 			_wanted[action] = true
+			if _held_for.has(action):
+				_held_for[action] = 0.0
 	if Effects.hitstop > 0.0:
 		return
 	_clock += delta
 	_tick_timers(delta)
 	_read_buttons()
+	_tick_holds(delta)
 	if _dodge_time > 0.0:
 		_tick_dodge(delta)
 	elif move:
 		_tick_move(delta)
+	elif _charge_move:
+		_tick_charge(delta)
 	else:
 		_run(delta)
 	_jump(delta)
@@ -363,6 +379,7 @@ func _check_landing() -> void:
 # ---------- dodging ----------
 
 func _start_dodge() -> void:
+	_stop_charge()
 	_end_move()
 	var stick := _direction()
 	if absf(stick) > 0.3:
@@ -389,6 +406,66 @@ func _tick_dodge(delta: float) -> void:
 		velocity.x = facing * dash_speed * (1.0 if _dodge_time > 0.08 else 0.5)
 	else:
 		velocity.x *= pow(0.9, delta * 60.0)
+
+
+# ---------- holding a button ----------
+
+func _tick_holds(delta: float) -> void:
+	for button: StringName in _held_for:
+		if _held_for[button] < 0.0:
+			continue
+		if not Input.is_action_pressed(button):
+			_held_for[button] = -1.0
+			continue
+		_held_for[button] += delta
+		if _held_for[button] < HOLD_TIME or _charge_move or _dodge_time > 0.0 or air_move or not is_on_floor():
+			continue
+		# The first quick strike of this press finishes before the big one starts.
+		if move and (_queued or move_time < figure.marker(move, &"hit_end")):
+			continue
+		_held_for[button] = -1.0
+		_end_move()
+		_combo = &""
+		if button == &"kick":
+			_start_move(&"crescent_moon", false)
+		else:
+			_charge = 0.0
+			_charge_move = _combos[&"punch"].quick[-1] if armed() else &"charged_punch"
+			figure.play(_charge_move, 0.12, true)
+
+
+func _tick_charge(delta: float) -> void:
+	var before := _charge
+	_charge += delta
+	velocity.x *= pow(0.75, delta * 60.0)
+	if absf(_direction()) > 0.3:
+		facing = signf(_direction())
+	if before < FULL_CHARGE and _charge >= FULL_CHARGE:
+		Effects.sound(&"spark")
+		Effects.ring(global_position - Vector2(0, 34), 52.0, 0.3, GOLD)
+	if not is_on_floor() or _jump_buffer > 0.0 or _wanted.has(&"kick"):
+		_stop_charge()
+	elif not Input.is_action_pressed(&"punch"):
+		_release_charge()
+
+
+## The longer it was held, the harder it hits.
+func _release_charge() -> void:
+	var key := _charge_move
+	var power := minf(1.0, _charge / FULL_CHARGE)
+	_stop_charge()
+	var data := Weapons.find(key)
+	var damage: float = data.damage * (weapon.damage if Weapons.MOVES.has(key) else 1.0) * (1.0 + 1.2 * power)
+	var extra := {damage = damage, push = data.push * (1.0 + 0.6 * power), blast = true, power = power}
+	if Weapons.MOVES.has(key):
+		extra.name = "Charged " + data.name
+	elif power >= 1.0:
+		extra.merge({finisher = true, name = "Full charged punch"})
+	_start_move(key, false, false, extra)
+
+
+func _stop_charge() -> void:
+	_charge_move = &""
 
 
 # ---------- combos ----------
@@ -528,6 +605,7 @@ func _next_move(button: StringName, pause: float, from_dodge := false) -> void:
 
 
 func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {}) -> void:
+	_stop_charge()
 	move = next
 	move_time = 0.0
 	_queued = &""
@@ -660,6 +738,12 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 		_already_hit.clear()
 		if number > 0:
 			Effects.sound(&"whoosh")
+		if data.get("blast", false) and number == _hit_times.size() - 1:
+			var power: float = data.get("power", 0.0)
+			Effects.wave(global_position + Vector2(facing * 26.0, -38), facing, GOLD if power >= 1.0 else TEAL, 18.0 + 28.0 * power)
+			Effects.kick_dust(global_position, -facing, 4 + int(8.0 * power))
+		if data.get("moon", false):
+			Effects.moon(global_position + Vector2(facing * 14.0, -44), facing)
 	if number < _hit_times.size() - 1:
 		data = data.merged(data.small, true)
 	_strike_foes(data)
@@ -884,6 +968,9 @@ func _animate(delta: float) -> void:
 		figure.play(air_move, 0.09)
 	elif move:
 		pass
+	elif _charge_move:
+		# Hold still with the strike pulled back.
+		figure.time = minf(figure.time, figure.marker(_charge_move, &"windup") - delta)
 	elif not on_floor:
 		if _wall != 0.0:
 			figure.play(&"wall_slide", 0.08)
@@ -963,6 +1050,8 @@ func _draw() -> void:
 
 ## The bright arcs that fists and feet leave behind.
 func _draw_swoosh() -> void:
+	if _charge_move:
+		_draw_charge()
 	if not move:
 		return
 	for i in _hit_times.size():
@@ -973,6 +1062,28 @@ func _draw_swoosh() -> void:
 			_draw_arc_of(&"blade_b", start, hit, true)
 	if move == &"rapid_fists" and move_time > _hit_times[0] - 0.03 and move_time < _hit_times[-2] + 0.04:
 		_draw_many_fists()
+
+
+## Energy gathers in the fist, or along the weapon, and turns gold at full power.
+func _draw_charge() -> void:
+	var power := minf(1.0, _charge / FULL_CHARGE)
+	var full := power >= 1.0
+	var colour := GOLD if full else TEAL
+	var j := Stickman.solve(figure.read_pose())
+	var at := figure.figure_transform() * (j.hand_f.lerp(WeaponArt.tip(j, weapon.kind), 0.6) if armed() else j.hand_f)
+	var beat := 1.0 + 0.15 * sin(_clock * (40.0 if full else 22.0))
+	var size := (3.0 + 8.0 * power) * beat
+	_glow.draw_circle(at, size * 2.4, Color(colour, 0.12 + 0.12 * power), true, -1.0, true)
+	_glow.draw_circle(at, size * 1.4, Color(colour, 0.35), true, -1.0, true)
+	_glow.draw_circle(at, size * 0.65, Color(1, 1, 1, 0.9), true, -1.0, true)
+	for i in 9:
+		# Sparks rush in from all around.
+		var t := fposmod(_clock * 2.4 + i * 0.37, 1.0)
+		var way := Vector2.from_angle(i * 2.4)
+		var far := (1.0 - t) * (26.0 + 20.0 * power)
+		_glow.draw_line(at + way * (size + far), at + way * (size + far + 8.0 * (1.0 - t) + 2.0), Color(colour, t), 1.6, true)
+	if full:
+		_glow.draw_arc(at, 17.0 + 3.0 * sin(_clock * 18.0), _clock * 7.0, _clock * 7.0 + 4.4, 28, Color(GOLD, 0.8), 1.8, true)
 
 
 func _draw_arc_of(limb: StringName, start: float, hit: float, wide: bool) -> void:

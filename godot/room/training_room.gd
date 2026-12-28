@@ -123,7 +123,7 @@ func _combo_list() -> String:
 			lines.append("[color=#c084fc]   pause after 2[/color]  %s" % _names(combos[key].slow.slice(2)))
 	lines.append("[color=#ffd76a]In the air (punch)[/color]  %s" % _names(air[&"punch"]))
 	lines.append("[color=#ffd76a]In the air (kick)[/color]  %s" % _names(air[&"kick"]))
-	lines.append("[color=#ffd76a]Air combo:[/color] land a launching strike, then keep attacking or press Jump.   [color=#ffd76a]Wall:[/color] push into it, then Jump or Kick.")
+	lines.append("[color=#ff9d5c]Hold Punch[/color]  %s   [color=#ff9d5c]Hold Kick[/color]  %s   [color=#ffd76a]Air combo:[/color] launch them, then keep attacking.   [color=#ffd76a]Wall:[/color] jump at it, then Jump or Kick." % ["Charged " + _names([combos[&"punch"].quick[-1]]) if captain.armed() else "Charged punch", _names([&"crescent_moon"])])
 	return "\n".join(lines)
 
 

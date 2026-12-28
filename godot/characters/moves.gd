@@ -15,6 +15,7 @@ class_name Moves
 ## air: used in air combos; the Captain flies to the enemy
 ## slam: drives the enemy down into the ground
 ## flies: keeps gliding forward until it reaches someone
+## blast: a shockwave leaves the fist      moon: a glowing crescent follows the foot
 ## small: what the earlier hits do; only the last one uses the full numbers
 const LIST: Dictionary[StringName, Dictionary] = {
 	&"jab": {name = "Jab", damage = 8, push = 90, reach = 38, step = 68, limb = &"hand_f", head = true},
@@ -67,6 +68,9 @@ const LIST: Dictionary[StringName, Dictionary] = {
 		leap = 175, float = 0.4, flies = true,
 		limbs = [&"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b", &"ankle_f", &"ankle_b"], small = {damage = 5, push = 250, heavy = false},
 	},
+	# Only when you hold the button.
+	&"charged_punch": {name = "Charged punch", damage = 24, push = 400, reach = 62, step = 330, limb = &"hand_f", up = 200, high = 80, heavy = true, hits_down = true, blast = true},
+	&"crescent_moon": {name = "Crescent moon kick", damage = 26, push = 60, reach = 62, step = 90, limb = &"ankle_f", up = 540, high = 95, heavy = true, launch = true, head = true, leap = 330, float = 0.75, moon = true},
 	# Air combo moves.
 	&"air_fist": {name = "Air fist", damage = 9, push = 45, reach = 46, step = 40, limb = &"hand_f", up = 190, high = 70, air = true, float = 0.3},
 	&"air_palm": {name = "Air palm", damage = 10, push = 45, reach = 46, step = 40, limb = &"hand_b", up = 190, high = 70, air = true, float = 0.3},

@@ -21,6 +21,7 @@ var _waves: Array[Dictionary] = []
 var _spikes: Array[Dictionary] = []
 var _fires: Array[Dictionary] = []
 var _tornados: Array[Dictionary] = []
+var _moons: Array[Dictionary] = []
 var _clock := 0.0
 var _impact := 0.0
 var _big_impact := false
@@ -76,7 +77,7 @@ func clear() -> void:
 	_slow = 0.0
 	shake = 0.0
 	zoom = 0.0
-	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados]:
+	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados, _moons]:
 		list.clear()
 
 
@@ -126,7 +127,7 @@ func _physics_process(delta: float) -> void:
 		number.at.y -= 40.0 * delta
 	for circle in _rings:
 		circle.size = lerpf(circle.size, circle.full_size, 1.0 - exp(-8.0 * delta))
-	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados]:
+	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados, _moons]:
 		for item: Dictionary in list:
 			item.life -= delta
 		list.assign(list.filter(func(item: Dictionary) -> bool: return item.life > 0.0))
@@ -315,6 +316,36 @@ func shatter(at: Vector2) -> void:
 		_rocks.append({at = at + Vector2(randf_range(-14, 14), randf_range(-26, 26)), floor = ground_under(at).y - 1.5, speed = Vector2(randf_range(-240, 240), randf_range(-330, 40)), angle = randf() * TAU, spin = randf_range(-16, 16), size = randf_range(2.0, 6.0), life = randf_range(0.6, 1.2), colour = Color("c4efff") if i % 2 else Color("86d4f7")})
 
 
+## A big glowing crescent that hangs in the air behind a moon kick.
+func moon(at: Vector2, way: float) -> void:
+	_moons.append({at = at, way = way, life = 0.45, full = 0.45})
+	shake = maxf(shake, 8.0)
+	for i in 10:
+		var out := Vector2.from_angle(randf_range(-1.6, 1.2)) * Vector2(way, 1.0)
+		_bits.append({at = at + out * 42.0, speed = out * randf_range(30, 120) - Vector2(0, 40), life = 0.5, full = 0.5, colour = Color("fff3c4"), size = randf_range(1.2, 2.4), line = true})
+
+
+func _draw_moon(m: Dictionary) -> void:
+	var age: float = 1.0 - m.life / m.full
+	# The tip races round first, then the whole crescent fades.
+	var reach := minf(1.0, age / 0.3)
+	var fade := clampf(m.life / m.full * 1.7, 0.0, 1.0)
+	var size := 46.0 + 10.0 * age
+	for layer: Array in [[1.25, Color("7fa8ff"), 0.25], [1.0, Color("ffd873"), 0.7], [0.4, Color("fff4cf"), 0.6]]:
+		var outer := PackedVector2Array()
+		var inner := PackedVector2Array()
+		for i in 25:
+			var t := i / 24.0 * reach
+			var angle := lerpf(1.25, -2.35, t)
+			var thick: float = sin(PI * i / 24.0) * 15.0 * layer[0]
+			var way := Vector2(cos(angle) * m.way, sin(angle))
+			outer.append(m.at + way * (size + thick * 0.35))
+			inner.append(m.at + way * (size - thick * 0.65))
+		for i in 24:
+			var c := Color(layer[1], layer[2] * fade)
+			_glow.draw_primitive([outer[i], outer[i + 1], inner[i + 1], inner[i]], [c, c, c, c], PackedVector2Array())
+
+
 func quake(at: Vector2) -> void:
 	shake = maxf(shake, 11.0)
 	_throw_rocks(at)
@@ -402,6 +433,8 @@ func _draw_glow() -> void:
 			var colour: Color = bit.colour
 			colour.a *= clampf(bit.life / bit.full, 0.0, 1.0)
 			_glow.draw_line(bit.at, bit.at - bit.speed * 0.03, colour, bit.size, true)
+	for m in _moons:
+		_draw_moon(m)
 	for storm in _tornados:
 		var fade: float = minf(1.0, storm.life * 4.0) * minf(1.0, (storm.full - storm.life) * 9.0)
 		var foot := Vector2(storm.at.x, storm.floor)

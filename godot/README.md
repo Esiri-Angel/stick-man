@@ -20,6 +20,8 @@ Pause briefly after the second hit to get a different ending. Press **Combos** i
 
 Big moves:
 
+- **Charged punch:** hold Punch, then let go. The longer you hold, the harder it hits, and it turns gold at full power. Tapping never triggers it. With a weapon, it charges that weapon's big ending instead. Jump, Kick or Dodge cancels it.
+- **Crescent moon kick:** hold Kick. A backflip that throws the enemy up for an air combo.
 - **Air combo:** land an Uppercut or Handspring kick and keep attacking. After any big upward hit you can also press jump to follow the enemy.
 - **Bicycle kick:** hold toward the enemy and kick. The Captain flies forward, pedalling kicks.
 - **Backflip kick:** kick while jumping up, or press kick 6 times in a row.
@@ -54,6 +56,7 @@ The chain sickle and the machetes have their own longer combos, with six or seve
 | How a move looks | `characters/stickman.tscn`, click **AnimationPlayer**, choose the move, rotate a bone under **Body** and add a key |
 | When a move hits, or when the next one can start | The markers on that animation: `hit`, `hit_end`, `link` |
 | Damage, reach, push and combo order | `characters/moves.gd` |
+| How long to hold for a charge | `HOLD_TIME` and `FULL_CHARGE` in `characters/captain.gd` |
 | Run speed, jump height, dash | `characters/captain.tscn`, click **Captain**, look at the Inspector |
 | A weapon's damage, reach, colour or combos | `weapons/weapons.gd` |
 | How a weapon move looks | The same AnimationPlayer: the weapon moves are in the **armed** list |
