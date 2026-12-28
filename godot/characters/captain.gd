@@ -35,7 +35,7 @@ const GONE := 0.045
 ## How quickly the Captain reaches full speed.
 @export var pickup := 2300.0
 ## How quickly the Captain stops.
-@export var braking := 1350.0
+@export var braking := 2800.0
 ## Ground covered by one full running cycle (two steps). Change it only if the feet slide.
 @export var run_stride := 118.0
 @export var walk_stride := 72.0
@@ -291,7 +291,8 @@ func _run(delta: float) -> void:
 	if not is_on_floor():
 		if _wall_lock > 0.0 or _chase_time > 0.0:
 			return
-		velocity.x = move_toward(velocity.x, target, 900.0 * delta)
+		# Letting go of the stick stops him in the air too, unless a move is carrying him.
+		velocity.x = move_toward(velocity.x, target, (900.0 if go or move or air_move else 2200.0) * delta)
 		if go and not air_move and side != facing:
 			facing = side
 			_spin_turn = 1.0
@@ -319,7 +320,7 @@ func _run(delta: float) -> void:
 		velocity.x = move_toward(velocity.x, target, (pickup if speed < run_speed * 0.6 else pickup * 0.57) * delta)
 	else:
 		if speed > 120.0 and _brake_time <= 0.0:
-			_brake_time = 0.2
+			_brake_time = 0.12
 			Effects.kick_dust(global_position + Vector2(facing * 14.0, 0), facing, 4)
 		velocity.x = move_toward(velocity.x, 0.0, braking * delta)
 

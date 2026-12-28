@@ -24,22 +24,47 @@ var _stick := Vector2.ZERO
 var _stick_jump := false
 var _fingers: Dictionary[int, StringName] = {}
 var _web_touch: JavaScriptObject
+var _web_pointer: JavaScriptObject
+var _pointers: Dictionary[int, bool] = {}
 
 
 func _ready() -> void:
 	visible = DisplayServer.is_touchscreen_available()
 	set_process_input(visible)
 	if OS.has_feature("web"):
-		# Browsers sometimes forget to say that a finger was lifted. The page always knows how many are left.
+		# The engine can miss a finger being lifted, so ask the page which fingers are really there.
 		_web_touch = JavaScriptBridge.create_callback(_on_web_touch)
+		_web_pointer = JavaScriptBridge.create_callback(_on_web_pointer)
 		var page := JavaScriptBridge.get_interface("window")
-		for what: String in ["touchstart", "touchend", "touchcancel"]:
+		for what: String in ["touchstart", "touchmove", "touchend", "touchcancel"]:
 			page.addEventListener(what, _web_touch, true)
+		for what: String in ["pointerdown", "pointerup", "pointercancel"]:
+			page.addEventListener(what, _web_pointer, true)
 
 
+## Lets go of every finger that the page no longer has.
 func _on_web_touch(args: Array) -> void:
-	var left: int = args[0].touches.length
-	if left == 0 or (left == 1 and args[0].type == "touchstart"):
+	var touches: JavaScriptObject = args[0].touches
+	var there: Array[int] = []
+	for i: int in touches.length:
+		# The engine keeps finger numbers in 32 bits, so big ones turn negative.
+		var id := int(touches.item(i).identifier) & 0xffffffff
+		there.append(id - 4294967296 if id > 0x7fffffff else id)
+	for finger: int in _fingers.keys():
+		if not finger in there:
+			_finger_up(finger)
+	if _stick_held and not _stick_finger in there:
+		_finger_up(_stick_finger)
+
+
+## The browser tells it a second way. When the last finger is gone, everything is let go.
+func _on_web_pointer(args: Array) -> void:
+	var id := int(args[0].pointerId)
+	if args[0].type == "pointerdown":
+		_pointers[id] = true
+		return
+	_pointers.erase(id)
+	if _pointers.is_empty():
 		_let_go()
 
 
