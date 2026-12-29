@@ -84,7 +84,7 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 		dash = &"fan_glide", counter = &"fan_fold", air = &"fan_fall",
 		rush = &"gale_step", turning = &"turning_leaf", cyclone = &"typhoon",
 		flurry = &"petal_storm", flip = &"swallow_flip", rise = &"rising_typhoon",
-		powers = {front = &"send_tornado"},
+		powers = {hold = &"blossom_storm", front = &"send_tornado", down = &"tornado_dance", back = &"great_gale"},
 	},
 	&"axes": {
 		title = "Double axes", tip = "Slow and heavy. Every blow shakes them.",
@@ -165,6 +165,8 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 ## past: dashes right through the nearest enemy      sheathe: the last hit lands on everyone the dash cut
 ## bolts: the last hit calls lightning down on everyone the first one threw up
 ## storm: cuts of light all round him      crescent: the flying blade      twister: sends a tornado forward
+## bloom: petals fly round him and pull enemies in      ride: he goes up inside a tornado with whoever he hit
+## gale: wind blows across the whole room
 ## pull: drags the enemy closer        tip: hits harder at the far end
 const MOVES: Dictionary[StringName, Dictionary] = {
 	&"draw_cut": {name = "Draw Cut", damage = 10, push = 105, reach = 53, step = 85, limb = &"blade_f", head = true, high = 75},
@@ -181,7 +183,7 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 		limbs = [&"blade_f", &"blade_f"], small = {damage = 6, push = 0, up = 0, heavy = false, finisher = false, hits_down = false},
 	},
 	&"thunder_rise": {
-		name = "Thunder Rise", damage = 30, push = 30, reach = 62, step = 90, rush = 700, seek = 170, limb = &"blade_f", up = 0, high = 140, heavy = true, finisher = true, hits_down = true, leap = 400, float = 0.62, bolts = true, slam = 900, charge = &"rise_charge",
+		name = "Thunder Rise", damage = 30, push = 30, reach = 62, step = 90, rush = 1500, seek = 270, limb = &"blade_f", up = 0, high = 140, heavy = true, finisher = true, hits_down = true, leap = 400, float = 0.62, bolts = true, slam = 900, charge = &"rise_charge",
 		limbs = [&"blade_f", &"blade_f"], small = {damage = 14, up = 540, slam = 0, finisher = false, hits_down = false},
 	},
 	&"moon_blade": {name = "Moonlit Crescent", damage = 46, push = 820, reach = 40, step = -60, limb = &"blade_f", up = 170, high = 90, heavy = true, finisher = true, hits_down = true, palm = true, crescent = true, eyes = true, charge = &"moon_charge"},
@@ -189,10 +191,19 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 		name = "Eye of the Storm", damage = 26, push = 560, reach = 84, rear = 84, step = 0, limb = &"blade_f", up = 260, high = 110, heavy = true, finisher = true, hits_down = true, hurls = true, storm = true, charge = &"eye_charge",
 		limbs = [&"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f"], small = {damage = 3, push = 8, up = 0, heavy = false, finisher = false, hits_down = false, hurls = false},
 	},
-	# What holding toward the enemy and Punch does with the fans.
+	# What holding Punch does with the fans.
 	&"send_tornado": {
 		name = "Runaway Tornado", damage = 26, push = 620, reach = 40, step = -50, limb = &"blade_f", up = 330, high = 120, heavy = true, finisher = true, hits_down = true, twister = true, charge = &"tornado_charge", small = {damage = 10, push = 0, up = 380},
 	},
+	&"blossom_storm": {
+		name = "Blossom Storm", damage = 28, push = 600, reach = 100, rear = 100, step = 0, limb = &"blade_f", up = 280, high = 120, heavy = true, finisher = true, hits_down = true, hurls = true, bloom = true, charge = &"blossom_charge",
+		limbs = [&"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f"], small = {damage = 4, push = -170, up = 0, heavy = false, finisher = false, hits_down = false, hurls = false},
+	},
+	&"tornado_dance": {
+		name = "Tornado Dance", damage = 32, push = 640, reach = 66, rear = 66, step = 90, rush = 1500, seek = 270, limb = &"blade_f", up = 140, high = 130, heavy = true, finisher = true, hurls = true, ride = true, charge = &"dance_charge",
+		limbs = [&"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f"], small = {damage = 5, push = 0, up = 420, heavy = false, finisher = false, hurls = false},
+	},
+	&"great_gale": {name = "Great Gale", damage = 40, push = 900, reach = 40, step = -40, limb = &"blade_f", up = 190, high = 170, heavy = true, finisher = true, hits_down = true, gale = true, eyes = true, charge = &"gale_charge"},
 	&"twin_jab": {name = "Split Jab", damage = 8, push = 80, reach = 41, step = 120, limb = &"blade_f", head = true, high = 75},
 	&"twin_flurry": {name = "Twin Flurry", damage = 8, push = 62, reach = 47, step = 118, limb = &"blade_f", limbs = [&"blade_f", &"blade_b"], small = {heavy = false, up = 0}, head = true, high = 75},
 	&"twin_cross": {name = "Cross Cut", damage = 15, push = 145, reach = 50, step = 118, limb = &"blade_f", both = true, head = true, high = 75},

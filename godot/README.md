@@ -63,7 +63,12 @@ Katana powers. Hold the direction and Punch, then let go:
 - **Thunder Rise:** Down. A rising cut, then lightning drives the enemy back into the ground.
 - **Moonlit Crescent:** away from the enemy. A huge blade of light flies across the room.
 
-Fan power: **Runaway Tornado**, hold toward the enemy and Punch. A tornado runs forward, carries them along and throws them out.
+Fan powers, the same way:
+
+- **Blossom Storm:** just hold Punch. Petals fly round him, pull enemies in and burst out.
+- **Runaway Tornado:** toward the enemy. A tornado runs forward, carries them along and throws them out.
+- **Tornado Dance:** Down. He rides a tornado up with the enemy inside, hitting them all the way, and throws them off the top.
+- **Great Gale:** away from the enemy. One sweep of wind blows everyone across the room.
 
 The other weapons get their own powers later. The big hold kicks work with every weapon.
 
