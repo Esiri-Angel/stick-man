@@ -23,6 +23,7 @@ const HEAD_ROOM := 29.0
 ## Hold punch or kick this long for the charged punch or the crescent moon kick.
 const HOLD_TIME := 0.27
 ## The flying bicycle kick needs a longer press before it stops for a charge.
+const DASH_TIME := 0.11
 const LONG_HOLD := 0.36
 ## Holding the charge this long gives full power.
 const FULL_CHARGE := 0.9
@@ -227,6 +228,9 @@ func _physics_process(delta: float) -> void:
 		pull = 0.72 if absf(velocity.y) < 90.0 else (1.18 if velocity.y > 0.0 else 1.0)
 	if move:
 		pull = _data.get("float", 1.0)
+		if _data.has("bolts") and move_time > _hit_times[-1] + 0.06:
+			# He comes down fast after the lightning.
+			pull = 2.4
 	velocity.y += gravity * pull * delta
 	move_and_slide()
 	_check_wall()
@@ -477,7 +481,7 @@ func _tick_holds(delta: float) -> void:
 			_held_for[button] = -1.0
 			continue
 		_held_for[button] += delta
-		if move == &"flying_bicycle" and button == &"kick" and _held_for[button] > LONG_HOLD and not armed():
+		if move == &"flying_bicycle" and button == &"kick" and _held_for[button] > LONG_HOLD:
 			# Still holding: he drops out of the bicycle kick to charge.
 			_end_move()
 			velocity = Vector2(0, 520)
@@ -489,26 +493,33 @@ func _tick_holds(delta: float) -> void:
 		_held_for[button] = -1.0
 		_end_move()
 		_combo = &""
-		if armed() and button == &"kick":
+		if armed() and button == &"kick" and _held_way() == &"hold":
 			_start_move(&"crescent_moon", false)
-		elif armed():
-			_start_charge(_combos[&"punch"].quick[-1])
 		else:
 			_start_charge(_held_special(button))
 
 
-## Which bare-hand special the stick asks for while punch or kick is held.
+## Which special the stick asks for while punch or kick is held.
 func _held_special(button: StringName) -> StringName:
-	var kick := button == &"kick"
+	var way := _held_way()
+	if button == &"kick":
+		return {&"back": &"rain_typhoon", &"front": &"dragon_kick", &"down": &"hailstorm", &"hold": &"golden_goal"}[way]
+	if armed():
+		var power := Weapons.power_of(weapon.kind, way)
+		if not power:
+			power = &"skybreaker" if way == &"down" else _combos[&"punch"].quick[-1]
+		return power
+	return {&"back": &"home_run", &"front": &"cloudburst", &"down": &"skybreaker", &"hold": &"daisy_cutter"}[way]
+
+
+func _held_way() -> StringName:
 	var foe := _nearest_foe(global_position.x, 420.0)
 	var stick := _direction()
 	if foe and absf(stick) > 0.3 and stick * (foe.global_position.x - global_position.x) < 0.0:
-		return &"rain_typhoon" if kick else &"home_run"
+		return &"back"
 	if _aim() == "_front":
-		return &"dragon_kick" if kick else &"cloudburst"
-	if Input.is_action_pressed(&"down"):
-		return &"hailstorm" if kick else &"skybreaker"
-	return &"golden_goal" if kick else &"daisy_cutter"
+		return &"front"
+	return &"down" if Input.is_action_pressed(&"down") else &"hold"
 
 
 ## The button that charges a move.
@@ -579,7 +590,8 @@ func _special_attack(button: StringName, stick := _direction(), launched := fals
 			_kept = signf(stick)
 			return true
 	if button == &"punch" and Input.is_action_pressed(&"down") and is_on_floor():
-		_start_charge(&"skybreaker")
+		var rise := Weapons.power_of(weapon.kind, &"down")
+		_start_charge(rise if rise else &"skybreaker")
 		return true
 	return false
 
@@ -620,16 +632,25 @@ func _wall_between(from: Vector2, to: Vector2) -> bool:
 	return not get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
 
 
+## What holding Punch does without a direction.
+func _plain_hold() -> StringName:
+	if not armed():
+		return &"daisy_cutter"
+	var power := Weapons.power_of(weapon.kind, &"hold")
+	return power if power else _combos[&"punch"].quick[-1]
+
+
 func _tick_charge(delta: float) -> void:
 	var before := _charge
 	_charge += delta
 	velocity.x *= pow(0.75, delta * 60.0)
 	# The direction can come a little late: it still picks the move until the button is let go.
 	var button := _button_of(_charge_move)
-	if _charge_move in [&"daisy_cutter", &"golden_goal"] and _held_special(button) != _charge_move:
+	var plain: StringName = &"golden_goal" if button == &"kick" else _plain_hold()
+	if _charge_move == plain and not _second and _held_special(button) != plain and not (armed() and button == &"kick"):
 		_charge_move = _held_special(button)
 		_charge_pose = 0.0
-		figure.play(Moves.LIST[_charge_move].get("charge", _charge_move), 0.12, true)
+		figure.play(Weapons.find(_charge_move).get("charge", _charge_move), 0.12, true)
 	if Weapons.find(_charge_move).has("eyes"):
 		# The stick points away, but his eyes stay on the enemy.
 		_bat.colour = PowerUp.colour_at(_charge / FULL_CHARGE, _second)
@@ -664,7 +685,12 @@ func _release_charge() -> void:
 	var data := Weapons.find(key)
 	var damage: float = data.damage * (weapon.damage if Weapons.MOVES.has(key) else 1.0) * (1.0 + 1.2 * power)
 	var extra := {damage = damage, push = data.push * (1.0 + 0.6 * power), power = power, second = _second}
-	if Weapons.MOVES.has(key):
+	if data.has("charge") and Weapons.MOVES.has(key):
+		if data.has("small"):
+			extra.small = {damage = data.small.damage * (1.0 + 1.2 * power) * weapon.damage}
+		if data.has("storm"):
+			extra.merge({reach = data.reach + 40.0 * power, rear = data.rear + 40.0 * power})
+	elif Weapons.MOVES.has(key):
 		extra.name = "Charged " + data.name
 		extra.blast = true
 	elif key == &"skybreaker":
@@ -879,7 +905,12 @@ func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {
 	if data.has("seek"):
 		var ahead := _nearest_foe(global_position.x + facing * float(data.seek) / 2.0, float(data.seek) / 2.0)
 		_mark = ahead if ahead else _mark
-	if data.has("through") or data.has("palm") or data.has("bomb") or data.has("boot") or data.has("wind"):
+	if data.has("past"):
+		# Just far enough to end up behind the nearest enemy.
+		var target := _nearest_foe(global_position.x + facing * float(data.past) / 2.0, float(data.past) / 2.0)
+		var far := absf(target.global_position.x - global_position.x) + 85.0 if target else 210.0
+		_data.through = minf(far, float(data.past)) / DASH_TIME
+	if data.has("through") or data.has("storm") or data.has("twister") or data.has("palm") or data.has("bomb") or data.has("boot") or data.has("wind"):
 		_mark = null
 	if data.get("heavy", false) or from_dodge:
 		_ghost(TEAL, 0.42, 0.18)
@@ -900,10 +931,12 @@ func _tick_move(delta: float) -> void:
 	var striking := move_time >= hit - 0.04 and move_time < hit_end
 	velocity.x = facing * float(data.step) if striking else velocity.x * pow(0.8, delta * 60.0)
 	if data.has("through"):
-		var dashing := move_time > hit - 0.03 and move_time < hit + 0.24
+		var dashing := move_time > hit - 0.03 and move_time < hit + (DASH_TIME - 0.03 if data.has("past") else 0.24)
 		velocity.x = facing * float(data.through) if dashing else velocity.x * pow(0.7, delta * 60.0)
 		if dashing:
-			_ghost_trail(GOLD, 0.5, 0.22)
+			_ghost_trail(Electric.BLUE if data.has("past") else GOLD, 0.5, 0.22)
+			if data.has("past"):
+				Effects.zap(global_position - Vector2(facing * 20.0, randf_range(20, 50)), -facing)
 			Effects.petals(global_position - Vector2(facing * 8.0, randf_range(8, 52)), -facing)
 	if data.get("flies", false) and not _mark and striking:
 		_mark = _nearest_foe(global_position.x + facing * 45.0, 45.0)
@@ -1000,6 +1033,16 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			Effects.kick_dust(global_position, -facing, 4 + int(8.0 * power))
 		if data.get("clap", false) and number == _hit_times.size() - 1:
 			_clap(data)
+		if data.has("sheathe") and number == 1:
+			_sheathe(data)
+		if data.has("bolts") and number == 1:
+			_call_bolts(data)
+		if data.has("storm"):
+			_storm_pictures(data, number)
+		if data.has("twister"):
+			Twister.send(self, global_position + Vector2(facing * 34.0, 0), data)
+			Effects.sound(&"heavy")
+			Effects.kick_dust(global_position, -facing, 12)
 		if data.has("palm"):
 			PalmBlast.fire(self, global_position + Vector2(facing * 34.0, -42), data)
 			Effects.shake = maxf(Effects.shake, 10.0)
@@ -1017,7 +1060,7 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			_kick_pictures(data, number)
 		if data.get("moon", false) and number == _hit_times.size() - 1:
 			Effects.moon(global_position + Vector2(facing * 14.0, -44), facing)
-	if data.has("palm") or data.has("boot") or (data.get("clap", false) and number == _hit_times.size() - 1):
+	if data.has("palm") or data.has("boot") or data.has("twister") or ((data.has("sheathe") or data.has("bolts")) and number == 1) or (data.get("clap", false) and number == _hit_times.size() - 1):
 		return
 	if number < _hit_times.size() - 1:
 		data = data.merged(data.small, true)
@@ -1119,7 +1162,13 @@ func _strike_foes(data: Dictionary) -> void:
 			foe.hurl()
 		if data.has("through"):
 			_cut.append(foe)
-			foe.twirl(1.4)
+			if data.has("sheathe"):
+				foe.stun(1.4)
+				foe.electrify(1.4)
+			else:
+				foe.twirl(1.4)
+		if data.has("bolts"):
+			_cut.append(foe)
 		if data.limb.begins_with("blade"):
 			if tip:
 				Effects.number(foe.global_position - Vector2(0, 90), "TIP HIT", weapon.colour)
@@ -1137,6 +1186,64 @@ func _clap(data: Dictionary) -> void:
 			var away := signf(foe.global_position.x - global_position.x)
 			Effects.firework(foe.global_position - Vector2(0, 34), power)
 			_strike(foe, roundi(data.damage), away * float(data.push), data.up, true, true, true, false, away)
+
+
+## The sword clicks shut, and every cut lands at once.
+func _sheathe(data: Dictionary) -> void:
+	Effects.ring(global_position + Vector2(facing * 4.0, -30), 26.0, 0.2, Color.WHITE)
+	Effects.sound(&"spark")
+	for foe in _cut:
+		if is_instance_valid(foe) and foe.is_inside_tree():
+			var away := signf(foe.global_position.x - global_position.x)
+			var chest := foe.global_position - Vector2(0, 34)
+			SwordStorm.flash(self, chest, 8 + int(6.0 * float(data.power)), 74.0, 0.22, Electric.BLUE)
+			Effects.discharge(chest)
+			Effects.lightning(chest - Vector2(0, 260), chest + Vector2(0, 30), Electric.BLUE)
+			foe.electrify(1.0)
+			_strike(foe, roundi(data.damage), away * float(data.push), data.up, true, true, true, false, away)
+
+
+## Lightning drives everyone he threw up back into the ground.
+func _call_bolts(data: Dictionary) -> void:
+	var hit_any := false
+	for foe in _cut:
+		if is_instance_valid(foe) and foe.is_inside_tree():
+			hit_any = true
+			_bolts_on(foe.global_position - Vector2(0, 34), data.power)
+			foe.electrify(1.1)
+			_strike(foe, roundi(data.damage), facing * float(data.push), -float(data.slam), true, false, true, false, facing)
+	if not hit_any:
+		_bolts_on(Effects.ground_under(global_position + Vector2(facing * 60.0, 0)), data.power)
+
+
+func _bolts_on(at: Vector2, power: float) -> void:
+	for i in 2 + int(2.0 * power):
+		Effects.lightning(at + Vector2((i - 1.5) * 38.0, -270.0), at, Electric.BLUE)
+	Effects.discharge(at)
+	Effects.shake = maxf(Effects.shake, 12.0)
+
+
+## Cuts of light fly round him while he spins, and the last one bursts out.
+func _storm_pictures(data: Dictionary, number: int) -> void:
+	var middle := global_position - Vector2(0, 36)
+	if number < _hit_times.size() - 1:
+		SwordStorm.flash(self, middle, 5, float(data.reach) * 0.95, 0.09, Electric.BLUE, true)
+		return
+	SwordStorm.flash(self, middle, 12, float(data.reach) * 1.25, 0.12, Electric.BLUE, true)
+	Effects.discharge(middle)
+	for side: float in [-1.0, 1.0]:
+		var spot := Effects.ground_under(global_position + Vector2(side * float(data.reach) * 0.8, -10))
+		Effects.lightning(spot - Vector2(0, 260), spot, Electric.BLUE)
+		Effects.wave(global_position + Vector2(side * 30.0, -38), side, Electric.BLUE.lightened(0.3), 46.0)
+	Effects.slam(global_position)
+
+
+## The tornado picked someone up, or lets them go.
+func twister_hit(foe: Node2D, data: Dictionary, way: float, last: bool) -> void:
+	var part: Dictionary = data if last else data.merged(data.small, true)
+	_strike(foe, roundi(part.damage), way * float(part.push), part.up, last, true, last, false, way)
+	if last:
+		foe.hurl()
 
 
 ## The giant hand reached someone.

@@ -35,6 +35,7 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 		dash = &"pass_cut", counter = &"flash_draw", air = &"falling_edge",
 		rush = &"rain_step", turning = &"turning_cut", cyclone = &"blade_cyclone",
 		flurry = &"thousand_cuts", flip = &"moonlit_flip", rise = &"dragon_rise",
+		powers = {hold = &"storm_eye", front = &"thunderclap", down = &"thunder_rise", back = &"moon_blade"},
 	},
 	&"dual": {
 		title = "Twin blades", tip = "Stay close. Almost every move hits more than once.",
@@ -83,6 +84,7 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 		dash = &"fan_glide", counter = &"fan_fold", air = &"fan_fall",
 		rush = &"gale_step", turning = &"turning_leaf", cyclone = &"typhoon",
 		flurry = &"petal_storm", flip = &"swallow_flip", rise = &"rising_typhoon",
+		powers = {front = &"send_tornado"},
 	},
 	&"axes": {
 		title = "Double axes", tip = "Slow and heavy. Every blow shakes them.",
@@ -159,6 +161,10 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 ## both: both weapons cut at once      rear: how far behind the Captain it also hits
 ## blaze: sends flames along the ground
 ## quake: ice spikes burst out of the ground      wave: sends out a crescent of wind
+## powers: what holding Punch does, alone and with each direction. Weapons without one charge their big ending.
+## past: dashes right through the nearest enemy      sheathe: the last hit lands on everyone the dash cut
+## bolts: the last hit calls lightning down on everyone the first one threw up
+## storm: cuts of light all round him      crescent: the flying blade      twister: sends a tornado forward
 ## pull: drags the enemy closer        tip: hits harder at the far end
 const MOVES: Dictionary[StringName, Dictionary] = {
 	&"draw_cut": {name = "Draw Cut", damage = 10, push = 105, reach = 53, step = 85, limb = &"blade_f", head = true, high = 75},
@@ -169,6 +175,24 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 	&"pass_cut": {name = "Passing Cut", damage = 16, push = 230, reach = 68, step = 215, limb = &"blade_f", head = true, high = 75},
 	&"flash_draw": {name = "Flash Draw", damage = 19, push = 300, reach = 74, step = 163, limb = &"blade_f", heavy = true, head = true, high = 75},
 	&"falling_edge": {name = "Falling Edge", damage = 20, push = 245, reach = 59, step = 260, limb = &"blade_f", heavy = true, head = true, high = 75},
+	# What holding Punch does with a katana.
+	&"thunderclap": {
+		name = "Thunderclap", damage = 42, push = 420, reach = 46, step = 0, limb = &"blade_f", up = 300, high = 100, heavy = true, finisher = true, hits_down = true, through = 1800, past = 460.0, sheathe = true, charge = &"thunder_charge",
+		limbs = [&"blade_f", &"blade_f"], small = {damage = 6, push = 0, up = 0, heavy = false, finisher = false, hits_down = false},
+	},
+	&"thunder_rise": {
+		name = "Thunder Rise", damage = 30, push = 30, reach = 62, step = 90, rush = 700, seek = 170, limb = &"blade_f", up = 0, high = 140, heavy = true, finisher = true, hits_down = true, leap = 400, float = 0.62, bolts = true, slam = 900, charge = &"rise_charge",
+		limbs = [&"blade_f", &"blade_f"], small = {damage = 14, up = 540, slam = 0, finisher = false, hits_down = false},
+	},
+	&"moon_blade": {name = "Moonlit Crescent", damage = 46, push = 820, reach = 40, step = -60, limb = &"blade_f", up = 170, high = 90, heavy = true, finisher = true, hits_down = true, palm = true, crescent = true, eyes = true, charge = &"moon_charge"},
+	&"storm_eye": {
+		name = "Eye of the Storm", damage = 26, push = 560, reach = 84, rear = 84, step = 0, limb = &"blade_f", up = 260, high = 110, heavy = true, finisher = true, hits_down = true, hurls = true, storm = true, charge = &"eye_charge",
+		limbs = [&"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f"], small = {damage = 3, push = 8, up = 0, heavy = false, finisher = false, hits_down = false, hurls = false},
+	},
+	# What holding toward the enemy and Punch does with the fans.
+	&"send_tornado": {
+		name = "Runaway Tornado", damage = 26, push = 620, reach = 40, step = -50, limb = &"blade_f", up = 330, high = 120, heavy = true, finisher = true, hits_down = true, twister = true, charge = &"tornado_charge", small = {damage = 10, push = 0, up = 380},
+	},
 	&"twin_jab": {name = "Split Jab", damage = 8, push = 80, reach = 41, step = 120, limb = &"blade_f", head = true, high = 75},
 	&"twin_flurry": {name = "Twin Flurry", damage = 8, push = 62, reach = 47, step = 118, limb = &"blade_f", limbs = [&"blade_f", &"blade_b"], small = {heavy = false, up = 0}, head = true, high = 75},
 	&"twin_cross": {name = "Cross Cut", damage = 15, push = 145, reach = 50, step = 118, limb = &"blade_f", both = true, head = true, high = 75},
@@ -316,6 +340,11 @@ const AIR_END := {
 
 
 ## Looks up a strike, with or without a weapon.
+## The power a kind of weapon has for a direction: hold, front, down or back. Empty if it has none.
+static func power_of(kind: StringName, way: StringName) -> StringName:
+	return STYLES[kind].get("powers", {}).get(way, &"") if STYLES.has(kind) else &""
+
+
 static func find(key: StringName) -> Dictionary:
 	return MOVES[key] if MOVES.has(key) else Moves.LIST[key]
 

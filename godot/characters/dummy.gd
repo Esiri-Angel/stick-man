@@ -39,6 +39,7 @@ var _wind := 0.0
 var _shock := 0.0
 ## Seconds left spinning helplessly in the air, waiting for the fireworks.
 var _twirl := 0.0
+var _stun := 0.0
 ## Flying across the room after a big kick.
 var _hurled := false
 ## Sent flying by a teleport strike: fast at first, then hanging in the air.
@@ -247,6 +248,12 @@ func path_ahead(seconds: float) -> Vector2:
 	return global_position + Vector2(x, minf(-30.0 - global_position.y, velocity.y * seconds + 0.5 * gravity * _pull * seconds * seconds))
 
 
+## Too shocked to move for a while.
+func stun(seconds: float) -> void:
+	if state == State.HURT:
+		_stun = seconds
+
+
 ## Hang in the air and spin on the spot.
 func twirl(seconds: float) -> void:
 	if not is_frozen():
@@ -254,10 +261,10 @@ func twirl(seconds: float) -> void:
 
 
 ## A tornado lifts this enemy up and spins them round.
-func ride_wind(seconds: float, size := 1.0) -> void:
+func ride_wind(seconds: float, size := 1.0, quiet := false) -> void:
 	if is_frozen():
 		return
-	if _wind <= 0.0:
+	if _wind <= 0.0 and not quiet:
 		Effects.tornado(self, seconds, size)
 	_wind = seconds
 	if state != State.AIR:
@@ -395,7 +402,8 @@ func _physics_process(delta: float) -> void:
 	match state:
 		State.HURT:
 			velocity.x *= exp(-7.0 * delta)
-			if _state_time > 0.34:
+			_stun -= delta
+			if _state_time > 0.34 and _stun <= 0.0:
 				_go(State.IDLE)
 		State.AIR:
 			if is_on_floor() and falling_speed > 0.0 and _state_time > 0.03:
@@ -450,6 +458,7 @@ func _walk_home() -> void:
 
 
 func _go(next: State) -> void:
+	_stun = 0.0
 	state = next
 	_state_time = 0.0
 

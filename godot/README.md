@@ -36,7 +36,7 @@ Big moves:
 - **Rooftop typhoon:** hold away from the enemy and Kick. He spins inside a tornado, pulls in everyone on both sides and throws them out. Then **Puddle samba**: a hop kick, legs over the top like a wheel, and one huge punch that sends the enemy across the room.
 - **Golden goal:** hold Kick. He juggles the enemy like a football with foot, knee and head, and volleys them into a net. Then **Boomerang boot**: his shoe flies off, hits everyone on the way out and back, and lands on his foot again.
 - While he charges, he powers up. The pictures for that are in `room/power_up.gd`.
-- The longer you hold any of these, the harder it hits. Blue means full power, or purple for a second power. Jump, Dodge or the other attack button cancels it. With a weapon, holding Punch charges that weapon's big ending and holding Kick does the Crescent moon kick.
+- The longer you hold any of these, the harder it hits. Blue means full power, or purple for a second power. Jump, Dodge or the other attack button cancels it. Weapons have their own hold powers (see Weapons below). Holding Punch with the others charges that weapon's big ending and holding Kick does the Crescent moon kick.
 - **Crescent moon kick:** hold Kick with a weapon in hand. A backflip that throws the enemy up for an air combo.
 - **Air combo:** land an Uppercut or Handspring kick and keep attacking. After any big upward hit you can also press jump to follow the enemy.
 - **Bicycle kick:** hold toward the enemy and kick. The Captain sits back in the air and flies forward with his feet going round at chest height.
@@ -55,6 +55,17 @@ Each kind of weapon has its own way of standing, running and fighting. Punch use
 - **Dodge, then Punch:** a dash opens the front combo, a dodge on the spot opens the back combo.
 - **Punch in the air:** the weapon's diving attack.
 - **Air combo:** after a strike that throws the enemy up, press Jump and keep attacking.
+
+Katana powers. Hold the direction and Punch, then let go:
+
+- **Eye of the Storm:** just hold Punch. He spins, and cuts of light fly out all round him.
+- **Thunderclap:** toward the enemy. He flashes past them and slowly puts the sword away. When it clicks shut, every cut lands at once.
+- **Thunder Rise:** Down. A rising cut, then lightning drives the enemy back into the ground.
+- **Moonlit Crescent:** away from the enemy. A huge blade of light flies across the room.
+
+Fan power: **Runaway Tornado**, hold toward the enemy and Punch. A tornado runs forward, carries them along and throws them out.
+
+The other weapons get their own powers later. The big hold kicks work with every weapon.
 
 Some weapons have an element. The weapon list shows which:
 
