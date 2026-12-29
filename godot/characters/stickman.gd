@@ -57,6 +57,10 @@ const BONES: Dictionary[StringName, NodePath] = {
 @export var scarf_dark := Color("0d9488")
 @export var has_wraps := true
 @export var wraps := Color("e4dccf")
+## The Captain's gear: shoulder guards, gold trim, a gem that glows.
+@export var has_armour := false
+@export var trim := Color("f2c65a")
+@export var gem := Color("7ef9e5")
 @export_group("")
 
 ## Spinning on the spot: 1 faces forward, -1 shows the other side. Moves animate this.
@@ -460,6 +464,25 @@ func _paint_chest(c: CanvasItem, s: Seen, only: Color, plain: bool, grow: float)
 	else:
 		# From behind: a seam down the back.
 		part(c, low, s.at.neck - s.up * 3.0, 0.5, 0.7, shirt_dark)
+	if has_armour:
+		# A high collar with a gold edge.
+		for side: float in [-1.0, 1.0]:
+			var root := s.at.neck - s.up * 2.0 + s.front * side * d * 0.55
+			var tip := s.at.neck + s.up * 1.6 + s.front * side * d * 0.72
+			part(c, root, tip, 1.5, 0.5, shirt_dark)
+			c.draw_line(root + s.up * 0.9, tip + s.up * 0.5, trim, 0.7, true)
+		# A strap across the chest, and the gem that holds it.
+		if s.chest.y > -0.2:
+			var from := s.at.shoulder - s.up * 1.6 - s.front * d * 0.6
+			var to := low + s.up * 2.4 + s.front * a * 0.8
+			c.draw_line(from, to, belt.darkened(0.2), 1.9, true)
+			c.draw_line(from, to, trim, 0.5, true)
+			var stone := from.lerp(to, 0.42)
+			var pulse := 0.75 + 0.25 * sin(_clock * 4.0)
+			c.draw_circle(stone, 3.4, Color(gem, 0.28 * pulse), true, -1.0, true)
+			c.draw_circle(stone, 1.9, trim, true, -1.0, true)
+			c.draw_circle(stone, 1.25, gem, true, -1.0, true)
+			c.draw_circle(stone + Vector2(-0.4, -0.5), 0.5, Color.WHITE, true, -1.0, true)
 
 
 func _paint_belt(c: CanvasItem, s: Seen, only: Color, plain: bool, _grow: float) -> void:
@@ -501,6 +524,8 @@ func _paint_eye(c: CanvasItem, s: Seen, at: Vector2, wide: float, way: float) ->
 		return
 	var out := s.right * wide * way * (1.0 if s.face.x >= -0.001 or s.face.y > 0.3 else -1.0)
 	c.draw_circle(at, 3.7 * lerpf(0.6, 1.0, wide), Color(eye_glow, 0.3), true, -1.0, true)
+	if has_armour:
+		c.draw_circle(at, 5.6 * lerpf(0.6, 1.0, wide), Color(eye_glow, 0.13), true, -1.0, true)
 	var points := PackedVector2Array()
 	for p: Vector2 in [Vector2(-3.4, -2.3), Vector2(3.4, -0.5), Vector2(2.3, 1.9), Vector2(-1.7, 1.5)]:
 		points.append(at + out * p.x + s.down * p.y)
@@ -528,6 +553,14 @@ func _paint_arm(c: CanvasItem, s: Seen, side: String, only: Color, plain: bool, 
 	if light > 0.5:
 		part(c, from + Vector2(-0.7, -0.9), from.lerp(elbow, 0.7) + Vector2(-0.5, -0.5), 1.6, 1.0, sleeve.lightened(0.2))
 	var limb := (hand - elbow).normalized().orthogonal()
+	if has_armour:
+		var guard := belt.darkened(0.3 * (1.0 - light))
+		var along := (elbow - from).normalized()
+		part(c, from - along * 0.5, from + along * 3.0 * e, 3.9, 2.5 * e, guard.darkened(0.35))
+		part(c, from - along * 0.7, from + along * 1.9 * e, 3.2, 2.1 * e, guard.lightened(0.12))
+		var rim_across := along.orthogonal() * 2.8 * e
+		c.draw_line(from + along * 3.2 * e - rim_across, from + along * 3.2 * e + rim_across, trim.darkened(0.3 * (1.0 - light)), 1.1, true)
+		c.draw_circle(from + along * 0.6, 1.0, trim, true, -1.0, true)
 	var sleeve_across := (elbow - from).normalized().orthogonal() * 2.5 * e
 	var cuff := from.lerp(elbow, 0.86)
 	c.draw_line(cuff - sleeve_across, cuff + sleeve_across, belt.darkened(0.25 * (1.0 - light)), 1.2, true)
@@ -538,6 +571,9 @@ func _paint_arm(c: CanvasItem, s: Seen, side: String, only: Color, plain: bool, 
 		for t: float in [0.5, 0.68, 0.86]:
 			var at := elbow.lerp(hand, t)
 			c.draw_line(at - limb * 2.2 * e, at + limb * 2.2 * e, tape.darkened(0.35), 0.6, true)
+		if has_armour:
+			var cuff_at := elbow.lerp(hand, 0.4)
+			c.draw_line(cuff_at - limb * 2.7 * e, cuff_at + limb * 2.7 * e, trim.darkened(0.3 * (1.0 - light)), 1.3, true)
 	else:
 		c.draw_circle(hand, 3.0 * h, skin, true, -1.0, true)
 
@@ -564,6 +600,11 @@ func _paint_leg(c: CanvasItem, s: Seen, side: String, only: Color, plain: bool, 
 	c.draw_circle(knee + (s.front * s.turned.x * 0.9), 1.9 * k, cloth.lightened(0.22), true, -1.0, true)
 	var across := (ankle - knee).normalized().orthogonal() * 2.8 * a
 	c.draw_line(top - across, top + across, belt.darkened(0.25 * (1.0 - light)), 1.6, true)
+	if has_armour:
+		var gold := trim.darkened(0.3 * (1.0 - light))
+		c.draw_line(top - across * 1.1 - (ankle - knee).normalized() * 1.4, top + across * 1.1 - (ankle - knee).normalized() * 1.4, gold, 0.9, true)
+		c.draw_circle(knee + (s.front * s.turned.x * 0.9), 1.0 * k, gold, true, -1.0, true)
+		c.draw_circle(ankle + toe * 5.2 * a, 0.9 * a, gold, true, -1.0, true)
 	for t: float in [0.45, 0.75]:
 		var lace := top.lerp(ankle, t)
 		c.draw_line(lace - across * 0.5, lace + across * 0.5, boot.darkened(0.3), 0.6, true)
@@ -600,7 +641,7 @@ func _hang_cloth() -> void:
 	var roots := _cloth_roots()
 	for r in roots.size():
 		var line := PackedVector2Array()
-		var amount := 11 if r < 2 else 5
+		var amount := (13 if has_armour else 11) if r < 2 else 5
 		for i in amount:
 			line.append(global_position + roots[r] + Vector2(-facing * (2.6 if r < 2 else 0.8), 2.2 + r * 0.3) * i)
 		_cloth.append(line)
@@ -649,10 +690,15 @@ func _paint_cloth(c: CanvasItem, at: Vector2, only: Color, plain: bool, grow: fl
 		var colour: Color = [scarf, scarf_dark, belt, belt.darkened(0.25)][r]
 		for i in range(1, line.size()):
 			var t := float(i) / (line.size() - 1)
-			var fat := lerpf(2.5, 0.9, t * t) if r < 2 else lerpf(1.3, 0.7, t)
+			var fat := lerpf(2.4, 0.5 if has_armour else 0.9, t * t) if r < 2 else lerpf(1.3, 0.7, t)
 			# Folds catch the light as the cloth turns.
 			var fold := 0.10 * sin((line[i] - line[i - 1]).angle() * 2.0 + i)
-			part(c, line[i - 1], line[i], fat + grow, fat + grow, only if plain else (colour.lightened(fold) if fold > 0.0 else colour.darkened(-fold)))
+			var shade := colour.lightened(fold) if fold > 0.0 else colour.darkened(-fold)
+			if has_armour and r < 2:
+				shade = shade.lerp(gem, t * t * 0.8)
+			part(c, line[i - 1], line[i], fat + grow, fat + grow, only if plain else shade)
+		if has_armour and r == 0 and not plain:
+			c.draw_polyline(line, Color(1, 1, 1, 0.35), 0.5, true)
 
 
 func _write_blend(w: float) -> void:

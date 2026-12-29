@@ -116,6 +116,10 @@ var _hit_times: PackedFloat32Array = []
 var _hit_number := -1
 var _leapt := false
 var _glow: Node2D
+## The swings showing this frame, worked out once and drawn in two layers.
+var _arcs: Array[Dictionary] = []
+## Where his eyes have just been. They leave light behind when he moves fast.
+var _eye_trail := PackedVector2Array()
 ## Drawn over everyone: the storm of light fists and the ball of light.
 var _front: Node2D
 var _mark: Node2D
@@ -243,6 +247,8 @@ func _physics_process(delta: float) -> void:
 	_animate(delta)
 	_wanted.clear()
 	queue_redraw()
+	_gather_arcs()
+	_follow_eyes()
 	_glow.queue_redraw()
 	_front.queue_redraw()
 
@@ -1600,7 +1606,8 @@ func _feel_power(delta: float) -> void:
 	_might = lerpf(_might, power, 1.0 - exp(-(10.0 if _charge_move else 14.0) * delta))
 	figure.updraft = (430.0 + 190.0 * sin(_clock * 5.0)) * _might
 	figure.modulate = Color.WHITE.lerp(Color(1.22, 1.18, 1.08), minf(1.0, _might) * 0.8)
-	figure.outline = _outline.lerp(PowerUp.colour_at(power, _second), minf(1.0, _might))
+	var rim := _outline if _in_hand().kind == &"none" else Shine.of(_in_hand())[1].lerp(Color.WHITE, 0.35)
+	figure.outline = rim.lerp(PowerUp.colour_at(power, _second), minf(1.0, _might))
 	if _charge_move:
 		Effects.focus = global_position + Vector2(facing * 14.0, -44)
 		Effects.zoom = maxf(Effects.zoom, 0.2 * power)
@@ -1649,15 +1656,21 @@ func _draw() -> void:
 		colour.a *= ghost.life / ghost.full
 		draw_set_transform_matrix(Transform2D(0.0, ghost.at - global_position) * (ghost.xf as Transform2D))
 		var j: Dictionary[StringName, Vector2] = ghost.joints
-		draw_polyline([j.hand_f, j.elbow_f, j.shoulder, j.elbow_b, j.hand_b], colour, 4.0)
-		draw_polyline([j.neck, j.mid, j.hip], colour, 4.0)
-		draw_polyline([j.ankle_f, j.knee_f, j.hip, j.knee_b, j.ankle_b], colour, 4.0)
-		draw_circle(j.head, 6.6, colour)
+		# A solid shape of him, so fast moves leave whole figures behind.
+		for line: Array in [[j.hand_b, j.elbow_b, j.shoulder], [j.ankle_b, j.knee_b, j.hip], [j.ankle_f, j.knee_f, j.hip], [j.hand_f, j.elbow_f, j.shoulder]]:
+			Stickman.part(self, line[0], line[1], 2.4, 2.8, colour)
+			Stickman.part(self, line[1], line[2], 2.8, 3.6, colour)
+		Stickman.part(self, j.hip, j.shoulder, 4.0, 5.6, colour)
+		draw_circle(j.head, 6.8, colour, true, -1.0, true)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
+	for arc in _arcs:
+		_paint_arc(arc)
 
 
 ## The bright arcs that fists and feet leave behind.
 func _draw_swoosh() -> void:
+	_draw_weapon_glow()
+	_draw_eye_trail()
 	if _charge_move:
 		_draw_charge()
 	if not move:
@@ -1673,14 +1686,8 @@ func _draw_swoosh() -> void:
 			var light := PowerUp.colour_at(_data.power, _second)
 			PowerUp.light(_glow, spot, Vector2.ONE * (30.0 + 34.0 * (1.0 - flash)), Color(light, flash))
 			PowerUp.light(_glow, spot, Vector2.ONE * 24.0 * flash, Color(1, 1, 1, flash))
-	for i in _hit_times.size():
-		if _limb_of(move, i) == &"head":
-			continue
-		var hit := _hit_times[i]
-		var start := maxf(figure.marker(move, &"windup"), _hit_times[i - 1] if i > 0 else 0.0)
-		_draw_arc_of(_limb_of(move, i), start, hit, _hit_times.size() < 4)
-		if _data.get("both", false):
-			_draw_arc_of(&"blade_b", start, hit, true)
+	for arc in _arcs:
+		_glow_arc(arc)
 	if _hit_times.size() > 1 and _data.has("power") and (_data.has("fists") or _data.has("eyes")) and not _data.has("glow") and move_time < _hit_times[-1]:
 		# The energy waits in his hand for the last hit.
 		var from := _hit_times[-2] if _data.has("fists") else 0.0
@@ -1746,36 +1753,179 @@ func _draw_charge() -> void:
 		PowerUp.draw_blade(_glow, j.hand_f, xf * WeaponArt.tip(pose, _in_hand().kind), power, colour, _clock)
 
 
-func _draw_arc_of(limb: StringName, start: float, hit: float, wide: bool) -> void:
+func _follow_eyes() -> void:
+	var head: Vector2 = Stickman.solve(figure.read_pose()).head
+	var at := global_position + figure.figure_transform() * (head + Vector2(3.4, -0.5))
+	if not _eye_trail.is_empty() and _eye_trail[-1].distance_to(at) > 90.0:
+		# A teleport, not a run.
+		_eye_trail.clear()
+	_eye_trail.append(at)
+	if _eye_trail.size() > 9:
+		_eye_trail.remove_at(0)
+
+
+func _draw_eye_trail() -> void:
+	for i in range(1, _eye_trail.size()):
+		var gone := _eye_trail[i].distance_to(_eye_trail[i - 1])
+		var lit := clampf((gone - 1.2) / 3.0, 0.0, 1.0) * i / (_eye_trail.size() - 1.0)
+		if lit > 0.02:
+			var from := _eye_trail[i - 1] - global_position
+			var to := _eye_trail[i] - global_position
+			_glow.draw_line(from, to, Color(figure.eye_glow, lit * 0.55), 1.0 + 3.0 * lit, true)
+			_glow.draw_line(from, to, Color(1, 1, 1, lit * 0.8), 0.4 + 1.0 * lit, true)
+
+
+## Works out the shape of every swing that shows right now.
+func _gather_arcs() -> void:
+	_arcs.clear()
+	if not move:
+		return
+	for i in _hit_times.size():
+		if _limb_of(move, i) == &"head":
+			continue
+		var hit := _hit_times[i]
+		var start := maxf(figure.marker(move, &"windup"), _hit_times[i - 1] if i > 0 else 0.0)
+		_gather_arc(_limb_of(move, i), start, hit, _hit_times.size() < 4)
+		if _data.get("both", false):
+			_gather_arc(&"blade_b", start, hit, true)
+
+## The ribbon of light a fist, foot or blade leaves behind: a deep glow, a bright body, a white edge,
+## and bits of its element that fly off.
+func _gather_arc(limb: StringName, start: float, hit: float, wide: bool) -> void:
 	const PIECES := 18
-	const FADE := 0.17
+	const FADE := 0.26
 	if move_time < start or move_time > hit + FADE:
 		return
 	var heavy: bool = _data.get("heavy", false)
 	var blade := limb.begins_with("blade")
 	var strength := 1.0 if move_time <= hit else 1.0 - (move_time - hit) / FADE
 	var end := minf(move_time, hit)
-	var colour := _colour_of(limb)
 	var root: StringName = &"shoulder" if limb.begins_with("elbow") else &"hip" if limb.begins_with("knee") else StringName(("elbow" if limb.begins_with("hand") else "knee") + limb.right(2))
 	var inner := PackedVector2Array()
 	var outer := PackedVector2Array()
+	var away := PackedVector2Array()
 	for i in PIECES + 1:
 		var pose := figure.pose_at(move, lerpf(start, end, float(i) / PIECES))
 		var j := Stickman.solve(pose)
 		var xf := figure.figure_transform(pose[&"turn"])
 		var from := WeaponArt.base(j, _in_hand().kind, limb == &"blade_b") if blade else j[root]
-		var tip := WeaponArt.tip(j, _in_hand().kind, limb == &"blade_b") if blade else j[limb] + (j[limb] - from).normalized() * (7.0 if heavy else 4.0)
-		var width := lerpf(0.05, 1.15 if heavy and wide else 0.85, float(i) / PIECES) * strength
-		inner.append(xf * tip.lerp(from, width * 0.8))
+		var tip := WeaponArt.tip(j, _in_hand().kind, limb == &"blade_b") if blade else j[limb] + (j[limb] - from).normalized() * (9.0 if heavy else 6.0)
+		var width := lerpf(0.12, 1.6 if heavy and wide else 1.3, float(i) / PIECES) * lerpf(0.4, 1.0, strength)
+		inner.append(xf * tip.lerp(from, width))
 		outer.append(xf * tip)
-	for i in range(1, PIECES + 1):
-		var a := Color(colour, (0.10 + 0.6 * (i - 1) / PIECES) * strength)
-		var b := Color(colour, (0.10 + 0.6 * i / PIECES) * strength)
-		var a_in := Color(colour, a.a * 0.15)
-		var b_in := Color(colour, b.a * 0.15)
-		_glow.draw_primitive([inner[i - 1], outer[i - 1], outer[i], inner[i]], [a_in, a, b, b_in], PackedVector2Array())
-		var edge := (3.4 if heavy else 2.0) * strength * i / PIECES
-		_glow.draw_line(outer[i - 1], outer[i], Color(1, 1, 1, 0.9 * strength * i / PIECES), edge, true)
+		away.append(xf.basis_xform(tip - from).normalized())
+	_arcs.append({inner = inner, outer = outer, away = away, strength = strength, heavy = heavy,
+		shades = Shine.of(_in_hand(), limb), element = _in_hand().get("element", "") if blade else ""})
+
+
+## The colour of a swing. It covers what is behind it, so the colours stay rich.
+func _paint_arc(arc: Dictionary) -> void:
+	var inner: PackedVector2Array = arc.inner
+	var outer: PackedVector2Array = arc.outer
+	var away: PackedVector2Array = arc.away
+	var shades: Array[Color] = arc.shades
+	var strength: float = arc.strength
+	var big := 1.5 if arc.heavy else 1.0
+	var pieces := outer.size() - 1
+	for i in range(1, pieces + 1):
+		var t0 := float(i - 1) / pieces
+		var t1 := float(i) / pieces
+		# The deep colour spills past the edge.
+		_trail_quad(self, inner[i - 1], outer[i - 1] + away[i - 1] * 5.0 * big * t0, outer[i] + away[i] * 5.0 * big * t1, inner[i], shades[2], 0.8 * t0 * strength, 0.8 * t1 * strength, 0.15)
+		# The bright body of the swing.
+		_trail_quad(self, inner[i - 1].lerp(outer[i - 1], 0.45), outer[i - 1], outer[i], inner[i].lerp(outer[i], 0.45), shades[1], 0.95 * t0 * strength, 0.95 * t1 * strength, 0.35)
+	if arc.element == "Air" and _in_hand().kind == &"fans":
+		for n in 9:
+			var i := 4 + (n * 5) % 15
+			var luck := fposmod(n * 0.618 + _clock * 0.7, 1.0)
+			var at := outer[i] + away[i] * (3.0 + 17.0 * luck + 22.0 * (1.0 - strength)) * big
+			GiantFan.petal(self, at, n + _clock * 8.0, 3.8, sin(_clock * 6.0 + n), Color(GiantFan.PINKS[n % 4], strength * (i / 18.0)))
+
+
+## The light of a swing: its white edge, speed lines, the glint on the tip and what flies off.
+func _glow_arc(arc: Dictionary) -> void:
+	var inner: PackedVector2Array = arc.inner
+	var outer: PackedVector2Array = arc.outer
+	var away: PackedVector2Array = arc.away
+	var shades: Array[Color] = arc.shades
+	var strength: float = arc.strength
+	var big := 1.5 if arc.heavy else 1.0
+	var pieces := outer.size() - 1
+	for i in range(1, pieces + 1):
+		var t0 := float(i - 1) / pieces
+		var t1 := float(i) / pieces
+		_trail_quad(_glow, inner[i - 1].lerp(outer[i - 1], 0.78), outer[i - 1], outer[i], inner[i].lerp(outer[i], 0.78), shades[0], 0.9 * t0 * strength, 0.9 * t1 * strength, 0.1)
+		_glow.draw_line(outer[i - 1], outer[i], Color(1, 1, 1, strength * t1), (3.6 if arc.heavy else 2.2) * strength * t1, true)
+		if i % 4 == 0:
+			PowerUp.light(_glow, outer[i], Vector2.ONE * 15.0 * big * t1, Color(shades[1], 0.4 * strength * t1))
+	# Loose lines of speed just inside the edge.
+	for k in 2:
+		var line := PackedVector2Array()
+		for i in range(5 + k * 4, pieces + 1):
+			line.append(inner[i].lerp(outer[i], 0.3 + 0.28 * k))
+		_glow.draw_polyline(line, Color(shades[0], 0.55 * strength), 0.8, true)
+	_throw_off(arc, big)
+	var tip := outer[pieces]
+	PowerUp.light(_glow, tip, Vector2.ONE * 22.0 * big * strength, Color(shades[1], 0.75 * strength))
+	Shine.sparkle(_glow, tip, (13.0 if arc.heavy else 8.0) * strength, Color(1, 1, 1, strength), _clock * 5.0)
+
+
+static func _trail_quad(on: CanvasItem, a: Vector2, b: Vector2, c: Vector2, d: Vector2, colour: Color, early: float, late: float, soft: float) -> void:
+	on.draw_primitive([a, b, c, d], [Color(colour, early * soft), Color(colour, early), Color(colour, late), Color(colour, late * soft)], PackedVector2Array())
+
+
+## Sparks, embers or ice that leave the edge of a swing.
+func _throw_off(arc: Dictionary, big: float) -> void:
+	var outer: PackedVector2Array = arc.outer
+	var away: PackedVector2Array = arc.away
+	var shades: Array[Color] = arc.shades
+	var strength: float = arc.strength
+	var element: String = arc.element
+	for n in 9:
+		var i := 4 + (n * 5) % 15
+		var luck := fposmod(n * 0.618 + _clock * 0.7, 1.0)
+		var at := outer[i] + away[i] * (3.0 + 17.0 * luck + 22.0 * (1.0 - strength)) * big
+		var shade := Color(shades[n % 2], strength * (i / 18.0))
+		match element:
+			"Fire":
+				at.y -= 10.0 * luck + 14.0 * (1.0 - strength)
+				PowerUp.light(_glow, at, Vector2(3.2, 6.0) * (1.1 - luck * 0.5), shade)
+				_glow.draw_circle(at, 0.9, Color(shades[0], shade.a), true, -1.0, true)
+			"Ice", "Earth":
+				var half := Vector2.from_angle(n * 1.7 + _clock * 3.0) * (3.6 - 2.0 * luck)
+				_glow.draw_primitive([at - half, at + half.orthogonal() * 0.5, at + half, at - half.orthogonal() * 0.5], [shade, shade, shade, shade], PackedVector2Array())
+			"Air":
+				_glow.draw_arc(at, 4.0 + 3.0 * luck, n + _clock * 9.0, n + _clock * 9.0 + 2.4, 8, shade, 1.0, true)
+			_:
+				Shine.streak(_glow, at, at - away[i] * 9.0 * strength, 1.1, shade)
+				if n % 3 == 0:
+					Shine.sparkle(_glow, at, 4.0 * strength, shade)
+	if element == "Lightning":
+		var beat := int(_clock * 30.0)
+		for i: int in [6, 11]:
+			Electric.draw(_glow, Electric.arc(outer[i], outer[i + 6] + away[i + 6] * 6.0, 8.0, beat * 5 + i, 4), 0.9, strength, shades[1])
+
+
+## A weapon in his hand glows in its own colour, and a glint runs up it now and then.
+func _draw_weapon_glow() -> void:
+	var held := _in_hand()
+	if held.kind == &"none":
+		return
+	var j := Stickman.solve(figure.read_pose())
+	var xf := figure.figure_transform()
+	var shades := Shine.of(held)
+	var beat := 0.85 + 0.15 * sin(_clock * 5.0)
+	for back: bool in ([false, true] if held.kind in WeaponArt.PAIRED or held.kind == &"dual" else [false]):
+		var from := xf * WeaponArt.base(j, held.kind, back)
+		var to := xf * WeaponArt.tip(j, held.kind, back)
+		var long := to - from
+		_glow.draw_set_transform(from.lerp(to, 0.5), long.angle(), Vector2.ONE)
+		PowerUp.light(_glow, Vector2.ZERO, Vector2(long.length() * 0.85 + 9.0, 12.0), Color(shades[2], 0.55 * beat))
+		PowerUp.light(_glow, Vector2.ZERO, Vector2(long.length() * 0.65 + 4.0, 6.0), Color(shades[1], 0.4 * beat))
+		_glow.draw_set_transform_matrix(Transform2D.IDENTITY)
+		var run := fposmod(_clock * 0.55 + (0.5 if back else 0.0), 1.0) * 2.6
+		if run < 1.0:
+			Shine.sparkle(_glow, from.lerp(to, run), 7.0 * sin(PI * run), Color(1, 1, 1, 0.95))
 
 
 ## Hundred fists: punches too fast to see.

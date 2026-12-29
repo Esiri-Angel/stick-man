@@ -37,6 +37,8 @@ var _impact_at := Vector2.ZERO
 var _bits: Array[Dictionary] = []
 var _rings: Array[Dictionary] = []
 var _flares: Array[Dictionary] = []
+## The explosion of light where a hit lands.
+var _blasts: Array[Dictionary] = []
 var _numbers: Array[Dictionary] = []
 var _sounds: Dictionary[StringName, AudioStreamPlayer] = {}
 
@@ -79,7 +81,7 @@ func clear() -> void:
 	_slow = 0.0
 	shake = 0.0
 	zoom = 0.0
-	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados, _moons, _daisies, _blossoms]:
+	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados, _moons, _daisies, _blossoms, _blasts]:
 		list.clear()
 
 
@@ -98,6 +100,7 @@ func _physics_process(delta: float) -> void:
 	shake = maxf(0.0, shake - delta * 30.0)
 	zoom = maxf(0.0, zoom - delta * 0.45)
 	for bit in _bits:
+		bit.speed.y += bit.get("fall", 0.0) * delta
 		bit.at += bit.speed * delta
 		bit.speed.x *= pow(0.96, delta * 60.0)
 	for rock in _rocks:
@@ -139,7 +142,7 @@ func _physics_process(delta: float) -> void:
 		number.at.y -= 40.0 * delta
 	for circle in _rings:
 		circle.size = lerpf(circle.size, circle.full_size, 1.0 - exp(-8.0 * delta))
-	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados, _moons, _daisies, _blossoms]:
+	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados, _moons, _daisies, _blossoms, _blasts]:
 		for item: Dictionary in list:
 			item.life -= delta
 		list.assign(list.filter(func(item: Dictionary) -> bool: return item.life > 0.0))
@@ -156,6 +159,7 @@ func hit(attacker: Captain, target: Node2D, damage: int, way: float, heavy: bool
 	_numbers.append({at = at - Vector2(randf_range(-14, 14) if flurry else 0.0, 74), text = str(damage), colour = colour, life = 1.1 if finisher else 0.8, size = 24 if finisher else (17 if heavy else 13)})
 	_flare(point, angle + randf_range(-0.18, 0.18), 170.0 if finisher else (130.0 if heavy else 62.0), 13.0 if finisher else (14.0 if heavy else 7.0), Color("ffefb0"), 0.15 if finisher else (0.32 if heavy else 0.24), false)
 	_spark(point, accent if heavy else Color("e9e4ff"), 30 if finisher else (13 if heavy else 7))
+	_blast(point, way, attacker.weapon, 2 if finisher else (1 if heavy else 0), flurry)
 	for i in 9 if finisher else (4 if heavy else 2):
 		_bits.append({at = point, speed = Vector2(way * randf_range(160, 420), randf_range(-120, 90)), life = 0.2, full = 0.2, colour = Color("7ef9e5"), size = 2.2, line = true})
 	if heavy:
@@ -174,6 +178,39 @@ func hit(attacker: Captain, target: Node2D, damage: int, way: float, heavy: bool
 		ring(point, 110.0, 0.26, Color("ffd76a"))
 		ring(point, 72.0, 0.3, Color("c084fc"))
 		_break_ground(attacker.global_position + Vector2(way * 24.0, 0))
+
+
+## A flash, a shock ring, spikes of light and embers in the weapon's colour. power: 0 light, 1 heavy, 2 finisher.
+func _blast(at: Vector2, way: float, weapon: Dictionary, power: int, flurry: bool) -> void:
+	var shades := Shine.of(weapon, &"blade_f" if weapon.kind != &"none" else &"hand_f")
+	var life: float = [0.18, 0.24, 0.32][power]
+	var size: float = [20.0, 32.0, 46.0][power] * (0.7 if flurry else 1.0)
+	# Explosions on top of each other would turn into one white patch.
+	for other in _blasts:
+		if other.life > other.full * 0.35 and other.at.distance_to(at) < 45.0:
+			size *= 0.6
+			break
+	_blasts.append({at = at, shades = shades, size = size, spikes = [6, 9, 12][power], angle = randf() * TAU, life = life, full = life})
+	for i: int in [3, 6, 10][power]:
+		var speed := Vector2(way * randf_range(-40, 260), randf_range(-260, 80)) * (1.0 + 0.3 * power)
+		var time := randf_range(0.25, 0.6)
+		_bits.append({at = at, speed = speed, fall = 620.0, life = time, full = time, colour = shades[1] if i % 3 else shades[0], size = randf_range(1.4, 2.8), line = true})
+
+
+func _draw_blast(b: Dictionary) -> void:
+	var k: float = b.life / b.full
+	var open := 1.0 - k * k * k
+	var shades: Array[Color] = b.shades
+	var size: float = b.size
+	PowerUp.light(_glow, b.at, Vector2.ONE * size * (0.75 + open * 0.3), Color(shades[1], 0.42 * k * k))
+	PowerUp.light(_glow, b.at, Vector2.ONE * size * 0.3 * k, Color(1, 1, 1, k * 0.55))
+	for i in int(b.spikes):
+		var turn: float = b.angle + i * TAU / b.spikes + sin(i * 7.3) * 0.22
+		var long := size * (1.0 + 0.55 * fposmod(i * 0.618, 1.0))
+		var out := Vector2.from_angle(turn)
+		Shine.streak(_glow, b.at + out * long * open * 0.55, b.at + out * long * (0.35 + 0.95 * open), size * 0.045 * k, Color(shades[0] if i % 2 else shades[1], k * 0.85))
+	Shine.ring(_glow, b.at, size * (0.25 + 0.95 * open), Color(shades[1], k * 0.8), maxf(0.6, size * 0.055 * k))
+	Shine.sparkle(_glow, b.at, size * 0.8 * k * k, Color(1, 1, 1, k * 0.8), b.angle)
 
 
 ## Rocks and a dust wave from the ground under a finisher.
@@ -382,8 +419,8 @@ func vanish(at: Vector2) -> void:
 func power_burst(at: Vector2, colour: Color) -> void:
 	shake = maxf(shake, 7.0)
 	ring(at - Vector2(0, 2), 120.0, 0.45, colour, true)
-	ring(at - Vector2(0, 38), 74.0, 0.3, Color.WHITE)
-	_flares.append({at = at - Vector2(0, 38), angle = PI / 2.0, length = 150.0, width = 9.0, colour = colour, life = 0.16, full = 0.16, star = true})
+	ring(at - Vector2(0, 38), 74.0, 0.22, colour.lightened(0.6))
+	_flares.append({at = at - Vector2(0, 38), angle = PI / 2.0, length = 120.0, width = 6.0, colour = colour, life = 0.16, full = 0.16, star = true})
 	for side: float in [-1.0, 1.0]:
 		kick_dust(at + Vector2(side * 14.0, 0), side * 1.8, 9)
 	for i in 18:
@@ -532,9 +569,14 @@ func _draw() -> void:
 		var colour: Color = number.colour
 		colour.a = minf(1.0, number.life * 2.0)
 		var wide: float = number.get("wide", 60.0)
+		# The number jumps out big and settles.
+		if not number.has("born"):
+			number.born = number.life
+		var pop: float = 1.0 + 0.8 * clampf(1.0 - (number.born - number.life) / 0.12, 0.0, 1.0)
+		var size: int = roundi(number.size * pop)
+		wide *= pop
 		var at: Vector2 = number.at - Vector2(wide / 2.0, 0)
-		var size: int = number.size
-		draw_string_outline(font, at, number.text, HORIZONTAL_ALIGNMENT_CENTER, wide, size, 4, Color(0.13, 0.14, 0.17, colour.a))
+		draw_string_outline(font, at, number.text, HORIZONTAL_ALIGNMENT_CENTER, wide, size, 6, Color(0.09, 0.08, 0.14, colour.a))
 		draw_string(font, at, number.text, HORIZONTAL_ALIGNMENT_CENTER, wide, size, colour)
 
 
@@ -616,13 +658,20 @@ func _draw_spike(spike: Dictionary) -> void:
 func _draw_glow() -> void:
 	if _impact > 0.0:
 		return
+	for b in _blasts:
+		_draw_blast(b)
 	for f in _flares:
 		_draw_flare(f)
+	# The soft lights are all drawn together first, which is much quicker on a phone.
+	for bit in _bits:
+		if bit.line:
+			PowerUp.light(_glow, bit.at, Vector2.ONE * bit.size * 2.6, Color(bit.colour, 0.2 * clampf(bit.life / bit.full, 0.0, 1.0)))
 	for bit in _bits:
 		if bit.line:
 			var colour: Color = bit.colour
 			colour.a *= clampf(bit.life / bit.full, 0.0, 1.0)
-			_glow.draw_line(bit.at, bit.at - bit.speed * 0.03, colour, bit.size, true)
+			_glow.draw_line(bit.at, bit.at - bit.speed * 0.034, colour, bit.size, true)
+			_glow.draw_circle(bit.at, bit.size * 0.45, Color(1, 1, 1, colour.a), true, -1.0, true)
 	for m in _moons:
 		_draw_moon(m)
 	for daisy in _daisies:
@@ -640,6 +689,9 @@ func _draw_glow() -> void:
 			_glow.draw_arc(Vector2.ZERO, wide * 0.7, -turn, -turn + 2.0, 16, Color(1, 1, 1, fade * 0.4), 2.0, true)
 		_glow.draw_set_transform_matrix(Transform2D.IDENTITY)
 	for bolt in _bolts:
+		var strong: float = clampf(bolt.life / bolt.full * 1.6, 0.0, 1.0)
+		for spot: Vector2 in [bolt.from, bolt.to]:
+			PowerUp.light(_glow, spot, Vector2.ONE * (6.0 + bolt.wide * 5.0), Color(bolt.colour, 0.28 * strong))
 		# A new shape about 24 times a second.
 		Electric.bolt(_glow, bolt.from, bolt.to, bolt.wide, clampf(bolt.life / bolt.full * 1.6, 0.0, 1.0), bolt.salt + int(bolt.life * 24.0) * 17, bolt.forks, bolt.colour)
 	for w in _waves:
@@ -651,7 +703,7 @@ func _draw_glow() -> void:
 		var colour: Color = circle.colour
 		colour.a = clampf(circle.life * 2.0, 0.0, 1.0)
 		_glow.draw_set_transform(circle.at, 0.0, Vector2(1.0, 0.18 if circle.flat else 1.0))
-		_glow.draw_arc(Vector2.ZERO, circle.size, 0.0, TAU, 48, colour, 3.0, true)
+		Shine.ring(_glow, Vector2.ZERO, circle.size, colour, 3.0)
 	_glow.draw_set_transform_matrix(Transform2D.IDENTITY)
 
 
@@ -660,7 +712,9 @@ func _draw_flare(f: Dictionary) -> void:
 	var length: float = f.length * (1.25 - 0.25 * k) * 0.5
 	var width: float = f.width * k * k * 0.5
 	var alpha := minf(1.0, k * 2.0)
+	PowerUp.light(_glow, f.at, Vector2.ONE * minf(22.0, length * 0.3), Color(f.colour, alpha * 0.18))
 	_glow.draw_set_transform(f.at, f.angle)
+	_needle(length * 1.05, width * 1.7, Color(f.colour, alpha * 0.1))
 	_needle(length, width, Color(f.colour, alpha))
 	if f.star:
 		_glow.draw_set_transform(f.at, f.angle + PI / 2.0)

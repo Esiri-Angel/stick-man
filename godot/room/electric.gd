@@ -47,11 +47,11 @@ static func along_blade(c: CanvasItem, root: Vector2, tip: Vector2, clock: float
 	var beat := int(clock * 22.0) * 7 + salt * 1009
 	c.draw_line(root, tip, Color(BLUE, 0.13), 10.0, true)
 	c.draw_line(root, tip, Color(BLUE, 0.2), 5.5, true)
-	draw(c, arc(root, tip, 4.6, beat, 4), 0.8)
+	draw(c, arc(root, tip, 3.8, beat, 4), 0.55)
 	_dice.seed = hash(beat + 3)
 	# Now and then an arm of electricity leaps off into the air.
 	for i in 3:
-		if _dice.randf() < 0.3:
+		if _dice.randf() < 0.55:
 			continue
 		var t := _dice.randf_range(0.2, 1.0)
 		var from := root.lerp(tip, t)

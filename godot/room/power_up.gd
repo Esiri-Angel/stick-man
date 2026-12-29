@@ -44,6 +44,7 @@ static func draw_back(on: CanvasItem, j: Dictionary[StringName, Vector2], power:
 	# Less light while the colour is nearly white. The small first flames are a bit stronger.
 	var dim := lerpf(1.0, 0.5, smoothstep(0.6, 0.85, colour.get_luminance())) * lerpf(1.7, 1.0, minf(1.0, power * 1.5)) * strength
 	var middle := (j.hip + j.shoulder) / 2.0
+	_ribbons(on, middle, power, colour, clock, strength)
 	# Light on the ground, with rings running outwards.
 	light(on, Vector2(middle.x, 1), Vector2(70 + 60 * power, 11 + 7 * power), Color(colour, (0.35 + 0.4 * power) * dim))
 	on.draw_set_transform(Vector2(middle.x, 1), 0.0, Vector2(1.0, 0.2))
@@ -51,10 +52,10 @@ static func draw_back(on: CanvasItem, j: Dictionary[StringName, Vector2], power:
 		var t := fposmod(clock * 1.5 + i / 3.0, 1.0)
 		on.draw_arc(Vector2.ZERO, 14.0 + t * (50.0 + 55.0 * power), 0, TAU, 48, Color(colour, (1.0 - t) * 0.55 * (0.4 + power)), 3.0, true)
 	on.draw_set_transform(Vector2.ZERO)
-	light(on, middle, Vector2(52, 66) * (0.7 + 0.5 * power), Color(colour, (0.2 + 0.15 * power) * dim))
+	light(on, middle, Vector2(52, 66) * (0.7 + 0.5 * power), Color(colour, (0.09 + 0.07 * power) * dim))
 	# The aura: tongues of flame that lick upwards from the edge of his body.
 	for layer: Array in [[1.0, 0.1, 0.0], [0.82, 0.12, 1.7], [0.64, 0.12, 3.1]]:
-		_flames(on, middle, layer[0] * (0.62 + 0.5 * power), Color(colour, layer[1] * (0.5 + power) * dim), clock + layer[2], power)
+		_flames(on, middle, layer[0] * (0.62 + 0.5 * power), Color(colour, layer[1] * 0.68 * (0.5 + power) * dim), clock + layer[2], power)
 	# Small flames leaving his arms, legs and head.
 	var from: Array[Vector2] = [j.hand_f, j.elbow_f, j.shoulder, j.head, j.hand_b, j.elbow_b, j.hip, j.knee_f, j.knee_b, j.ankle_f, j.ankle_b, j.mid]
 	for i in 30:
@@ -78,6 +79,24 @@ static func draw_back(on: CanvasItem, j: Dictionary[StringName, Vector2], power:
 			var a: Vector2 = from[(beat * 5 + i * 4) % 12]
 			var b := a + Vector2.from_angle(beat * 1.9 + i * 2.2) * 34.0
 			Electric.draw(on, Electric.arc(a, b, 9.0, beat * 7 + i, 4), 1.0, 0.9, colour)
+
+
+## Ribbons of energy that wind up round him.
+static func _ribbons(on: CanvasItem, middle: Vector2, power: float, colour: Color, clock: float, strength: float) -> void:
+	for i in 3:
+		var rise := fposmod(clock * 0.75 + i / 3.0, 1.0)
+		var wide := (30.0 + 16.0 * power) * (1.0 - 0.45 * rise)
+		var height := 4.0 - rise * (68.0 + 30.0 * power)
+		var last := Vector2.ZERO
+		for k in 16:
+			var a := clock * 9.0 + i * 2.1 + k * 0.27
+			var at := Vector2(middle.x + cos(a) * wide, height + sin(a) * wide * 0.27 + k * 0.9)
+			if k > 0:
+				var lit := k / 15.0 * sin(PI * rise) * strength
+				on.draw_line(last, at, Color(colour, lit * 0.55), 1.0 + 4.0 * lit, true)
+				on.draw_line(last, at, Color(1, 1, 1, lit * 0.9), 0.4 + 1.2 * lit, true)
+			last = at
+		Shine.sparkle(on, last, 7.0 * sin(PI * rise) * strength, Color(1, 1, 1, 0.9 * strength))
 
 
 ## One layer of the aura: soft tongues of flame that climb his outline and meet above his head.
@@ -158,8 +177,9 @@ static func draw_fists(on: CanvasItem, from: Vector2, facing: float, power: floa
 ## Energy pulled into his fist in bright curls.
 static func draw_core(on: CanvasItem, at: Vector2, power: float, colour: Color, clock: float) -> void:
 	var beat := 1.0 + 0.12 * sin(clock * 30.0)
-	light(on, at, Vector2.ONE * (12.0 + 14.0 * power) * beat, Color(colour, 0.8))
-	light(on, at, Vector2.ONE * (6.0 + 5.0 * power) * beat, Color.WHITE)
+	light(on, at, Vector2.ONE * (11.0 + 11.0 * power) * beat, Color(colour, 0.6))
+	light(on, at, Vector2.ONE * (4.0 + 3.0 * power) * beat, Color(1, 1, 1, 0.8))
+	Shine.sparkle(on, at, (10.0 + 12.0 * power) * beat, Color(1, 1, 1, 0.85), clock * 3.0)
 	for i in 6:
 		var t := fposmod(clock * 1.4 + i / 6.0, 1.0)
 		var last := at
@@ -176,7 +196,7 @@ static func draw_core(on: CanvasItem, at: Vector2, power: float, colour: Color, 
 static func draw_blade(on: CanvasItem, hand: Vector2, tip: Vector2, power: float, colour: Color, clock: float) -> void:
 	for i in 6:
 		var s := (i + 1) / 6.0
-		light(on, hand.lerp(tip, s), Vector2.ONE * (9.0 + 13.0 * power) * (0.6 + 0.5 * s), Color(colour, 0.3 + 0.2 * power))
+		light(on, hand.lerp(tip, s), Vector2.ONE * (7.0 + 9.0 * power) * (0.6 + 0.5 * s), Color(colour, 0.16 + 0.12 * power))
 	for i in 14:
 		var t := fposmod(clock * 2.1 + i * 0.618, 1.0)
 		var at := hand.lerp(tip, 0.25 + 0.75 * fposmod(i * 0.37, 1.0)) + Vector2(sin(clock * 9.0 + i) * 3.0, -t * (14.0 + 20.0 * power))
