@@ -952,7 +952,7 @@ func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {
 		var target := _nearest_foe(global_position.x + facing * float(data.past) / 2.0, float(data.past) / 2.0)
 		var far := absf(target.global_position.x - global_position.x) + 85.0 if target else 210.0
 		_data.through = minf(far, float(data.past)) / DASH_TIME
-	if data.has("through") or data.has("storm") or data.has("gale") or data.has("twister") or data.has("palm") or data.has("bomb") or data.has("boot") or data.has("wind"):
+	if data.has("through") or data.has("storm") or data.has("gale") or data.has("twister") or data.has("palm") or data.has("bomb") or data.has("boot") or data.has("wind") or data.has("saws"):
 		_mark = null
 	if data.get("heavy", false) or from_dodge:
 		_ghost(TEAL, 0.42, 0.18)
@@ -1081,6 +1081,16 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			_clap(data)
 		if data.has("sheathe") and number == 1:
 			_sheathe(data)
+		if data.has("fangs"):
+			_fang_pictures(data, number)
+		if data.has("cyclone") and number == 0:
+			BladeCyclone.spin(self, _hit_times[-1] - _hit_times[0] + 0.3)
+			Effects.sound(&"heavy")
+		if data.has("saws"):
+			SawMoons.throw(self, global_position + Vector2(facing * 26.0, -38), data)
+			Effects.sound(&"heavy")
+			Effects.shake = maxf(Effects.shake, 8.0)
+			Effects.kick_dust(global_position, -facing, 10)
 		if data.has("bolts") and number == 1:
 			_call_bolts(data)
 		if data.has("storm"):
@@ -1097,7 +1107,7 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 				Effects.kick_dust(Effects.ground_under(global_position), side * 2.0, 14)
 			for i in 24:
 				Effects.blossom(global_position + Vector2(randf_range(-40, 60), randf_range(-60, 20)), randf_range(-1, 1))
-		if data.has("ride") and number == 0:
+		if data.has("ride") and not data.has("cyclone") and number == 0:
 			Effects.tornado(self, _hit_times[-1] - _hit_times[0] + 0.15, 1.35 + 0.35 * float(data.power))
 			Effects.sound(&"heavy")
 		if data.has("gale"):
@@ -1125,7 +1135,7 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			_kick_pictures(data, number)
 		if data.get("moon", false) and number == _hit_times.size() - 1:
 			Effects.moon(global_position + Vector2(facing * 14.0, -44), facing)
-	if data.has("palm") or data.has("boot") or data.has("gale") or data.has("twister") or ((data.has("sheathe") or data.has("bolts")) and number == 1) or (data.get("clap", false) and number == _hit_times.size() - 1):
+	if data.has("saws") or data.has("palm") or data.has("boot") or data.has("gale") or data.has("twister") or ((data.has("sheathe") or data.has("bolts")) and number == 1) or (data.get("clap", false) and number == _hit_times.size() - 1):
 		return
 	if number < _hit_times.size() - 1:
 		data = data.merged(data.small, true)
@@ -1195,7 +1205,10 @@ func _strike_foes(data: Dictionary) -> void:
 			damage *= 1.2
 		if weapon.power == &"cross" and data.limb.begins_with("blade") and foe in _first_hits:
 			damage *= 1.36
-			Effects.number(foe.global_position - Vector2(0, 90), "TWIN BITE", weapon.colour)
+			# Once per move is enough to read it.
+			if not _data.has("bitten"):
+				_data.bitten = true
+				Effects.number(foe.global_position - Vector2(0, 90), "TWIN BITE", weapon.colour)
 		if data.has("wind") and push < 0.0 and absf(gap.x) < 46.0:
 			# Close enough: the wind only holds them there.
 			push = 0.0
@@ -1263,9 +1276,16 @@ func _sheathe(data: Dictionary) -> void:
 		if is_instance_valid(foe) and foe.is_inside_tree():
 			var away := signf(foe.global_position.x - global_position.x)
 			var chest := foe.global_position - Vector2(0, 34)
-			SwordStorm.flash(self, chest, 8 + int(6.0 * float(data.power)), 74.0, 0.22, Electric.BLUE)
-			Effects.discharge(chest)
-			Effects.lightning(chest - Vector2(0, 260), chest + Vector2(0, 30), Electric.BLUE)
+			if data.has("crossed"):
+				var big := 85.0 + 40.0 * float(data.power)
+				for angle: float in [PI / 4.0, -PI / 4.0]:
+					BladeCut.slash(self, chest, angle, big, 11.0, 0.55)
+				Effects.ring(chest, 90.0, 0.35, Shine.of(weapon)[1])
+				Effects.shake = maxf(Effects.shake, 16.0)
+			else:
+				SwordStorm.flash(self, chest, 8 + int(6.0 * float(data.power)), 74.0, 0.22, Electric.BLUE)
+				Effects.discharge(chest)
+				Effects.lightning(chest - Vector2(0, 260), chest + Vector2(0, 30), Electric.BLUE)
 			foe.electrify(1.0)
 			_strike(foe, roundi(data.damage), away * float(data.push), data.up, true, true, true, false, away)
 
@@ -1337,6 +1357,31 @@ func _storm_pictures(data: Dictionary, number: int) -> void:
 		Effects.lightning(spot - Vector2(0, 260), spot, Electric.BLUE)
 		Effects.wave(global_position + Vector2(side * 30.0, -38), side, Electric.BLUE.lightened(0.3), 46.0)
 	Effects.slam(global_position)
+
+
+## Huge cuts appear round him, faster and faster, and a wolf of light bites down.
+func _fang_pictures(data: Dictionary, number: int) -> void:
+	var middle := global_position - Vector2(0, 36)
+	var reach := float(data.reach)
+	if number == _hit_times.size() - 4:
+		_call_wolf(data)
+	if number < _hit_times.size() - 1:
+		for i in 2:
+			var at := middle + Vector2(randf_range(-reach, reach) * 0.7, randf_range(-24, 20))
+			BladeCut.slash(self, at, randf_range(-1.2, 1.2), reach * randf_range(0.6, 0.95), 5.5, 0.26)
+		return
+	Effects.slam(global_position)
+
+
+## A spirit wolf opens its jaws round whoever he is cutting, and snaps them shut on the last hit.
+func _call_wolf(data: Dictionary) -> void:
+	var prey := global_position + Vector2(facing * 56.0, -36)
+	for foe: Node2D in foes():
+		var gap: Vector2 = foe.global_position - global_position
+		if absf(gap.x) <= float(data.reach) + 10.0 and absf(gap.y) <= float(data.high):
+			prey = foe.global_position - Vector2(0, 34)
+			break
+	WolfJaws.bite(self, prey)
 
 
 ## Up inside the tornado, with everyone he caught flying round him.
@@ -1474,7 +1519,7 @@ func _weapon_power(foe: Node2D, away: float, heavy: bool) -> void:
 		&"gale":
 			var storm: bool = move == &"typhoon" and _hit_number == _hit_times.size() - 1
 			# His big fan powers bring their own wind.
-			if (heavy or storm) and not _power_used and not (_data.has("giant") or _data.has("ride") or _data.has("pillar")):
+			if (heavy or storm) and not _power_used and not (_data.has("giant") or _data.has("ride") or _data.has("pillar") or _data.has("fangs") or _data.has("crossed")):
 				_power_used = true
 				Effects.wave(global_position + Vector2(facing * 20.0, -36), facing, weapon.colour, 38.0)
 				if not _data.has("slam"):

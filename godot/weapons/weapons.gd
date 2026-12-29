@@ -44,6 +44,7 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 		dash = &"twin_rush", counter = &"twin_reversal", air = &"twin_dive",
 		rush = &"needle_rush", turning = &"backhand_spin", cyclone = &"razor_cyclone",
 		flurry = &"hundred_bites", flip = &"hawk_flip", rise = &"rising_fangs",
+		powers = {hold = &"hundred_fangs", front = &"cross_fang", down = &"twin_cyclone", back = &"saw_moons"},
 	},
 	&"rope": {
 		title = "Rope dart", tip = "Hit with the far end of the line for a tip bonus.",
@@ -176,6 +177,8 @@ const AGAIN: Dictionary[StringName, Dictionary] = {
 ## storm: cuts of light all round him      crescent: the flying blade      twister: sends a tornado forward
 ## giant: the fan grows this big for one swing      ride: he goes up inside a tornado with whoever he hit
 ## gale: wind blows across the whole room
+## fangs: huge cuts, then a spirit wolf bites      crossed: a giant cross lands on everyone the dash cut
+## cyclone: he rises inside a tower of blades      saws: throws both blades, which fly back
 ## pull: drags the enemy closer        tip: hits harder at the far end
 const MOVES: Dictionary[StringName, Dictionary] = {
 	# Only after a second tap, see AGAIN.
@@ -202,6 +205,20 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 		name = "Eye of the Storm", damage = 26, push = 560, reach = 84, rear = 84, step = 0, limb = &"blade_f", up = 260, high = 110, heavy = true, finisher = true, hits_down = true, hurls = true, storm = true, charge = &"eye_charge",
 		limbs = [&"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f"], small = {damage = 3, push = 8, up = 0, heavy = false, finisher = false, hits_down = false, hurls = false},
 	},
+	# What holding Punch does with the twin blades.
+	&"hundred_fangs": {
+		name = "Wolf's Bite", damage = 30, push = 300, reach = 90, rear = 90, step = 0, seek = 250, rush = 900, limb = &"blade_f", up = 300, high = 120, heavy = true, finisher = true, hits_down = true, hurls = true, sky = true, fangs = true, cheer = "WOLF FOOD!", charge = &"fang_charge",
+		limbs = [&"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b"], small = {damage = 3, push = 8, up = 0, heavy = false, finisher = false, hits_down = false, hurls = false, sky = false},
+	},
+	&"cross_fang": {
+		name = "Cross Fang", damage = 46, push = 260, reach = 46, step = 0, limb = &"blade_f", up = 420, high = 100, heavy = true, finisher = true, hits_down = true, through = 1800, past = 460.0, sheathe = true, crossed = true, charge = &"cross_charge",
+		limbs = [&"blade_f", &"blade_b"], small = {damage = 7, push = 0, up = 0, heavy = false, finisher = false, hits_down = false},
+	},
+	&"twin_cyclone": {
+		name = "Twin Cyclone", damage = 34, push = 120, reach = 68, rear = 68, step = 60, rush = 1500, seek = 270, limb = &"blade_f", up = 380, high = 130, heavy = true, finisher = true, hits_down = true, sky = true, ride = true, cyclone = true, cheer = "INTO THE EYE!", charge = &"cyclone_charge",
+		limbs = [&"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f"], small = {damage = 4, push = 0, up = 420, sky = false, heavy = false, finisher = false, hits_down = false},
+	},
+	&"saw_moons": {name = "Saw Moons", damage = 40, push = 140, reach = 40, step = 0, limb = &"blade_f", up = 420, high = 90, heavy = true, finisher = true, hits_down = true, saws = true, eyes = true, charge = &"saw_charge", small = {damage = 5}},
 	# What holding Punch does with the fans.
 	&"send_tornado": {
 		name = "Runaway Tornado", damage = 26, push = 620, reach = 40, step = -50, limb = &"blade_f", up = 330, high = 120, heavy = true, finisher = true, hits_down = true, twister = true, cheer = "GONE WITH THE WIND!", charge = &"tornado_charge", small = {damage = 10, push = 0, up = 380},

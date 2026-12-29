@@ -80,6 +80,8 @@ var towards := 1.0
 
 ## The weapon being held, from Weapons.LIST.
 var weapon: Dictionary = Weapons.LIST[0]
+## True while the weapons are flying about on their own.
+var empty_hands := false
 ## 1 looks right, -1 looks left.
 var facing := 1.0
 ## How much the body is squashed after a landing (negative stretches it).
@@ -426,7 +428,7 @@ func _paint_body(c: CanvasItem, xf: Transform2D, j: Dictionary[StringName, Vecto
 
 ## Weapons are flat drawings, so they are only squashed, and moved to where the hand is.
 func _paint_weapon(c: CanvasItem, xf: Transform2D, j: Dictionary[StringName, Vector2], s: Seen, behind: bool, only: Color, plain: bool, grow: float) -> void:
-	if weapon.kind != &"none":
+	if weapon.kind != &"none" and not empty_hands:
 		var hand: StringName = &"hand_b" if behind else &"hand_f"
 		var side := s.turned.x if absf(s.turned.x) >= 0.5 else (0.5 if s.turned.x >= 0.0 else -0.5)
 		c.draw_set_transform_matrix(xf * Transform2D(Vector2(side, 0), Vector2(0, 1), s.at[hand] - Vector2(j[hand].x * side, j[hand].y)))

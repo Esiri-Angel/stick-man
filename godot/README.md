@@ -70,6 +70,13 @@ Tap Punch again while a katana power is still going, and it gets a second layer:
 - Thunder Rise turns into **Thunder Dragon:** a dragon of lightning bursts out of the ground and carries them into the sky.
 - Moonlit Crescent turns into **Twin Crescents:** a second blade of light follows the first and sends them into the sky.
 
+Twin blade powers, the same way:
+
+- **Wolf's Bite:** just hold Punch. A storm of cuts, then a spirit wolf made of light snaps its jaws on the enemy and they fly into the sky.
+- **Cross Fang:** toward + hold. He dashes through, and a giant cross explodes on everyone he passed.
+- **Twin Cyclone:** down + hold. He spins up inside a tower of blades with the enemy and sends them into the sky.
+- **Saw Moons:** away + hold. He throws both blades, which spin out as two moons of steel and fly back to his hands.
+
 Fan powers, the same way:
 
 - **Titan Fan:** just hold Punch. The fan grows gigantic and swats the enemy into the sky.
