@@ -15,7 +15,7 @@ const LIST: Array[Dictionary] = [
 	{name = "Rainglass Katana", kind = &"katana", grade = "Rare", damage = 1.25, reach = 10.0, colour = Color("#82e1f5"), power = &"glass", element = "Lightning", about = "Electric blade. Every cut also bursts into shards of light."},
 	{name = "Copper Twins", kind = &"dual", grade = "Rare", damage = 1.21, reach = 8.0, colour = Color("#ffac69"), power = &"copper", element = "Lightning", about = "Electric blades. Every third hit sends out an extra shock."},
 	{name = "Silkglass Dart", kind = &"rope", grade = "Epic", damage = 1.27, reach = 20.0, colour = Color("#e2caff"), power = &"silk", about = "Snares the enemies it reels in."},
-	{name = "Cinder Maul", kind = &"staff", grade = "Epic", damage = 1.35, reach = 12.0, colour = Color("#fa816c"), power = &"ember", element = "Fire", about = "Sets enemies on fire."},
+	{name = "Cinder Maul", kind = &"maul", grade = "Epic", damage = 1.35, reach = 12.0, colour = Color("#fa816c"), power = &"ember", element = "Fire", about = "Earth and fire. Sets enemies on fire."},
 	{name = "Quiet Chime Katana", kind = &"katana", grade = "Mythic", damage = 1.42, reach = 14.0, colour = Color("#ffe6a1"), power = &"chime", element = "Lightning", about = "Electric blade. Crescent Cut and Cleave send out a ringing wave."},
 	{name = "Alley Nunchucks", kind = &"nunchaku", grade = "Common", damage = 1.1, reach = 9.0, colour = Color("#d99a5b"), power = &"rhythm", about = "Hits harder once your combo reaches 8."},
 	{name = "Rookery Sai", kind = &"sai", grade = "Common", damage = 1.1, reach = 8.0, colour = Color("#d3dceb"), power = &"opening", about = "Punishes enemies who are about to attack. The dummy never does."},
@@ -56,13 +56,41 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 		powers = {hold = &"star_orbit", front = &"dragon_tongue", down = &"serpent_pit", back = &"wrecking_ball"},
 	},
 	&"staff": {
-		title = "Staff and maul", tip = "Wide swings that hit on both sides.",
-		quick = [&"staff_thrust", &"staff_back", &"staff_lift", &"staff_wheel"],
-		slow = [&"staff_thrust", &"staff_back", &"staff_crush", &"staff_wheel"],
-		dash = &"staff_vault", counter = &"staff_reversal", air = &"staff_fall",
+		title = "Wind staff", tip = "Light and flowing. Spins that carry you and push them away.",
+		quick = [&"gust_sweep", &"leaf_spin", &"zephyr_lift", &"tempest_ring"],
+		slow = [&"gust_sweep", &"leaf_spin", &"staff_crush", &"tempest_ring"],
+		dash = &"wind_step", counter = &"staff_reversal", air = &"staff_fall",
 		rush = &"driving_thrusts", turning = &"turning_pole", cyclone = &"windmill",
 		flurry = &"monkey_storm", flip = &"pole_vault_slam", rise = &"pillar_of_heaven",
 		powers = {hold = &"echo_monks", front = &"comet_vault", down = &"mountain_rising", back = &"temple_bell"},
+	},
+	&"maul": {
+		title = "Magma maul", tip = "Stand your ground. Slow, heavy blows that break the floor open.",
+		dash = &"boulder_charge", counter = &"backdraft", air = &"meteor_drop",
+		chains = {
+			&"punch": {
+				quick = [&"ember_shove", &"lava_swing", &"uproot", &"crater_smash"],
+				slow = [&"ember_shove", &"tremor", &"lava_swing", &"crater_smash"],
+			},
+			&"punch_front": {
+				quick = [&"boulder_charge", &"ember_shove", &"uproot", &"crater_smash"],
+				slow = [&"boulder_charge", &"tremor", &"magma_wheel", &"eruption"],
+			},
+			&"punch_back": {
+				quick = [&"backdraft", &"lava_swing", &"magma_wheel", &"crater_smash"],
+				slow = [&"backdraft", &"magma_wheel", &"tremor", &"eruption"],
+			},
+			&"mix": {
+				quick = [&"ember_shove", &"front_kick", &"lava_swing", &"roundhouse", &"crater_smash"],
+				slow = [&"ember_shove", &"front_kick", &"uproot", &"magma_wheel", &"eruption"],
+			},
+			&"mix_kick": {
+				quick = [&"front_kick", &"lava_swing", &"heel_kick", &"tremor", &"crater_smash"],
+				slow = [&"front_kick", &"lava_swing", &"uproot", &"magma_wheel", &"eruption"],
+			},
+		},
+		air_chain = [&"ember_shove", &"lava_swing", &"magma_wheel", &"meteor_drop"],
+		powers = {hold = &"volcano_heart", front = &"magma_fault", down = &"stone_colossus", back = &"meteor_pitch"},
 	},
 	&"nunchaku": {
 		title = "Nunchucks", tip = "Never stop spinning. Quick hits, big endings.",
@@ -173,6 +201,7 @@ const AGAIN: Dictionary[StringName, Dictionary] = {
 ## both: both weapons cut at once      rear: how far behind the Captain it also hits
 ## blaze: sends flames along the ground
 ## quake: ice spikes burst out of the ground      wave: sends out a crescent of wind
+## gust: how big the curl of wind is      magma: how big the burst of rock and fire is
 ## powers: what holding Punch does, alone and with each direction. Weapons without one charge their big ending.
 ## past: dashes right through the nearest enemy      sheathe: the last hit lands on everyone the dash cut
 ## bolts: the last hit calls lightning down on everyone the first one threw up
@@ -208,7 +237,29 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 		name = "Eye of the Storm", damage = 26, push = 560, reach = 84, rear = 84, step = 0, limb = &"blade_f", up = 260, high = 110, heavy = true, finisher = true, hits_down = true, hurls = true, storm = true, charge = &"eye_charge",
 		limbs = [&"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f"], small = {damage = 3, push = 8, up = 0, heavy = false, finisher = false, hits_down = false, hurls = false},
 	},
-	# What holding Punch does with the staff and the maul.
+	# The wind staff's own strikes.
+	&"gust_sweep": {name = "Gust Sweep", damage = 11, push = 190, reach = 72, step = 90, limb = &"blade_f", rear = 55, high = 80, gust = 0.8},
+	&"leaf_spin": {name = "Falling Leaf", damage = 8, push = 70, reach = 70, step = 70, limb = &"blade_f", limbs = [&"blade_f", &"blade_f"], small = {push = 30}, high = 130, hits_down = true, gust = 0.9},
+	&"zephyr_lift": {name = "Zephyr Lift", damage = 15, push = 70, reach = 66, step = 70, limb = &"blade_f", launch = true, up = 500, high = 80, gust = 1.0},
+	&"tempest_ring": {name = "Tempest Ring", damage = 22, push = 380, reach = 86, step = 40, limb = &"blade_f", heavy = true, rear = 86, high = 130, finisher = true, hits_down = true, gust = 1.6},
+	&"wind_step": {name = "Wind Step", damage = 16, push = 150, reach = 70, step = 200, limb = &"blade_f", high = 80, gust = 0.9},
+	# The magma maul's own strikes.
+	&"ember_shove": {name = "Ember Shove", damage = 15, push = 180, reach = 66, step = 55, limb = &"blade_f", high = 75, magma = 0.7},
+	&"lava_swing": {name = "Lava Swing", damage = 18, push = 240, reach = 74, step = 40, limb = &"blade_f", rear = 50, high = 80, magma = 0.9},
+	&"uproot": {name = "Uproot", damage = 20, push = 70, reach = 66, step = 45, limb = &"blade_f", launch = true, up = 480, high = 80, magma = 1.1},
+	&"crater_smash": {name = "Crater Smash", damage = 30, push = 300, reach = 80, step = 40, limb = &"blade_f", heavy = true, rear = 60, high = 130, finisher = true, hits_down = true, magma = 1.6},
+	&"boulder_charge": {name = "Boulder Charge", damage = 19, push = 260, reach = 64, step = 170, limb = &"blade_f", heavy = true, high = 80, magma = 0.8},
+	&"backdraft": {name = "Backdraft", damage = 22, push = 280, reach = 70, step = 40, limb = &"blade_f", heavy = true, rear = 70, high = 80, magma = 1.0},
+	&"meteor_drop": {name = "Meteor Drop", damage = 24, push = 230, reach = 62, step = 120, limb = &"blade_f", heavy = true, rear = 45, high = 90, hits_down = true, magma = 1.3},
+	&"tremor": {name = "Tremor", damage = 10, push = 90, reach = 80, step = 50, limb = &"blade_f", limbs = [&"blade_f", &"blade_f", &"blade_f"], small = {push = 20}, high = 130, hits_down = true, magma = 0.8},
+	&"magma_wheel": {name = "Magma Wheel", damage = 11, push = 140, reach = 74, step = 60, limb = &"blade_f", limbs = [&"blade_f", &"blade_f", &"blade_f"], rear = 60, small = {push = 30}, high = 130, hits_down = true, magma = 0.9},
+	&"eruption": {name = "Eruption", damage = 18, push = 190, reach = 80, step = 40, limb = &"blade_f", limbs = [&"blade_f", &"blade_f", &"blade_f"], up = 470, rear = 55, finisher = true, heavy = true, hits_down = true, small = {push = 10, up = 210, heavy = false, finisher = false}, high = 130, magma = 1.5},
+	# What holding Punch does with the maul.
+	&"volcano_heart": {name = "Volcano Heart", damage = 46, push = 120, reach = 380, step = 0, limb = &"blade_f", up = 470, high = 120, heavy = true, finisher = true, hits_down = true, special = &"volcano", cheer = "BLOWN SKY HIGH!", charge = &"volcano_charge", small = {damage = 6}},
+	&"magma_fault": {name = "Magma Fault", damage = 46, push = 160, reach = 470, step = 0, limb = &"blade_f", up = 440, high = 110, heavy = true, finisher = true, hits_down = true, special = &"fault", cheer = "EXTRA CRISPY!", charge = &"fault_charge"},
+	&"stone_colossus": {name = "Stone Colossus", damage = 48, push = 80, reach = 380, step = 0, limb = &"blade_f", up = 480, high = 120, heavy = true, finisher = true, hits_down = true, special = &"fist", cheer = "ROCK SOLID!", charge = &"colossus_charge", small = {damage = 10}},
+	&"meteor_pitch": {name = "Meteor Pitch", damage = 50, push = 240, reach = 520, step = 0, limb = &"blade_f", up = 420, high = 100, heavy = true, finisher = true, hits_down = true, special = &"pitch", cheer = "OUT OF THE PARK!", charge = &"pitch_charge"},
+	# What holding Punch does with the wind staff.
 	&"echo_monks": {name = "Echo Monks", damage = 40, push = 200, reach = 420, step = 0, limb = &"blade_f", up = 430, high = 130, heavy = true, finisher = true, hits_down = true, special = &"monks", cheer = "OUTNUMBERED!", charge = &"monks_charge", small = {damage = 6}},
 	&"comet_vault": {name = "Comet Vault", damage = 52, push = 220, reach = 95, step = 0, limb = &"blade_f", up = 430, high = 110, heavy = true, finisher = true, hits_down = true, special = &"comet", vault = true, cheer = "METEOR MAN!", charge = &"vault_charge", small = {damage = 8}},
 	&"mountain_rising": {name = "Mountain Rising", damage = 44, push = 90, reach = 330, step = 0, limb = &"blade_f", up = 450, high = 120, heavy = true, finisher = true, hits_down = true, special = &"mountain", leap = 330, cheer = "KING OF THE HILL!", charge = &"mountain_charge", small = {damage = 10}},

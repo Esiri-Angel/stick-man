@@ -77,7 +77,18 @@ Twin blade powers, the same way:
 - **Twin Cyclone:** down + hold. He spins up inside a tower of blades with the enemy and sends them into the sky.
 - **Saw Moons:** away + hold. He throws both blades, which spin out as two moons of steel and fly back to his hands.
 
-Staff and maul powers, the same way:
+The staff and the maul are two different weapons, each with its own way of fighting.
+
+The **wind staff** (Iron Staff) is light and flowing: floating spins that trail curls of wind.
+
+The **magma maul** (Cinder Maul) stands its ground: slow, heavy blows that burst rock and fire out of the floor. Its powers:
+
+- **Volcano Heart:** just hold Punch. A volcano heaves up under the enemy and erupts.
+- **Magma Fault:** toward + hold. A crack races along the floor and fire stands up out of it.
+- **Stone Colossus:** down + hold. A giant arm of molten rock climbs out of the floor and uppercuts them.
+- **Meteor Pitch:** away + hold. He rips up a boulder and bats it across the room.
+
+Wind staff powers:
 
 - **Echo Monks:** just hold Punch. Copies of him made of light leap in from every side, then three strike at once.
 - **Comet Vault:** toward + hold. He vaults high over the room and crashes down on the enemy like a burning comet.

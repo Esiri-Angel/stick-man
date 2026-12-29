@@ -8,7 +8,7 @@ const WOOD := Color("6b4a33")
 const GOLD := Color("f2c65a")
 const TASSEL := Color("e8455e")
 const LONG: Dictionary[StringName, float] = {
-	&"katana": 37.0, &"dual": 21.0, &"staff": 34.0, &"sai": 19.0, &"fans": 19.0, &"axes": 24.0, &"sickle": 21.0, &"machete": 27.0, &"bat": 36.0,
+	&"katana": 37.0, &"dual": 21.0, &"staff": 34.0, &"maul": 34.0, &"sai": 19.0, &"fans": 19.0, &"axes": 24.0, &"sickle": 21.0, &"machete": 27.0, &"bat": 36.0,
 }
 const BREEZE := Color("d9f7e8")
 const PAIRED: Array[StringName] = [&"dual", &"sai", &"fans", &"axes", &"sickle", &"machete"]
@@ -55,8 +55,8 @@ static func paint(c: CanvasItem, j: Dictionary[StringName, Vector2], weapon: Dic
 			_blade(brush, metal, 37.0, 1.9, clock)
 		&"dual":
 			_blade(brush, metal, 21.0, 1.8, clock)
-		&"staff":
-			_staff(brush, metal, weapon.power == &"ember", clock)
+		&"staff", &"maul":
+			_staff(brush, metal, kind == &"maul", clock)
 		&"sai":
 			_sai(brush, metal, clock)
 		&"fans":

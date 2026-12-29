@@ -63,7 +63,9 @@ func _draw_button(button: Button, weapon: Dictionary) -> void:
 			&"grip_f": way, &"grip_b": Vector2(0.9, -0.44) if weapon.kind == &"nunchaku" else way,
 		}
 		if weapon.kind == &"staff":
-			hold.hand_f = Vector2(26, middle + 3) if weapon.power != &"ember" else Vector2(20, middle + 14)
+			hold.hand_f = Vector2(26, middle + 3)
+		elif weapon.kind == &"maul":
+			hold.hand_f = Vector2(20, middle + 14)
 		elif weapon.kind in [&"rope", &"sickle"]:
 			hold.hand_f = Vector2(24, middle + 4)
 			hold.hand_b = Vector2(14, middle + 14)

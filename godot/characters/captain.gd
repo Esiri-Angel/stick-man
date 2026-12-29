@@ -1090,6 +1090,8 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			Effects.sound(&"heavy")
 		if data.has("special"):
 			WeaponPower.begin(self, data)
+		if data.has("gust") or data.has("magma"):
+			_style_pictures(data, number)
 		if data.has("saws"):
 			SawMoons.throw(self, global_position + Vector2(facing * 26.0, -38), data)
 			Effects.sound(&"heavy")
@@ -1386,6 +1388,25 @@ func _call_wolf(data: Dictionary) -> void:
 			prey = foe.global_position - Vector2(0, 34)
 			break
 	WolfJaws.bite(self, prey)
+
+
+## Wind curls off the staff; rock and fire burst where the maul lands.
+func _style_pictures(data: Dictionary, number: int) -> void:
+	var last := number == _hit_times.size() - 1
+	if data.has("gust"):
+		var size: float = float(data.gust) * (1.0 if last else 0.75)
+		StyleBurst.gust(self, global_position + Vector2(facing * 40.0, -38), size)
+		if last and size > 1.0:
+			StyleBurst.gust(self, global_position + Vector2(-facing * 40.0, -30), size)
+		return
+	var size: float = float(data.magma) * (1.0 if last else 0.7)
+	var ahead := 30.0 + number * 22.0
+	StyleBurst.magma(self, global_position + Vector2(facing * ahead, 0), size)
+	if data.has("rear") and float(data.rear) > 40.0:
+		StyleBurst.magma(self, global_position - Vector2(facing * ahead, 0), size * 0.8)
+	if size >= 1.2:
+		Effects.quake(global_position + Vector2(facing * ahead, 0))
+		Effects.shake = maxf(Effects.shake, 11.0)
 
 
 ## Pole vaults in a high arc and comes down on the nearest enemy ahead.
