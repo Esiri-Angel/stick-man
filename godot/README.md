@@ -97,7 +97,7 @@ Wind staff powers:
 
 Nunchuck powers, the same way:
 
-- **Drum Solo:** just hold Punch. He plays the enemy like a drum kit, notes flying, and ends on a giant cymbal crash.
+- **Drum Solo:** just hold Punch. He plays the enemy like a drum kit, notes flying, and ends on a giant cymbal crash that blasts them into the wall.
 - **Pinball:** toward + hold. One whack and the enemy ricochets round the room off bumpers, scoring points, then pops up in front of him for more.
 - **Sky Chopper:** down + hold. He whirls the nunchucks like rotor blades, takes off with the enemy dangling below, and slams them down so they bounce back up.
 - **Delayed Thunder:** away + hold. One lazy tap, he turns his back, a countdown, and every hit lands at once.

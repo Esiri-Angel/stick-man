@@ -44,6 +44,8 @@ var _stun := 0.0
 var _hurled := false
 ## Trails fire instead of petals while flying at a wall.
 var _ablaze := false
+## Blasted at a wall, to bounce back high enough to be hit again.
+var _blasted := false
 ## Sent flying by a teleport strike: fast at first, then hanging in the air.
 var _flung := false
 var _slammed := false
@@ -139,15 +141,17 @@ func hurl() -> void:
 	if not is_frozen():
 		_hurled = true
 		_ablaze = false
+		_blasted = false
 		_pull = 0.38
 
 
 ## Blasted flat across the room until a wall stops them.
-func into_the_wall(way: float) -> void:
+func into_the_wall(way: float, fire := true) -> void:
 	if is_frozen() or state == State.SKY:
 		return
 	_hurled = true
-	_ablaze = true
+	_ablaze = fire
+	_blasted = true
 	_flung = false
 	_twirl = 0.0
 	_pull = 0.1
@@ -415,7 +419,7 @@ func _physics_process(delta: float) -> void:
 			_flash = 0.12
 			Effects.wall_crash(global_position + Vector2(side * 10.0, -26), side)
 			# A blast bounces them back towards him, high enough to catch.
-			velocity = Vector2(-side * (420.0 if _ablaze else 130.0), -520.0 if _ablaze else -230.0)
+			velocity = Vector2(-side * (420.0 if _blasted else 130.0), -520.0 if _blasted else -230.0)
 			_start_fall(-side)
 		elif state != State.AIR:
 			_hurled = false

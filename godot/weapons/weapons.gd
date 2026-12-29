@@ -239,7 +239,7 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 		limbs = [&"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f"], small = {damage = 3, push = 8, up = 0, heavy = false, finisher = false, hits_down = false, hurls = false},
 	},
 	# What holding Punch does with the nunchucks.
-	&"drum_solo": {name = "Drum Solo", damage = 36, push = 180, reach = 460, step = 0, limb = &"blade_f", up = 440, high = 110, heavy = true, finisher = true, hits_down = true, special = &"drum", cheer = "ENCORE!", charge = &"drum_charge", small = {damage = 4}},
+	&"drum_solo": {name = "Drum Solo", damage = 36, push = 0, reach = 460, step = 0, limb = &"blade_f", up = 200, high = 110, heavy = true, finisher = true, hits_down = true, special = &"drum", cheer = "ENCORE!", charge = &"drum_charge", small = {damage = 4}},
 	&"pinball": {name = "Pinball", damage = 40, push = 30, reach = 460, step = 0, limb = &"blade_f", up = 760, high = 110, heavy = true, finisher = true, hits_down = true, special = &"pinball", cheer = "JACKPOT!", charge = &"pinball_charge", small = {damage = 5}},
 	&"sky_chopper": {name = "Sky Chopper", damage = 44, push = 30, reach = 460, blast = 80, step = 0, limb = &"blade_f", up = 760, high = 120, heavy = true, finisher = true, hits_down = true, special = &"chopper", cheer = "BOING!", charge = &"chopper_charge", small = {damage = 4}},
 	&"delayed_thunder": {name = "Delayed Thunder", damage = 34, push = 220, reach = 460, step = 0, limb = &"blade_f", up = 450, high = 110, heavy = true, finisher = true, hits_down = true, special = &"delayed", cheer = "TOO SLOW!", charge = &"delayed_charge", small = {damage = 4}},

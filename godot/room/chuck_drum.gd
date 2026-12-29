@@ -1,7 +1,7 @@
 class_name ChuckDrum
 extends WeaponPower
 ## Drum Solo: he steps in and plays them like a drum kit, faster and faster,
-## with notes flying off every beat, and ends on the biggest cymbal crash.
+## with notes flying off every beat, and ends on the biggest cymbal crash, blasting them into the wall.
 
 const BEATS := [0.16, 0.3, 0.44, 0.52, 0.66, 0.74, 0.82, 0.9]
 const WORDS := ["BOOM", "TAK", "BOOM", "TAK", "BA", "DA", "BA", "DA"]
@@ -51,7 +51,8 @@ func run() -> void:
 		for foe: Node2D in captain.foes():
 			if _near(foe):
 				captain.rope_hit(foe, data.damage, way * data.push, data.up, true)
-				foe.to_the_sky(way, data.cheer)
+				foe.into_the_wall(way, false)
+				Effects.number(foe.global_position - Vector2(0, 100), data.cheer, shades[1])
 		Effects.number(_spot - Vector2(0, 120), "CRASH!", Color("ffd76a"))
 		Effects.quake(Effects.ground_under(_spot - Vector2(0, 10)))
 		Effects.shake = maxf(Effects.shake, 20.0)
