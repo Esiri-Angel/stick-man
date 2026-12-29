@@ -1,6 +1,7 @@
 class_name MaulFault
 extends WeaponPower
-## Magma Fault: a crack races along the floor from his slam, and fire stands up out of it.
+## Magma Fault: a crack races along the floor from his slam, fire stands up out of it,
+## and whoever it catches is blasted across the room into the wall.
 
 const STEP := 58.0
 const EACH := 0.06
@@ -35,9 +36,9 @@ func run() -> void:
 			if foe in _hit or absf(foe.global_position.x - at.x) > STEP * 0.62 or at.y - foe.global_position.y > float(data.high):
 				continue
 			_hit.append(foe)
-			foe.electrify(0.0)
 			captain.rope_hit(foe, data.damage, way * data.push, data.up, true)
-			foe.to_the_sky(way, data.cheer)
+			foe.into_the_wall(way)
+			Effects.number(foe.global_position - Vector2(0, 100), data.cheer, shades[0])
 	if _age > _vents.size() * EACH + HOLD + 0.45:
 		queue_free()
 

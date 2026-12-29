@@ -7147,7 +7147,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_0tguy"]
+[sub_resource type="Animation" id="Animation_30c3b"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -7629,7 +7629,7 @@ tracks/16/keys = {
 "values": [15.0, 23.996, 30.825, 33.126, 33.913, 33.999, 36.275, 45.993, 60.625, 68.0, 68.0, 68.0, 68.0, 68.0, 68.0, 68.0, 68.0, 68.0, 68.0, 68.0, 68.0, 68.0, 68.0, 67.618, 61.568, 21.763, 15.478, 15.0]
 }
 
-[sub_resource type="Animation" id="Animation_30c3b"]
+[sub_resource type="Animation" id="Animation_om7fx"]
 length = 1.35
 step = 0.016666668
 markers = [{
@@ -7890,7 +7890,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_om7fx"]
+[sub_resource type="Animation" id="Animation_fanlq"]
 length = 1.25
 step = 0.016666668
 markers = [{
@@ -8617,7 +8617,7 @@ tracks/16/keys = {
 "values": [16.0, 21.232, 24.667, 26.684, 27.819, 27.995, 28.291, 29.449, 31.86, 34.0, 34.0, 34.0, 34.406, 35.636, 38.099, 40.451, 41.321, 40.873, 36.97, 31.694, 29.043, 28.01, 28.368, 29.466, 31.658, 33.749, 34.0, 34.0, 34.0, 34.3, 35.617, 38.394, 41.091, 41.692, 35.885, 30.173, 27.238, 26.046, 26.103, 27.36, 30.808, 33.9, 37.533, 38.0, 38.0, 38.0, 36.385, 30.466, 23.09, 17.059, 16.556, 16.0]
 }
 
-[sub_resource type="Animation" id="Animation_fanlq"]
+[sub_resource type="Animation" id="Animation_6jstb"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -8866,7 +8866,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_6jstb"]
+[sub_resource type="Animation" id="Animation_irjsy"]
 length = 1.3
 step = 0.016666668
 markers = [{
@@ -9131,7 +9131,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_irjsy"]
+[sub_resource type="Animation" id="Animation_shrf8"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -9380,7 +9380,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_shrf8"]
+[sub_resource type="Animation" id="Animation_lprqs"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -11891,7 +11891,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_lprqs"]
+[sub_resource type="Animation" id="Animation_eripb"]
 length = 1.3
 step = 0.016666668
 markers = [{
@@ -12610,7 +12610,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_hefwn"]
+[sub_resource type="Animation" id="Animation_2dpae"]
 length = 1.6
 step = 0.016666668
 markers = [{
@@ -13337,7 +13337,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_vn7s8"]
+[sub_resource type="Animation" id="Animation_rcy5c"]
 length = 0.74
 step = 0.016666668
 markers = [{
@@ -13598,7 +13598,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_eripb"]
+[sub_resource type="Animation" id="Animation_wt7dh"]
 length = 1.4
 step = 0.016666668
 markers = [{
@@ -13867,7 +13867,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_msxl3"]
+[sub_resource type="Animation" id="Animation_odweb"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -16647,7 +16647,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_swjnf"]
+[sub_resource type="Animation" id="Animation_y1dhf"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -16896,7 +16896,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_2dpae"]
+[sub_resource type="Animation" id="Animation_dyy62"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -18310,7 +18310,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_rcy5c"]
+[sub_resource type="Animation" id="Animation_p0674"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -18804,7 +18804,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_wt7dh"]
+[sub_resource type="Animation" id="Animation_xtirr"]
 length = 1.2
 step = 0.016666668
 markers = [{
@@ -20122,7 +20122,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_odweb"]
+[sub_resource type="Animation" id="Animation_nq4s0"]
 length = 1.8
 loop_mode = 1
 step = 0.016666668
@@ -21203,7 +21203,7 @@ tracks/16/keys = {
 "values": [16.0, 16.0, 16.0, 16.0, 16.0]
 }
 
-[sub_resource type="Animation" id="Animation_y1dhf"]
+[sub_resource type="Animation" id="Animation_uqtp6"]
 length = 1.6
 loop_mode = 1
 step = 0.016666668
@@ -21448,7 +21448,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_dyy62"]
+[sub_resource type="Animation" id="Animation_q13o8"]
 length = 0.62
 step = 0.016666668
 markers = [{
@@ -22175,7 +22175,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_p0674"]
+[sub_resource type="Animation" id="Animation_dqtqo"]
 length = 1.75
 step = 0.016666668
 markers = [{
@@ -22918,7 +22918,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_xtirr"]
+[sub_resource type="Animation" id="Animation_7cok6"]
 length = 1.3
 step = 0.016666668
 markers = [{
@@ -23914,7 +23914,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_nq4s0"]
+[sub_resource type="Animation" id="Animation_p41r3"]
 length = 0.86
 step = 0.016666668
 markers = [{
@@ -24175,7 +24175,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_uqtp6"]
+[sub_resource type="Animation" id="Animation_q8o8l"]
 length = 0.82
 step = 0.016666668
 markers = [{
@@ -24440,7 +24440,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_q13o8"]
+[sub_resource type="Animation" id="Animation_e1o72"]
 length = 1.35
 step = 0.016666668
 markers = [{
@@ -24458,7 +24458,7 @@ markers = [{
 }, {
 "color": Color(1, 1, 1, 1),
 "name": &"link",
-"time": 1.05
+"time": 0.5
 }]
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -24701,7 +24701,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_dqtqo"]
+[sub_resource type="Animation" id="Animation_mjv64"]
 length = 1.1
 step = 0.016666668
 markers = [{
@@ -24970,7 +24970,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_7cok6"]
+[sub_resource type="Animation" id="Animation_tvo32"]
 length = 0.9
 step = 0.016666668
 markers = [{
@@ -25460,7 +25460,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_p41r3"]
+[sub_resource type="Animation" id="Animation_sw4xp"]
 length = 1.3
 step = 0.016666668
 markers = [{
@@ -25962,7 +25962,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_q8o8l"]
+[sub_resource type="Animation" id="Animation_fdjkd"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -26211,7 +26211,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_e1o72"]
+[sub_resource type="Animation" id="Animation_dplpx"]
 length = 1.05
 step = 0.016666668
 markers = [{
@@ -26484,7 +26484,7 @@ tracks/20/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_mjv64"]
+[sub_resource type="Animation" id="Animation_fy57l"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -27219,7 +27219,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_tvo32"]
+[sub_resource type="Animation" id="Animation_1ttnv"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -27468,7 +27468,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_sw4xp"]
+[sub_resource type="Animation" id="Animation_ic5tp"]
 length = 1.45
 step = 0.016666668
 markers = [{
@@ -27966,7 +27966,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_fdjkd"]
+[sub_resource type="Animation" id="Animation_nssuc"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -29151,7 +29151,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_dplpx"]
+[sub_resource type="Animation" id="Animation_6qkui"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -29400,7 +29400,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_fy57l"]
+[sub_resource type="Animation" id="Animation_jgarh"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -31517,7 +31517,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_1ttnv"]
+[sub_resource type="Animation" id="Animation_a0cfc"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -37263,7 +37263,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_ic5tp"]
+[sub_resource type="Animation" id="Animation_s815j"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -37524,7 +37524,7 @@ tracks/20/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_nssuc"]
+[sub_resource type="Animation" id="Animation_vgb8o"]
 length = 1.35
 step = 0.016666668
 markers = [{
@@ -37797,7 +37797,7 @@ tracks/20/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_j1hm4"]
+[sub_resource type="Animation" id="Animation_ewoep"]
 length = 1.1
 step = 0.016666668
 markers = [{
@@ -38058,7 +38058,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_mjq2r"]
+[sub_resource type="Animation" id="Animation_1rjnu"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -41746,7 +41746,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_6qkui"]
+[sub_resource type="Animation" id="Animation_57ct4"]
 length = 1.55
 step = 0.016666668
 markers = [{
@@ -42007,7 +42007,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_jgarh"]
+[sub_resource type="Animation" id="Animation_t6w78"]
 length = 1.45
 step = 0.016666668
 markers = [{
@@ -42025,7 +42025,7 @@ markers = [{
 }, {
 "color": Color(1, 1, 1, 1),
 "name": &"link",
-"time": 1.15
+"time": 0.62
 }]
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -42268,7 +42268,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_a0cfc"]
+[sub_resource type="Animation" id="Animation_y8ui2"]
 length = 1.35
 step = 0.016666668
 markers = [{
@@ -43015,7 +43015,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_s815j"]
+[sub_resource type="Animation" id="Animation_wdyk1"]
 step = 0.016666668
 markers = [{
 "color": Color(1, 1, 1, 1),
@@ -43275,7 +43275,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_vgb8o"]
+[sub_resource type="Animation" id="Animation_2glup"]
 length = 1.65
 step = 0.016666668
 markers = [{
@@ -43777,7 +43777,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_ewoep"]
+[sub_resource type="Animation" id="Animation_lfjt7"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -44267,7 +44267,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_1rjnu"]
+[sub_resource type="Animation" id="Animation_a258x"]
 length = 1.15
 step = 0.016666668
 markers = [{
@@ -44536,7 +44536,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_c4d6c"]
+[sub_resource type="Animation" id="Animation_0tfst"]
 length = 1.55
 step = 0.016666668
 markers = [{
@@ -45054,7 +45054,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_57ct4"]
+[sub_resource type="Animation" id="Animation_uoe4h"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -45303,7 +45303,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_t6w78"]
+[sub_resource type="Animation" id="Animation_sj8pc"]
 length = 1.75
 step = 0.016666668
 markers = [{
@@ -45564,7 +45564,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_y8ui2"]
+[sub_resource type="Animation" id="Animation_ro0e0"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -45813,7 +45813,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_wdyk1"]
+[sub_resource type="Animation" id="Animation_qqw1j"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -46062,7 +46062,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_2glup"]
+[sub_resource type="Animation" id="Animation_ulpjf"]
 length = 1.65
 step = 0.016666668
 markers = [{
@@ -46347,7 +46347,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_lfjt7"]
+[sub_resource type="Animation" id="Animation_1dcyq"]
 length = 1.2
 step = 0.016666668
 markers = [{
@@ -48424,7 +48424,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_a258x"]
+[sub_resource type="Animation" id="Animation_k6sih"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -50537,7 +50537,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_0tfst"]
+[sub_resource type="Animation" id="Animation_81ghl"]
 length = 0.9
 step = 0.016666668
 markers = [{
@@ -50798,7 +50798,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_uoe4h"]
+[sub_resource type="Animation" id="Animation_s1n6s"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -51280,7 +51280,7 @@ tracks/16/keys = {
 "values": [15.0, 22.096, 27.487, 29.816, 31.293, 38.08, 52.738, 62.0, 51.441, 35.426, 25.15, 19.342, 16.216, 16.526, 23.019, 37.318, 61.252, 60.981, 48.531, 36.909, 31.573, 30.044, 33.206, 41.023, 54.454, 62.0, 61.025, 52.92, 26.763, 17.196, 15.0]
 }
 
-[sub_resource type="Animation" id="Animation_sj8pc"]
+[sub_resource type="Animation" id="Animation_rd77e"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -51529,7 +51529,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_ro0e0"]
+[sub_resource type="Animation" id="Animation_rotq1"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -54587,7 +54587,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_qqw1j"]
+[sub_resource type="Animation" id="Animation_kxtsr"]
 length = 0.66
 step = 0.016666668
 markers = [{
@@ -55081,7 +55081,7 @@ tracks/16/keys = {
 "values": [14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0, 14.0]
 }
 
-[sub_resource type="Animation" id="Animation_ulpjf"]
+[sub_resource type="Animation" id="Animation_5e5qe"]
 length = 1.5
 step = 0.016666668
 markers = [{
@@ -55330,7 +55330,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_1dcyq"]
+[sub_resource type="Animation" id="Animation_4wjeu"]
 length = 1.55
 step = 0.016666668
 markers = [{
@@ -55591,7 +55591,7 @@ tracks/19/keys = {
 "values": [0.0]
 }
 
-[sub_resource type="Animation" id="Animation_k6sih"]
+[sub_resource type="Animation" id="Animation_uj53y"]
 length = 0.72
 step = 0.016666668
 markers = [{
@@ -55885,16 +55885,16 @@ _data = {
 &"chain_snap": SubResource("Animation_ymdv5"),
 &"chain_whip": SubResource("Animation_0hji1"),
 &"cleave": SubResource("Animation_w65rd"),
-&"colossus_charge": SubResource("Animation_0tguy"),
+&"colossus_charge": SubResource("Animation_30c3b"),
 &"comet_ring": SubResource("Animation_jr1gj"),
-&"comet_vault": SubResource("Animation_30c3b"),
-&"crater_smash": SubResource("Animation_om7fx"),
+&"comet_vault": SubResource("Animation_om7fx"),
+&"crater_smash": SubResource("Animation_fanlq"),
 &"crescent_cut": SubResource("Animation_ptt12"),
 &"crescent_rise": SubResource("Animation_5ltx2"),
-&"cross_charge": SubResource("Animation_fanlq"),
-&"cross_fang": SubResource("Animation_6jstb"),
-&"cyclone_charge": SubResource("Animation_irjsy"),
-&"dance_charge": SubResource("Animation_shrf8"),
+&"cross_charge": SubResource("Animation_6jstb"),
+&"cross_fang": SubResource("Animation_irjsy"),
+&"cyclone_charge": SubResource("Animation_shrf8"),
+&"dance_charge": SubResource("Animation_lprqs"),
 &"dart_cast": SubResource("Animation_0tvup"),
 &"dart_dive": SubResource("Animation_tvh4t"),
 &"dart_hook": SubResource("Animation_gsy1s"),
@@ -55905,15 +55905,15 @@ _data = {
 &"dart_whirl": SubResource("Animation_rt06c"),
 &"double_down": SubResource("Animation_rftf4"),
 &"dragon_rise": SubResource("Animation_im65f"),
-&"dragon_tongue": SubResource("Animation_lprqs"),
+&"dragon_tongue": SubResource("Animation_eripb"),
 &"draw_cut": SubResource("Animation_qsfrn"),
 &"driving_thrusts": SubResource("Animation_pq6e0"),
-&"echo_monks": SubResource("Animation_hefwn"),
+&"echo_monks": SubResource("Animation_2dpae"),
 &"eclipse_flip": SubResource("Animation_ej4bi"),
 &"ember_dash": SubResource("Animation_6qao2"),
-&"ember_shove": SubResource("Animation_vn7s8"),
-&"eruption": SubResource("Animation_eripb"),
-&"eye_charge": SubResource("Animation_msxl3"),
+&"ember_shove": SubResource("Animation_rcy5c"),
+&"eruption": SubResource("Animation_wt7dh"),
+&"eye_charge": SubResource("Animation_odweb"),
 &"falling_edge": SubResource("Animation_0bp66"),
 &"falling_embers": SubResource("Animation_4u5ou"),
 &"falling_stars": SubResource("Animation_47d04"),
@@ -55925,60 +55925,60 @@ _data = {
 &"fan_glide": SubResource("Animation_4vpvv"),
 &"fan_gust": SubResource("Animation_lbncg"),
 &"fan_sweep": SubResource("Animation_nyjey"),
-&"fang_charge": SubResource("Animation_swjnf"),
-&"fault_charge": SubResource("Animation_2dpae"),
+&"fang_charge": SubResource("Animation_y1dhf"),
+&"fault_charge": SubResource("Animation_dyy62"),
 &"firewheel": SubResource("Animation_xee6a"),
 &"flash_draw": SubResource("Animation_jp3wf"),
 &"flint_strike": SubResource("Animation_2co3s"),
 &"flipping_comet": SubResource("Animation_0u34e"),
 &"forge_eruption": SubResource("Animation_xksvy"),
-&"gale_charge": SubResource("Animation_rcy5c"),
+&"gale_charge": SubResource("Animation_p0674"),
 &"gale_step": SubResource("Animation_8gogf"),
-&"great_gale": SubResource("Animation_wt7dh"),
+&"great_gale": SubResource("Animation_xtirr"),
 &"guard_axes": SubResource("Animation_gk3fn"),
 &"guard_dual": SubResource("Animation_7so08"),
 &"guard_fans": SubResource("Animation_yrl5e"),
 &"guard_katana": SubResource("Animation_wgnnl"),
 &"guard_machete": SubResource("Animation_yvetk"),
-&"guard_maul": SubResource("Animation_odweb"),
+&"guard_maul": SubResource("Animation_nq4s0"),
 &"guard_nunchaku": SubResource("Animation_dxl1t"),
 &"guard_rope": SubResource("Animation_0os0u"),
 &"guard_sai": SubResource("Animation_ojcaq"),
 &"guard_sickle": SubResource("Animation_hjyj8"),
-&"guard_staff": SubResource("Animation_y1dhf"),
-&"gust_sweep": SubResource("Animation_dyy62"),
+&"guard_staff": SubResource("Animation_uqtp6"),
+&"gust_sweep": SubResource("Animation_q13o8"),
 &"harvest_rush": SubResource("Animation_6hb5o"),
 &"hawk_flip": SubResource("Animation_x1o1k"),
-&"heavens_thunder": SubResource("Animation_p0674"),
+&"heavens_thunder": SubResource("Animation_dqtqo"),
 &"hornet_swarm": SubResource("Animation_hvho0"),
 &"hundred_bites": SubResource("Animation_k3ddb"),
-&"hundred_fangs": SubResource("Animation_xtirr"),
+&"hundred_fangs": SubResource("Animation_7cok6"),
 &"inferno_rise": SubResource("Animation_jft1p"),
 &"iron_tornado": SubResource("Animation_esgeo"),
 &"jungle_chop": SubResource("Animation_c1lvj"),
-&"lava_swing": SubResource("Animation_nq4s0"),
-&"leaf_spin": SubResource("Animation_uqtp6"),
-&"magma_fault": SubResource("Animation_q13o8"),
-&"magma_wheel": SubResource("Animation_dqtqo"),
-&"meteor_drop": SubResource("Animation_7cok6"),
+&"lava_swing": SubResource("Animation_p41r3"),
+&"leaf_spin": SubResource("Animation_q8o8l"),
+&"magma_fault": SubResource("Animation_e1o72"),
+&"magma_wheel": SubResource("Animation_mjv64"),
+&"meteor_drop": SubResource("Animation_tvo32"),
 &"meteor_flip": SubResource("Animation_2ybay"),
-&"meteor_pitch": SubResource("Animation_p41r3"),
+&"meteor_pitch": SubResource("Animation_sw4xp"),
 &"monkey_storm": SubResource("Animation_vmy3g"),
-&"monks_charge": SubResource("Animation_q8o8l"),
-&"moon_blade": SubResource("Animation_e1o72"),
-&"moon_charge": SubResource("Animation_mjv64"),
+&"monks_charge": SubResource("Animation_fdjkd"),
+&"moon_blade": SubResource("Animation_dplpx"),
+&"moon_charge": SubResource("Animation_fy57l"),
 &"moon_ring": SubResource("Animation_moxho"),
 &"moonlit_flip": SubResource("Animation_g51we"),
-&"mountain_charge": SubResource("Animation_tvo32"),
-&"mountain_rising": SubResource("Animation_sw4xp"),
+&"mountain_charge": SubResource("Animation_1ttnv"),
+&"mountain_rising": SubResource("Animation_ic5tp"),
 &"needle_rush": SubResource("Animation_h2pep"),
-&"orbit_charge": SubResource("Animation_fdjkd"),
+&"orbit_charge": SubResource("Animation_nssuc"),
 &"pass_cut": SubResource("Animation_ddokj"),
 &"petal_storm": SubResource("Animation_vxi35"),
 &"phoenix_flip": SubResource("Animation_53rlb"),
 &"pillar_of_heaven": SubResource("Animation_01utn"),
-&"pit_charge": SubResource("Animation_dplpx"),
-&"pitch_charge": SubResource("Animation_fy57l"),
+&"pit_charge": SubResource("Animation_6qkui"),
+&"pitch_charge": SubResource("Animation_jgarh"),
 &"pole_vault_slam": SubResource("Animation_rceu3"),
 &"rain_step": SubResource("Animation_528kp"),
 &"raining_darts": SubResource("Animation_heuyb"),
@@ -55987,7 +55987,7 @@ _data = {
 &"raven_rush": SubResource("Animation_vge35"),
 &"razor_cyclone": SubResource("Animation_kq1xs"),
 &"return_cut": SubResource("Animation_utrvw"),
-&"rise_charge": SubResource("Animation_1ttnv"),
+&"rise_charge": SubResource("Animation_a0cfc"),
 &"rising_cut": SubResource("Animation_uf8qx"),
 &"rising_dragon_chain": SubResource("Animation_7qvkc"),
 &"rising_fangs": SubResource("Animation_uygax"),
@@ -56013,10 +56013,10 @@ _data = {
 &"sai_stoop": SubResource("Animation_3xox2"),
 &"sai_thrust": SubResource("Animation_xx6r1"),
 &"sai_toss": SubResource("Animation_1tpdy"),
-&"saw_charge": SubResource("Animation_ic5tp"),
-&"saw_moons": SubResource("Animation_nssuc"),
-&"send_tornado": SubResource("Animation_j1hm4"),
-&"serpent_pit": SubResource("Animation_mjq2r"),
+&"saw_charge": SubResource("Animation_s815j"),
+&"saw_moons": SubResource("Animation_vgb8o"),
+&"send_tornado": SubResource("Animation_ewoep"),
+&"serpent_pit": SubResource("Animation_1rjnu"),
 &"serpent_rise": SubResource("Animation_60slk"),
 &"sickle_hook": SubResource("Animation_lbjek"),
 &"sickle_rise": SubResource("Animation_k2im3"),
@@ -56032,25 +56032,25 @@ _data = {
 &"staff_thrust": SubResource("Animation_msh3x"),
 &"staff_vault": SubResource("Animation_yuogl"),
 &"staff_wheel": SubResource("Animation_2djyc"),
-&"star_orbit": SubResource("Animation_6qkui"),
-&"stone_colossus": SubResource("Animation_jgarh"),
-&"storm_eye": SubResource("Animation_a0cfc"),
+&"star_orbit": SubResource("Animation_57ct4"),
+&"stone_colossus": SubResource("Animation_t6w78"),
+&"storm_eye": SubResource("Animation_y8ui2"),
 &"swallow_flip": SubResource("Animation_ma7a5"),
 &"swooping_flip": SubResource("Animation_525y4"),
-&"tempest_ring": SubResource("Animation_s815j"),
-&"temple_bell": SubResource("Animation_vgb8o"),
+&"tempest_ring": SubResource("Animation_wdyk1"),
+&"temple_bell": SubResource("Animation_2glup"),
 &"thousand_cuts": SubResource("Animation_rryuy"),
-&"thunder_charge": SubResource("Animation_ewoep"),
+&"thunder_charge": SubResource("Animation_lfjt7"),
 &"thunder_flip": SubResource("Animation_pui72"),
-&"thunder_rise": SubResource("Animation_1rjnu"),
-&"thunderclap": SubResource("Animation_c4d6c"),
+&"thunder_rise": SubResource("Animation_a258x"),
+&"thunderclap": SubResource("Animation_0tfst"),
 &"timber_storm": SubResource("Animation_msowp"),
-&"titan_charge": SubResource("Animation_57ct4"),
-&"titan_fan": SubResource("Animation_t6w78"),
-&"tongue_charge": SubResource("Animation_y8ui2"),
-&"tornado_charge": SubResource("Animation_wdyk1"),
-&"tornado_dance": SubResource("Animation_2glup"),
-&"tremor": SubResource("Animation_lfjt7"),
+&"titan_charge": SubResource("Animation_uoe4h"),
+&"titan_fan": SubResource("Animation_sj8pc"),
+&"tongue_charge": SubResource("Animation_ro0e0"),
+&"tornado_charge": SubResource("Animation_qqw1j"),
+&"tornado_dance": SubResource("Animation_ulpjf"),
+&"tremor": SubResource("Animation_1dcyq"),
 &"turning_chop": SubResource("Animation_xxnbn"),
 &"turning_cut": SubResource("Animation_l6dm6"),
 &"turning_dart": SubResource("Animation_fhrsy"),
@@ -56059,7 +56059,7 @@ _data = {
 &"turning_prongs": SubResource("Animation_07q5p"),
 &"turning_reaper": SubResource("Animation_er0hk"),
 &"twin_cross": SubResource("Animation_v7vk8"),
-&"twin_cyclone": SubResource("Animation_a258x"),
+&"twin_cyclone": SubResource("Animation_k6sih"),
 &"twin_dive": SubResource("Animation_2hvvq"),
 &"twin_flurry": SubResource("Animation_vb6ea"),
 &"twin_jab": SubResource("Animation_o5f3v"),
@@ -56068,11 +56068,11 @@ _data = {
 &"twin_rush": SubResource("Animation_ij0ac"),
 &"twin_spiral": SubResource("Animation_xposg"),
 &"typhoon": SubResource("Animation_57n4s"),
-&"uproot": SubResource("Animation_0tfst"),
-&"vault_charge": SubResource("Animation_uoe4h"),
+&"uproot": SubResource("Animation_81ghl"),
+&"vault_charge": SubResource("Animation_s1n6s"),
 &"viper_steps": SubResource("Animation_v04gc"),
-&"volcano_charge": SubResource("Animation_sj8pc"),
-&"volcano_heart": SubResource("Animation_ro0e0"),
+&"volcano_charge": SubResource("Animation_rd77e"),
+&"volcano_heart": SubResource("Animation_rotq1"),
 &"walk_axes": SubResource("Animation_dqq81"),
 &"walk_dual": SubResource("Animation_iao6h"),
 &"walk_fans": SubResource("Animation_u1vpc"),
@@ -56086,9 +56086,9 @@ _data = {
 &"walk_staff": SubResource("Animation_lpq5y"),
 &"wild_dance": SubResource("Animation_40apq"),
 &"wildfire_rush": SubResource("Animation_kqt47"),
-&"wind_step": SubResource("Animation_qqw1j"),
+&"wind_step": SubResource("Animation_kxtsr"),
 &"windmill": SubResource("Animation_mvk63"),
-&"wreck_charge": SubResource("Animation_ulpjf"),
-&"wrecking_ball": SubResource("Animation_1dcyq"),
-&"zephyr_lift": SubResource("Animation_k6sih")
+&"wreck_charge": SubResource("Animation_5e5qe"),
+&"wrecking_ball": SubResource("Animation_4wjeu"),
+&"zephyr_lift": SubResource("Animation_uj53y")
 }

@@ -84,8 +84,8 @@ The **wind staff** (Iron Staff) is light and flowing: floating spins that trail 
 The **magma maul** (Cinder Maul) stands its ground: slow, heavy blows that burst rock and fire out of the floor. Its powers:
 
 - **Volcano Heart:** just hold Punch. A volcano heaves up under the enemy and erupts.
-- **Magma Fault:** toward + hold. A crack races along the floor and fire stands up out of it.
-- **Stone Colossus:** down + hold. A giant arm of molten rock climbs out of the floor and uppercuts them.
+- **Magma Fault:** toward + hold. A crack races along the floor, fire stands up out of it and blasts the enemy into the wall.
+- **Stone Colossus:** down + hold. A giant arm of molten rock climbs out of the floor and uppercuts them high into the air.
 - **Meteor Pitch:** away + hold. He rips up a boulder and bats it across the room.
 
 Wind staff powers:

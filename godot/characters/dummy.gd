@@ -42,6 +42,8 @@ var _twirl := 0.0
 var _stun := 0.0
 ## Flying across the room after a big kick.
 var _hurled := false
+## Trails fire instead of petals while flying at a wall.
+var _ablaze := false
 ## Sent flying by a teleport strike: fast at first, then hanging in the air.
 var _flung := false
 var _slammed := false
@@ -136,7 +138,21 @@ func electrify(seconds: float) -> void:
 func hurl() -> void:
 	if not is_frozen():
 		_hurled = true
+		_ablaze = false
 		_pull = 0.38
+
+
+## Blasted flat across the room until a wall stops them.
+func into_the_wall(way: float) -> void:
+	if is_frozen() or state == State.SKY:
+		return
+	_hurled = true
+	_ablaze = true
+	_flung = false
+	_twirl = 0.0
+	_pull = 0.1
+	velocity = Vector2(way * 1700.0, -190.0)
+	_start_fall(velocity.x)
 
 
 ## Knocked so far into the distance that only a twinkle is left.
@@ -388,14 +404,18 @@ func _physics_process(delta: float) -> void:
 	velocity /= pace
 	if _hurled:
 		get_tree().call_group(&"camera", &"watch", self, 0.7)
-		Effects.petals(global_position - Vector2(0, randf_range(4, 40)), -signf(velocity.x))
+		if _ablaze:
+			Effects.flames(global_position - Vector2(0, randf_range(4, 40)))
+		else:
+			Effects.petals(global_position - Vector2(0, randf_range(4, 40)), -signf(velocity.x))
 		if is_on_wall():
 			var side := -signf(get_wall_normal().x)
 			_hurled = false
 			_pull = 1.0
 			_flash = 0.12
 			Effects.wall_crash(global_position + Vector2(side * 10.0, -26), side)
-			velocity = Vector2(-side * 130.0, -230.0)
+			# A blast bounces them back towards him, high enough to catch.
+			velocity = Vector2(-side * (420.0 if _ablaze else 130.0), -520.0 if _ablaze else -230.0)
 			_start_fall(-side)
 		elif state != State.AIR:
 			_hurled = false
