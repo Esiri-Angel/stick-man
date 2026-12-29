@@ -1,5 +1,5 @@
 class_name RopeSerpents
-extends RopePower
+extends WeaponPower
 ## Serpent Pit: he drives the dart into the floor, and great serpents of light burst up under the enemy.
 
 ## When each serpent strikes, how far to the side it comes from, and how big it is.

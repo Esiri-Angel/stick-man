@@ -1,7 +1,7 @@
-class_name RopePower
+class_name WeaponPower
 extends Node2D
-## The rope dart let loose: the line is a thick cord of light and the dart a comet head.
-## Each rope power is one of these with its own path.
+## A weapon power that plays out on its own once it starts, such as the rope dart let loose
+## or the temple bell. Each is one of these with its own script.
 
 var captain: Captain
 var data: Dictionary
@@ -11,12 +11,16 @@ var _age := 0.0
 
 
 static func begin(from: Captain, move_data: Dictionary) -> void:
-	var power: RopePower
-	match move_data.rope:
+	var power: WeaponPower
+	match move_data.special:
 		&"orbit": power = RopeOrbit.new()
 		&"reel": power = RopeReel.new()
 		&"serpents": power = RopeSerpents.new()
-		_: power = RopeWreck.new()
+		&"wreck": power = RopeWreck.new()
+		&"monks": power = StaffMonks.new()
+		&"mountain": power = StaffMountain.new()
+		&"bell": power = StaffBell.new()
+		&"comet": power = StaffComet.new()
 	power.captain = from
 	power.data = move_data
 	power.way = from.facing
@@ -24,7 +28,7 @@ static func begin(from: Captain, move_data: Dictionary) -> void:
 	power.z_index = 40
 	power.add_to_group(&"blasts")
 	from.get_parent().add_child(power)
-	from.figure.empty_hands = true
+	from.figure.empty_hands = move_data.special in [&"orbit", &"reel", &"serpents", &"wreck"]
 	power.start()
 
 

@@ -1,5 +1,5 @@
 class_name RopeWreck
-extends RopePower
+extends WeaponPower
 ## Wrecking Ball: he ties them up, swings them over his head from one side to the other,
 ## smashing them into the floor, and lets go on the third swing.
 

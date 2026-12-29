@@ -77,6 +77,13 @@ Twin blade powers, the same way:
 - **Twin Cyclone:** down + hold. He spins up inside a tower of blades with the enemy and sends them into the sky.
 - **Saw Moons:** away + hold. He throws both blades, which spin out as two moons of steel and fly back to his hands.
 
+Staff and maul powers, the same way:
+
+- **Echo Monks:** just hold Punch. Copies of him made of light leap in from every side, then three strike at once.
+- **Comet Vault:** toward + hold. He vaults high over the room and crashes down on the enemy like a burning comet.
+- **Mountain Rising:** down + hold. His slam sends stone pillars bursting out of the floor in both directions.
+- **Temple Bell:** away + hold. A great bell drops over the enemy, he rings it three times, and it bursts.
+
 Rope dart powers, the same way:
 
 - **Star Orbit:** just hold Punch. The dart circles him faster and wider in a ring of comet light, then launches everyone inside.

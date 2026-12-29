@@ -952,7 +952,7 @@ func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {
 		var target := _nearest_foe(global_position.x + facing * float(data.past) / 2.0, float(data.past) / 2.0)
 		var far := absf(target.global_position.x - global_position.x) + 85.0 if target else 210.0
 		_data.through = minf(far, float(data.past)) / DASH_TIME
-	if data.has("through") or data.has("storm") or data.has("gale") or data.has("twister") or data.has("palm") or data.has("bomb") or data.has("boot") or data.has("wind") or data.has("saws") or data.has("rope"):
+	if data.has("through") or data.has("storm") or data.has("gale") or data.has("twister") or data.has("palm") or data.has("bomb") or data.has("boot") or data.has("wind") or data.has("saws") or data.has("special"):
 		_mark = null
 	if data.get("heavy", false) or from_dodge:
 		_ghost(TEAL, 0.42, 0.18)
@@ -1020,6 +1020,8 @@ func _tick_move(delta: float) -> void:
 		velocity.y = -leap
 	if data.has("ride") and move_time >= hit and move_time < last_hit + 0.05:
 		_ride_up(last_hit)
+	if data.has("vault"):
+		_vault(hit, delta)
 	if data.get("heavy", false) and striking:
 		_ghost_trail(_colour_of(data.limb), 0.32, 0.13)
 	_tick_hits(data, hit_end)
@@ -1086,8 +1088,8 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 		if data.has("cyclone") and number == 0:
 			BladeCyclone.spin(self, _hit_times[-1] - _hit_times[0] + 0.3)
 			Effects.sound(&"heavy")
-		if data.has("rope"):
-			RopePower.begin(self, data)
+		if data.has("special"):
+			WeaponPower.begin(self, data)
 		if data.has("saws"):
 			SawMoons.throw(self, global_position + Vector2(facing * 26.0, -38), data)
 			Effects.sound(&"heavy")
@@ -1137,7 +1139,7 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			_kick_pictures(data, number)
 		if data.get("moon", false) and number == _hit_times.size() - 1:
 			Effects.moon(global_position + Vector2(facing * 14.0, -44), facing)
-	if data.has("rope") or data.has("saws") or data.has("palm") or data.has("boot") or data.has("gale") or data.has("twister") or ((data.has("sheathe") or data.has("bolts")) and number == 1) or (data.get("clap", false) and number == _hit_times.size() - 1):
+	if data.has("special") or data.has("saws") or data.has("palm") or data.has("boot") or data.has("gale") or data.has("twister") or ((data.has("sheathe") or data.has("bolts")) and number == 1) or (data.get("clap", false) and number == _hit_times.size() - 1):
 		return
 	if number < _hit_times.size() - 1:
 		data = data.merged(data.small, true)
@@ -1384,6 +1386,24 @@ func _call_wolf(data: Dictionary) -> void:
 			prey = foe.global_position - Vector2(0, 34)
 			break
 	WolfJaws.bite(self, prey)
+
+
+## Pole vaults in a high arc and comes down on the nearest enemy ahead.
+func _vault(start: float, delta: float) -> void:
+	var s := (move_time - start) / StaffComet.FLIGHT
+	if s < 0.0 or s >= 1.0:
+		if s >= 1.0 and s < 1.6:
+			velocity.x = 0.0
+		return
+	if not _data.has("from"):
+		var prey := _nearest_foe(global_position.x + facing * 240.0, 250.0)
+		var far := clampf((prey.global_position.x - global_position.x) * facing - 14.0, 20.0, 470.0) if prey else 220.0
+		while far > 30.0 and _wall_between(global_position, global_position + Vector2(facing * (far + 24.0), 0)):
+			far -= 12.0
+		_data.from = global_position
+		_data.to = Effects.ground_under(global_position + Vector2(facing * far, -20))
+	var spot: Vector2 = (_data.from as Vector2).lerp(_data.to, s) - Vector2(0, sin(PI * s) * 165.0)
+	velocity = (spot - global_position) / delta
 
 
 ## Up inside the tornado, with everyone he caught flying round him.

@@ -1,5 +1,5 @@
 class_name RopeOrbit
-extends RopePower
+extends WeaponPower
 ## Star Orbit: the dart circles him faster and wider, a ring of comet light, then launches everyone.
 
 const SPIN := 1.0

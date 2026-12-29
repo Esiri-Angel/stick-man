@@ -1,5 +1,5 @@
 class_name RopeReel
-extends RopePower
+extends WeaponPower
 ## Dragon's Tongue: the dart shoots across the room, bites, and drags them back to be launched.
 
 const FLY := 0.12
