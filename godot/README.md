@@ -77,6 +77,13 @@ Twin blade powers, the same way:
 - **Twin Cyclone:** down + hold. He spins up inside a tower of blades with the enemy and sends them into the sky.
 - **Saw Moons:** away + hold. He throws both blades, which spin out as two moons of steel and fly back to his hands.
 
+Rope dart powers, the same way:
+
+- **Star Orbit:** just hold Punch. The dart circles him faster and wider in a ring of comet light, then launches everyone inside.
+- **Dragon's Tongue:** toward + hold. The dart shoots across the room, ties the enemy and drags them back to be launched.
+- **Serpent Pit:** down + hold. He stabs the dart into the floor and three great serpents burst up under the enemy.
+- **Wrecking Ball:** away + hold. He ties the enemy, swings them over his head, smashes them down on both sides and lets go.
+
 Fan powers, the same way:
 
 - **Titan Fan:** just hold Punch. The fan grows gigantic and swats the enemy into the sky.

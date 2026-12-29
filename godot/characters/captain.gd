@@ -952,7 +952,7 @@ func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {
 		var target := _nearest_foe(global_position.x + facing * float(data.past) / 2.0, float(data.past) / 2.0)
 		var far := absf(target.global_position.x - global_position.x) + 85.0 if target else 210.0
 		_data.through = minf(far, float(data.past)) / DASH_TIME
-	if data.has("through") or data.has("storm") or data.has("gale") or data.has("twister") or data.has("palm") or data.has("bomb") or data.has("boot") or data.has("wind") or data.has("saws"):
+	if data.has("through") or data.has("storm") or data.has("gale") or data.has("twister") or data.has("palm") or data.has("bomb") or data.has("boot") or data.has("wind") or data.has("saws") or data.has("rope"):
 		_mark = null
 	if data.get("heavy", false) or from_dodge:
 		_ghost(TEAL, 0.42, 0.18)
@@ -1086,6 +1086,8 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 		if data.has("cyclone") and number == 0:
 			BladeCyclone.spin(self, _hit_times[-1] - _hit_times[0] + 0.3)
 			Effects.sound(&"heavy")
+		if data.has("rope"):
+			RopePower.begin(self, data)
 		if data.has("saws"):
 			SawMoons.throw(self, global_position + Vector2(facing * 26.0, -38), data)
 			Effects.sound(&"heavy")
@@ -1135,7 +1137,7 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			_kick_pictures(data, number)
 		if data.get("moon", false) and number == _hit_times.size() - 1:
 			Effects.moon(global_position + Vector2(facing * 14.0, -44), facing)
-	if data.has("saws") or data.has("palm") or data.has("boot") or data.has("gale") or data.has("twister") or ((data.has("sheathe") or data.has("bolts")) and number == 1) or (data.get("clap", false) and number == _hit_times.size() - 1):
+	if data.has("rope") or data.has("saws") or data.has("palm") or data.has("boot") or data.has("gale") or data.has("twister") or ((data.has("sheathe") or data.has("bolts")) and number == 1) or (data.get("clap", false) and number == _hit_times.size() - 1):
 		return
 	if number < _hit_times.size() - 1:
 		data = data.merged(data.small, true)
@@ -1413,6 +1415,11 @@ func blast_hit(foe: Node2D, data: Dictionary, away: float) -> void:
 		foe.to_the_sky(away, data.cheer)
 	else:
 		foe.hurl()
+
+
+## The cord or the dart reached someone.
+func rope_hit(foe: Node2D, damage: float, push: float, up: float, big: bool) -> void:
+	_strike(foe, roundi(damage), push, up, big, false, big, false, signf(push) if push else facing)
 
 
 ## The shoe hits everyone on the way out and back. The way back throws them up.

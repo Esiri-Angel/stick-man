@@ -53,6 +53,7 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 		dash = &"dart_skip", counter = &"dart_snap", air = &"dart_dive",
 		rush = &"viper_steps", turning = &"turning_dart", cyclone = &"comet_ring",
 		flurry = &"raining_darts", flip = &"flipping_comet", rise = &"serpent_rise",
+		powers = {hold = &"star_orbit", front = &"dragon_tongue", down = &"serpent_pit", back = &"wrecking_ball"},
 	},
 	&"staff": {
 		title = "Staff and maul", tip = "Wide swings that hit on both sides.",
@@ -179,6 +180,7 @@ const AGAIN: Dictionary[StringName, Dictionary] = {
 ## gale: wind blows across the whole room
 ## fangs: huge cuts, then a spirit wolf bites      crossed: a giant cross lands on everyone the dash cut
 ## cyclone: he rises inside a tower of blades      saws: throws both blades, which fly back
+## rope: the rope dart is let loose (orbit, reel, serpents or wreck)
 ## pull: drags the enemy closer        tip: hits harder at the far end
 const MOVES: Dictionary[StringName, Dictionary] = {
 	# Only after a second tap, see AGAIN.
@@ -205,6 +207,11 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 		name = "Eye of the Storm", damage = 26, push = 560, reach = 84, rear = 84, step = 0, limb = &"blade_f", up = 260, high = 110, heavy = true, finisher = true, hits_down = true, hurls = true, storm = true, charge = &"eye_charge",
 		limbs = [&"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f"], small = {damage = 3, push = 8, up = 0, heavy = false, finisher = false, hits_down = false, hurls = false},
 	},
+	# What holding Punch does with the rope dart.
+	&"star_orbit": {name = "Star Orbit", damage = 36, push = 260, reach = 175, step = 0, limb = &"blade_f", up = 380, high = 100, heavy = true, finisher = true, hits_down = true, rope = &"orbit", cheer = "STARSTRUCK!", charge = &"orbit_charge", small = {damage = 4}},
+	&"dragon_tongue": {name = "Dragon's Tongue", damage = 40, push = 120, reach = 520, step = 0, limb = &"blade_f", up = 440, high = 100, heavy = true, finisher = true, hits_down = true, rope = &"reel", cheer = "SPAT OUT!", charge = &"tongue_charge", small = {damage = 12}},
+	&"serpent_pit": {name = "Serpent Pit", damage = 34, push = 60, reach = 420, step = 0, limb = &"blade_f", up = 420, high = 130, heavy = true, finisher = true, hits_down = true, rope = &"serpents", cheer = "SNAKE SNACK!", charge = &"pit_charge", small = {damage = 9}},
+	&"wrecking_ball": {name = "Wrecking Ball", damage = 30, push = 200, reach = 330, step = 0, limb = &"blade_f", up = 420, high = 100, heavy = true, finisher = true, hits_down = true, rope = &"wreck", cheer = "BYE BYE!", charge = &"wreck_charge", small = {damage = 8}},
 	# What holding Punch does with the twin blades.
 	&"hundred_fangs": {
 		name = "Wolf's Bite", damage = 30, push = 300, reach = 90, rear = 90, step = 0, seek = 250, rush = 900, limb = &"blade_f", up = 300, high = 120, heavy = true, finisher = true, hits_down = true, hurls = true, sky = true, fangs = true, cheer = "WOLF FOOD!", charge = &"fang_charge",
