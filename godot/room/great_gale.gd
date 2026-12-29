@@ -28,8 +28,8 @@ static func blow(from: Captain, move: Dictionary) -> void:
 
 
 func _ready() -> void:
-	for i in 34:
-		_lines.append({y = randf_range(-128.0, -4.0), back = randf_range(0.0, 170.0), long = randf_range(60.0, 190.0), wave = randf() * TAU, wide = randf_range(1.2, 3.4), petal = i % 2 == 0, colour = BlossomStorm.PINKS[i % 4]})
+	for i in 46:
+		_lines.append({y = randf_range(-128.0, -4.0), back = randf_range(0.0, 170.0), long = randf_range(60.0, 190.0), wave = randf() * TAU, wide = randf_range(1.2, 3.4), petal = i % 2 == 0, colour = GiantFan.PINKS[i % 4]})
 	var ray := PhysicsRayQueryParameters2D.create(global_position - Vector2(0, 40), global_position + Vector2(way * 1600.0, -40), 1)
 	var wall := get_world_2d().direct_space_state.intersect_ray(ray)
 	if wall:
@@ -54,13 +54,23 @@ func _physics_process(delta: float) -> void:
 
 func _draw() -> void:
 	var fade := clampf((LIFE - _age) / 0.35, 0.0, 1.0)
-	# The front edge bends like a sail.
+	# The body of the wind: three big waves, one behind the other, with curling tops.
 	for k in 3:
-		var edge := PackedVector2Array()
-		for i in 17:
-			var s := -1.0 + i / 8.0
-			edge.append(Vector2(way * (_front - k * 16.0 - s * s * 46.0), -66.0 + s * 70.0))
-		draw_polyline(edge, Color(WeaponArt.BREEZE, fade * (0.75 - k * 0.22)), 5.0 - k * 1.3, true)
+		var nose := _front - k * 62.0
+		if nose < 20.0:
+			continue
+		var tall := 150.0 - k * 22.0
+		var before: Array[Vector2] = []
+		for i in 19:
+			var s := i / 18.0
+			var x := nose + 34.0 * pow(s, 3.0) - 26.0 * sin(PI * s)
+			var edge: Array[Vector2] = [Vector2(way * x, -s * tall), Vector2(way * maxf(0.0, x - 120.0 * (1.0 - s * 0.75)), -s * tall * 0.94)]
+			if before:
+				var bright := Color(WeaponArt.BREEZE, fade * (0.62 - k * 0.14))
+				var gone := Color(WeaponArt.BREEZE, 0.0)
+				draw_primitive([before[0], edge[0], edge[1], before[1]], [bright, bright, gone, gone], PackedVector2Array())
+				draw_line(before[0], edge[0], Color(1, 1, 1, fade * (0.95 - k * 0.25)), 3.4 - k * 0.8, true)
+			before = edge
 	for line in _lines:
 		var head: float = _front - line.back
 		var tail: float = maxf(0.0, head - line.long)
@@ -74,4 +84,4 @@ func _draw() -> void:
 			shades.append(Color(1, 1, 1, fade * 0.65 * i / 8.0))
 		draw_polyline_colors(path, shades, line.wide, true)
 		if line.petal:
-			BlossomStorm.petal(self, path[-1], _age * 9.0 + line.wave, 4.6, sin(_age * 12.0 + line.wave), Color(line.colour, fade))
+			GiantFan.petal(self, path[-1], _age * 9.0 + line.wave, 4.6, sin(_age * 12.0 + line.wave), Color(line.colour, fade))

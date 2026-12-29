@@ -233,6 +233,9 @@ func _physics_process(delta: float) -> void:
 		if _data.has("bolts") and move_time > _hit_times[-1] + 0.06:
 			# He comes down fast after the lightning.
 			pull = 2.4
+		if _data.has("ride") and move_time > _hit_times[-1] + 0.06:
+			# And after he slams them down from the top of the tornado.
+			pull = 2.4
 	velocity.y += gravity * pull * delta
 	move_and_slide()
 	_check_wall()
@@ -690,7 +693,9 @@ func _release_charge() -> void:
 	if data.has("charge") and Weapons.MOVES.has(key):
 		if data.has("small"):
 			extra.small = {damage = data.small.damage * (1.0 + 1.2 * power) * weapon.damage}
-		if data.has("storm") or data.has("bloom"):
+		if data.has("giant"):
+			extra.merge({giant = data.giant * (0.75 + 0.35 * power), reach = data.reach * (0.8 + 0.25 * power)})
+		if data.has("storm"):
 			extra.merge({reach = data.reach + 40.0 * power, rear = data.rear + 40.0 * power})
 	elif Weapons.MOVES.has(key):
 		extra.name = "Charged " + data.name
@@ -912,14 +917,14 @@ func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {
 		var target := _nearest_foe(global_position.x + facing * float(data.past) / 2.0, float(data.past) / 2.0)
 		var far := absf(target.global_position.x - global_position.x) + 85.0 if target else 210.0
 		_data.through = minf(far, float(data.past)) / DASH_TIME
-	if data.has("through") or data.has("storm") or data.has("bloom") or data.has("gale") or data.has("twister") or data.has("palm") or data.has("bomb") or data.has("boot") or data.has("wind"):
+	if data.has("through") or data.has("storm") or data.has("gale") or data.has("twister") or data.has("palm") or data.has("bomb") or data.has("boot") or data.has("wind"):
 		_mark = null
 	if data.get("heavy", false) or from_dodge:
 		_ghost(TEAL, 0.42, 0.18)
-	if data.has("bloom"):
-		BlossomStorm.swirl(self, float(data.reach), _hit_times[-1])
+	if data.has("giant"):
+		GiantFan.grow(self, data.giant)
 	if data.has("wind"):
-		Effects.tornado(self, _hit_times[-1] + 0.1, 1.0 + 0.35 * float(data.get("power", 0.0)))
+		Effects.tornado(self, _hit_times[-1] + 0.1, 1.0 + 0.35 * float(data.get("power", 0.0)), false)
 	figure.play(move, figure.marker(move, &"windup"), true)
 	Effects.sound(&"whoosh")
 	move_started.emit(data.name)
@@ -1045,10 +1050,18 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			_call_bolts(data)
 		if data.has("storm"):
 			_storm_pictures(data, number)
-		if data.has("bloom") and number == _hit_times.size() - 1:
-			Effects.ring(global_position - Vector2(0, 38), float(data.reach) * 1.5, 0.35, BlossomStorm.PINKS[1])
-			Effects.shake = maxf(Effects.shake, 10.0)
+		if data.has("giant"):
 			Effects.sound(&"heavy")
+			Effects.shake = maxf(Effects.shake, 10.0)
+			for i in 3:
+				Effects.kick_dust(global_position + Vector2(facing * 30.0 * i, 0), facing, 8)
+			for i in 30:
+				Effects.blossom(global_position + Vector2(facing * randf_range(10, 130), randf_range(-110, -5)), facing)
+		if data.has("ride") and number == _hit_times.size() - 1:
+			for side: float in [-1.0, 1.0]:
+				Effects.kick_dust(Effects.ground_under(global_position), side * 2.0, 14)
+			for i in 24:
+				Effects.blossom(global_position + Vector2(randf_range(-40, 60), randf_range(-60, 20)), randf_range(-1, 1))
 		if data.has("ride") and number == 0:
 			Effects.tornado(self, _hit_times[-1] - _hit_times[0] + 0.15, 1.35 + 0.35 * float(data.power))
 			Effects.sound(&"heavy")
@@ -1146,7 +1159,7 @@ func _strike_foes(data: Dictionary) -> void:
 		if weapon.power == &"cross" and data.limb.begins_with("blade") and foe in _first_hits:
 			damage *= 1.36
 			Effects.number(foe.global_position - Vector2(0, 90), "TWIN BITE", weapon.colour)
-		if (data.has("wind") or data.has("bloom")) and push < 0.0 and absf(gap.x) < 46.0:
+		if data.has("wind") and push < 0.0 and absf(gap.x) < 46.0:
 			# Close enough: the wind only holds them there.
 			push = 0.0
 		if data.get("pull", false) and forward > 47.0:
@@ -1274,7 +1287,7 @@ func twister_hit(foe: Node2D, data: Dictionary, way: float, last: bool) -> void:
 	var part: Dictionary = data if last else data.merged(data.small, true)
 	_strike(foe, roundi(part.damage), way * float(part.push), part.up, last, true, last, false, way)
 	if last:
-		foe.hurl()
+		foe.to_the_sky(way, data.cheer)
 
 
 ## The giant hand reached someone.
@@ -1387,7 +1400,7 @@ func _weapon_power(foe: Node2D, away: float, heavy: bool) -> void:
 		&"gale":
 			var storm: bool = move == &"typhoon" and _hit_number == _hit_times.size() - 1
 			# His big fan powers bring their own wind.
-			if (heavy or storm) and not _power_used and not (_data.has("bloom") or _data.has("ride")):
+			if (heavy or storm) and not _power_used and not (_data.has("giant") or _data.has("ride")):
 				_power_used = true
 				Effects.wave(global_position + Vector2(facing * 20.0, -36), facing, weapon.colour, 38.0)
 				if not _data.has("slam"):

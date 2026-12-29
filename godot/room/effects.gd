@@ -21,6 +21,7 @@ var _waves: Array[Dictionary] = []
 var _spikes: Array[Dictionary] = []
 var _fires: Array[Dictionary] = []
 var _tornados: Array[Dictionary] = []
+var _blossoms: Array[Dictionary] = []
 var _moons: Array[Dictionary] = []
 var _daisies: Array[Dictionary] = []
 var _clock := 0.0
@@ -78,7 +79,7 @@ func clear() -> void:
 	_slow = 0.0
 	shake = 0.0
 	zoom = 0.0
-	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados, _moons, _daisies]:
+	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados, _moons, _daisies, _blossoms]:
 		list.clear()
 
 
@@ -128,13 +129,17 @@ func _physics_process(delta: float) -> void:
 	for storm in _tornados:
 		if is_instance_valid(storm.foe):
 			storm.at = storm.foe.global_position
+	for leaf in _blossoms:
+		leaf.at += leaf.speed * delta
+		leaf.speed = leaf.speed * exp(-1.6 * delta) + Vector2(0, 60.0 * delta)
+		leaf.turn += 7.0 * delta
 	for wave in _waves:
 		wave.at.x += wave.way * wave.speed * delta
 	for number in _numbers:
 		number.at.y -= 40.0 * delta
 	for circle in _rings:
 		circle.size = lerpf(circle.size, circle.full_size, 1.0 - exp(-8.0 * delta))
-	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados, _moons, _daisies]:
+	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados, _moons, _daisies, _blossoms]:
 		for item: Dictionary in list:
 			item.life -= delta
 		list.assign(list.filter(func(item: Dictionary) -> bool: return item.life > 0.0))
@@ -292,8 +297,9 @@ func gust(at: Vector2, way: float, colour: Color) -> void:
 		_bits.append({at = at + Vector2(0, randf_range(-20, 20)), speed = Vector2(way * randf_range(160, 340), randf_range(-30, 10)), life = 0.3, full = 0.3, colour = Color(colour, 0.7), size = randf_range(1.2, 2.2), line = true})
 
 
-func tornado(foe: Node2D, seconds: float, size := 1.0) -> void:
-	_tornados.append({foe = foe, at = foe.global_position, floor = ground_under(foe.global_position).y, life = seconds, full = seconds, size = size})
+## Solid ones have a body of cloud. The others are only rings of wind.
+func tornado(foe: Node2D, seconds: float, size := 1.0, solid := true) -> void:
+	_tornados.append({foe = foe, at = foe.global_position, floor = ground_under(foe.global_position).y, life = seconds, full = seconds, size = size, solid = solid})
 
 
 func snow(at: Vector2) -> void:
@@ -325,6 +331,11 @@ func shatter(at: Vector2) -> void:
 
 func petals(at: Vector2, way: float) -> void:
 	_bits.append({at = at, speed = Vector2(way * randf_range(10, 110), randf_range(-50, 30)), life = 0.4, full = 0.4, colour = Color("fff6dc") if randf() < 0.65 else Color("ffd76a"), size = randf_range(1.8, 3.6), line = false})
+
+
+## Pink petals that blow away in the wind.
+func blossom(at: Vector2, way: float) -> void:
+	_blossoms.append({at = at, speed = Vector2(way * randf_range(60, 420), randf_range(-190, 40)), turn = randf() * TAU, size = randf_range(3.0, 6.5), life = randf_range(0.6, 1.3), colour = GiantFan.PINKS[randi() % 4]})
 
 
 ## Daisies made of light: one big one, and more round it the longer the punch was charged.
@@ -504,6 +515,11 @@ func _draw() -> void:
 			var colour: Color = bit.colour
 			colour.a *= clampf(bit.life / bit.full, 0.0, 1.0)
 			draw_circle(bit.at, bit.size * 0.6, colour, true, -1.0, true)
+	for storm in _tornados:
+		if storm.solid:
+			_draw_funnel(storm)
+	for leaf in _blossoms:
+		GiantFan.petal(self, leaf.at, leaf.turn, leaf.size, sin(leaf.turn * 1.7), Color(leaf.colour, minf(1.0, leaf.life * 2.5)))
 	for spike in _spikes:
 		_draw_spike(spike)
 	for rock in _rocks:
@@ -520,6 +536,62 @@ func _draw() -> void:
 		var size: int = number.size
 		draw_string_outline(font, at, number.text, HORIZONTAL_ALIGNMENT_CENTER, wide, size, 4, Color(0.13, 0.14, 0.17, colour.a))
 		draw_string(font, at, number.text, HORIZONTAL_ALIGNMENT_CENTER, wide, size, colour)
+
+
+## A tornado you cannot see through: a body of cloud, bands of wind winding up it, dust and rubble at the foot.
+func _draw_funnel(storm: Dictionary) -> void:
+	const FLOORS := 18
+	var fade: float = minf(1.0, storm.life * 4.0) * minf(1.0, (storm.full - storm.life) * 7.0)
+	var foot := Vector2(storm.at.x, storm.floor)
+	var rows: Array[Vector2] = []
+	var wides := PackedFloat32Array()
+	for i in FLOORS:
+		var s := i / (FLOORS - 1.0)
+		rows.append(foot + Vector2(sin(_clock * 6.0 + s * 5.0) * (2.0 + 9.0 * s), -s * 150.0 * storm.size))
+		wides.append((8.0 + 40.0 * pow(s, 1.3)) * storm.size)
+	for i in FLOORS - 1:
+		# Thin in the middle, so whoever is inside can be seen, and gone at the top.
+		var thin := minf(1.0, (FLOORS - 1.0 - i) / 5.0)
+		var over := minf(1.0, (FLOORS - 2.0 - i) / 5.0)
+		var low := Color(0.5, 0.48, 0.64, fade * 0.24 * thin)
+		var edge := Color(0.8, 0.78, 0.95, fade * 0.62 * thin)
+		var low_up := Color(low, fade * 0.24 * over)
+		var edge_up := Color(edge, fade * 0.62 * over)
+		for side: float in [-1.0, 1.0]:
+			draw_primitive([rows[i], rows[i + 1], rows[i + 1] + Vector2(side * wides[i + 1], 0), rows[i] + Vector2(side * wides[i], 0)], [low, low_up, edge_up, edge], PackedVector2Array())
+	# Bands of wind. Each one is thick in the middle and thin at the ends.
+	for i in 15:
+		var s := fposmod(i / 15.0 + _clock * 0.35, 1.0)
+		var row := int(s * (FLOORS - 1))
+		var from := fposmod(_clock * 15.0 + i * 2.1, TAU)
+		var wide := wides[row] * 1.06
+		var before := Vector2.ZERO
+		var last := Vector2.ZERO
+		for k in 13:
+			var a := from + k * 0.2
+			var thick := sin(PI * k / 13.0)
+			var spot := rows[row] + Vector2(cos(a) * wide, sin(a) * wide * 0.24 - k * 0.7)
+			var half := Vector2(0, (0.8 + 2.4 * s) * thick * storm.size)
+			if k > 0 and sin(a) > -0.25:
+				var shade := Color(1, 1, 1, fade * 0.85 * minf(1.0, (1.0 - s) * 4.0))
+				draw_primitive([before - last, spot - half, spot + half, before + last], [shade, shade, shade, shade], PackedVector2Array())
+			before = spot
+			last = half
+	# Dust at the foot, and stones and petals carried round.
+	for i in 9:
+		var a := _clock * 9.0 + i * TAU / 9.0
+		draw_circle(foot + Vector2(cos(a) * 26.0 * storm.size, -4.0 + sin(a) * 5.0), 6.0 + 2.5 * sin(_clock * 13.0 + i * 2.0), Color(0.6, 0.6, 0.7, fade * 0.4), true, -1.0, true)
+	for i in 14:
+		var s := fposmod(i * 0.37 + _clock * 0.5, 1.0)
+		var a := _clock * 12.0 + i * 1.9
+		var row := int(s * (FLOORS - 1))
+		if sin(a) < 0.0:
+			continue
+		var spot := rows[row] + Vector2(cos(a) * wides[row] * 1.1, sin(a) * wides[row] * 0.25)
+		if i % 2:
+			GiantFan.petal(self, spot, a, 5.0, sin(a * 1.3), Color(GiantFan.PINKS[i % 4], fade))
+		else:
+			draw_rect(Rect2(spot, Vector2.ONE * (2.0 + i % 3 * 1.4)), Color(0.24, 0.25, 0.32, fade))
 
 
 func _draw_spike(spike: Dictionary) -> void:
@@ -556,6 +628,8 @@ func _draw_glow() -> void:
 	for daisy in _daisies:
 		_draw_daisy(daisy)
 	for storm in _tornados:
+		if storm.solid:
+			continue
 		var fade: float = minf(1.0, storm.life * 4.0) * minf(1.0, (storm.full - storm.life) * 9.0)
 		var foot := Vector2(storm.at.x, storm.floor)
 		for i in 13:
