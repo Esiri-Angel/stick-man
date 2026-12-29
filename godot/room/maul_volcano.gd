@@ -34,7 +34,7 @@ func run() -> void:
 		for foe: Node2D in captain.foes():
 			if _over(foe):
 				captain.rope_hit(foe, data.damage, way * data.push, data.up, true)
-				foe.to_the_sky(way, data.cheer)
+				Effects.number(foe.global_position - Vector2(0, 100), data.cheer, shades[0])
 		Effects.quake(_floor)
 		Effects.shake = maxf(Effects.shake, 20.0)
 		Effects.sound(&"finisher")
