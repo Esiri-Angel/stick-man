@@ -3,8 +3,6 @@ extends Node2D
 ## This is always loaded, so any level can use it as "Effects".
 
 const TEAL := Color("46e6d1")
-## The slow motion final hit stays special: at most once in this many seconds.
-const SHOW_EVERY := 45.0
 
 ## While this is above zero, everybody freezes. It makes hits feel strong.
 var hitstop := 0.0
@@ -28,11 +26,6 @@ var _moons: Array[Dictionary] = []
 var _daisies: Array[Dictionary] = []
 var _clock := 0.0
 var _impact := 0.0
-var _big_impact := false
-var _slow := 0.0
-## Seconds until a final hit may get slow motion again.
-var _show_wait := 0.0
-var _slow_speed := 1.0
 var _glow: Node2D
 var _rocks: Array[Dictionary] = []
 var _attacker: Captain
@@ -64,16 +57,8 @@ func _ready() -> void:
 	add_child(_glow)
 
 
-## Slow motion for a moment, in real seconds.
-func slow_motion(speed: float, seconds: float) -> void:
-	_slow = seconds
-	_slow_speed = speed
-
-
-func _process(delta: float) -> void:
-	_slow -= delta / maxf(Engine.time_scale, 0.01)
-	_show_wait -= delta / maxf(Engine.time_scale, 0.01)
-	var speed := base_speed * (_slow_speed if _slow > 0.0 and hitstop <= 0.0 else 1.0)
+func _process(_delta: float) -> void:
+	var speed := base_speed
 	if not is_equal_approx(speed, Engine.time_scale):
 		# More, smaller steps keep slow motion smooth.
 		Engine.time_scale = speed
@@ -83,7 +68,6 @@ func _process(delta: float) -> void:
 func clear() -> void:
 	hitstop = 0.0
 	_impact = 0.0
-	_slow = 0.0
 	shake = 0.0
 	zoom = 0.0
 	for list: Array in [_bits, _rings, _flares, _numbers, _rocks, _bolts, _waves, _spikes, _fires, _tornados, _moons, _daisies, _blossoms, _blasts]:
@@ -171,21 +155,12 @@ func hit(attacker: Captain, target: Node2D, damage: int, way: float, heavy: bool
 		_flare(point, 0.2, 58.0, 9.0, Color.WHITE, 0.3, true)
 		ring(point, 48.0, 0.24, accent)
 		_impact = 0.075
-		_big_impact = false
 		_impact_at = point
 		_attacker = attacker
 		_target = target
 		zoom = maxf(zoom, 0.07)
 	if finisher:
-		# Most final hits keep the game at full speed. Now and then one gets the whole show.
-		if _show_wait <= 0.0:
-			_show_wait = SHOW_EVERY
-			_big_impact = true
-			_impact = 0.15
-			zoom = 0.4
-			slow_motion(0.3, 0.75)
-		else:
-			zoom = maxf(zoom, 0.12)
+		zoom = maxf(zoom, 0.12)
 		ring(point, 110.0, 0.26, Color("ffd76a"))
 		ring(point, 72.0, 0.3, Color("c084fc"))
 		_break_ground(attacker.global_position + Vector2(way * 24.0, 0))
@@ -740,21 +715,17 @@ func _needle(length: float, width: float, colour: Color) -> void:
 
 
 ## The one-moment picture on big hits: black background, speed lines and two silhouettes.
-## Finishers flip to a bright picture halfway.
 func _draw_impact() -> void:
-	var bright := _big_impact and _impact < 0.07
-	draw_rect(Rect2(_impact_at - Vector2(3000, 3000), Vector2(6000, 6000)), Color("d9cff5") if bright else Color("0c0e1a"))
-	for i in 58 if not _big_impact else 90:
+	draw_rect(Rect2(_impact_at - Vector2(3000, 3000), Vector2(6000, 6000)), Color("0c0e1a"))
+	for i in 58:
 		var way := Vector2.from_angle(randf() * TAU)
 		var first := i % 5 < 3
 		var start := randf_range(20, 46) if first else randf_range(32, 70)
 		var colour := TEAL if first else Color("f8fafc")
-		if bright:
-			colour = Color("4c2f7d") if first else Color("0c0e1a")
-		var side := way.orthogonal() * (randf_range(3, 9) if _big_impact else randf_range(1.5, 3.5))
+		var side := way.orthogonal() * randf_range(1.5, 3.5)
 		draw_primitive([_impact_at + way * start, _impact_at + way * 700.0 + side * 3.0, _impact_at + way * 700.0 - side * 3.0], [colour, colour, colour], PackedVector2Array())
-	_silhouette(_attacker.figure, Color("0c0e1a") if bright else Color("f8fafc"), TEAL)
-	_silhouette(_target.get_node(^"Stickman") as Stickman, Color("e23d57") if bright else Color("ff6b7a"), Color.WHITE)
+	_silhouette(_attacker.figure, Color("f8fafc"), TEAL)
+	_silhouette(_target.get_node(^"Stickman") as Stickman, Color("ff6b7a"), Color.WHITE)
 
 
 func _silhouette(figure: Stickman, colour: Color, rim: Color) -> void:
