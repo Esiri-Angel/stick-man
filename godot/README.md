@@ -95,6 +95,13 @@ Wind staff powers:
 - **Mountain Rising:** down + hold. His slam sends stone pillars bursting out of the floor in both directions.
 - **Temple Bell:** away + hold. A great bell drops over the enemy, he rings it three times, and it bursts.
 
+Sai powers, the same way:
+
+- **Needle Storm:** just hold Punch. A ring of glowing sai closes round the enemy, then they all dart in and toss them high.
+- **Wall Pin:** toward + hold. A thrown sai carries the enemy to the wall and pins them there; he dashes over and kicks them loose, back toward him.
+- **Trident Rise:** down + hold. He stabs the floor and a giant three-pronged blade bursts up under the enemy.
+- **Shooting Star:** away + hold. One blazing sai hooks the enemy and carries them off to the stars.
+
 Nunchuck powers, the same way:
 
 - **Drum Solo:** just hold Punch. He plays the enemy like a drum kit, notes flying, and ends on a giant cymbal crash that blasts them into the wall.

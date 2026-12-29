@@ -234,7 +234,7 @@ func attacker_height() -> float:
 
 ## Extra damage from a weapon's power.
 func number(at: Vector2, text: String, colour: Color) -> void:
-	_numbers.append({at = at, text = text, colour = colour, life = 0.8, size = 12})
+	_numbers.append({at = at, text = text, colour = colour, life = 0.8, size = 12, wide = 220.0})
 
 
 ## A bolt of lightning with forks.

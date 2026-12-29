@@ -29,6 +29,10 @@ static func begin(from: Captain, move_data: Dictionary) -> void:
 		&"pinball": power = ChuckPinball.new()
 		&"chopper": power = ChuckChopper.new()
 		&"delayed": power = ChuckDelayed.new()
+		&"needles": power = SaiNeedles.new()
+		&"wallpin": power = SaiWallPin.new()
+		&"trident": power = SaiTrident.new()
+		&"star": power = SaiStar.new()
 	power.captain = from
 	power.data = move_data
 	power.way = from.facing
@@ -98,6 +102,20 @@ func dart(at: Vector2, dir: Vector2, size: float) -> void:
 	draw_colored_polygon(PackedVector2Array([at + ahead * 24.0, at + side * 9.0, at - ahead * 9.0, at - side * 9.0]), shades[1])
 	draw_colored_polygon(PackedVector2Array([at + ahead * 19.0, at + side * 4.0, at - ahead * 4.0, at - side * 4.0]), Color.WHITE)
 	Shine.sparkle(self, at + ahead * 22.0, 13.0 * size, Color.WHITE, _age * 16.0)
+
+
+## One sai, pointing along dir: the long middle prong and the two curled ones.
+func sai(at: Vector2, dir: Vector2, size: float, alpha := 1.0) -> void:
+	var f := dir.normalized() * size
+	var s := f.orthogonal()
+	var steel := Color(shades[1], alpha)
+	var white := Color(1, 1, 1, alpha)
+	draw_line(at - f * 20.0, at - f * 8.0, Color(shades[2], alpha), 6.0 * size, true)
+	for side: float in [-1.0, 1.0]:
+		var prong := PackedVector2Array([at - f * 7.0, at - f * 5.0 + s * side * 9.0, at + f * 9.0 + s * side * 10.0])
+		draw_polyline(prong, steel, 3.6 * size, true)
+	draw_colored_polygon(PackedVector2Array([at - f * 8.0 + s * 3.4, at + f * 26.0, at - f * 8.0 - s * 3.4]), steel)
+	draw_line(at - f * 6.0, at + f * 22.0, white, 1.8 * size, true)
 
 
 ## A tail of light along the places something has just been.

@@ -108,6 +108,7 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 		dash = &"sai_slip", counter = &"sai_catch", air = &"sai_stoop",
 		rush = &"raven_rush", turning = &"turning_prongs", cyclone = &"silver_pinwheel",
 		flurry = &"raven_flock", flip = &"swooping_flip", rise = &"rising_talons",
+		powers = {hold = &"needle_storm", front = &"wall_pin", down = &"trident_rise", back = &"shooting_star"},
 	},
 	&"fans": {
 		title = "War fans", tip = "Sweeping cuts that turn into a storm.",
@@ -243,6 +244,11 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 	&"pinball": {name = "Pinball", damage = 40, push = 30, reach = 460, step = 0, limb = &"blade_f", up = 760, high = 110, heavy = true, finisher = true, hits_down = true, special = &"pinball", cheer = "JACKPOT!", charge = &"pinball_charge", small = {damage = 5}},
 	&"sky_chopper": {name = "Sky Chopper", damage = 44, push = 30, reach = 460, blast = 80, step = 0, limb = &"blade_f", up = 760, high = 120, heavy = true, finisher = true, hits_down = true, special = &"chopper", cheer = "BOING!", charge = &"chopper_charge", small = {damage = 4}},
 	&"delayed_thunder": {name = "Delayed Thunder", damage = 34, push = 220, reach = 460, step = 0, limb = &"blade_f", up = 450, high = 110, heavy = true, finisher = true, hits_down = true, special = &"delayed", cheer = "TOO SLOW!", charge = &"delayed_charge", small = {damage = 4}},
+	# What holding Punch does with the sai. Only the last one sends them to the stars.
+	&"needle_storm": {name = "Needle Storm", damage = 36, push = 30, reach = 460, step = 0, limb = &"blade_f", up = 860, high = 140, heavy = true, finisher = true, hits_down = true, special = &"needles", cheer = "PINNED IT!", charge = &"needle_charge", small = {damage = 3}},
+	&"wall_pin": {name = "Wall Pin", damage = 34, push = 230, reach = 460, step = 0, limb = &"blade_f", up = 520, high = 110, heavy = true, finisher = true, hits_down = true, special = &"wallpin", cheer = "STUCK!", charge = &"wallpin_charge", small = {damage = 6}},
+	&"trident_rise": {name = "Trident Rise", damage = 40, push = 40, reach = 460, step = 0, limb = &"blade_f", up = 880, high = 120, heavy = true, finisher = true, hits_down = true, special = &"trident", cheer = "SKEWERED!", charge = &"trident_charge", small = {damage = 5}},
+	&"shooting_star": {name = "Shooting Star", damage = 44, push = 200, reach = 460, step = 0, limb = &"blade_f", up = 500, high = 110, heavy = true, finisher = true, hits_down = true, special = &"star", cheer = "MAKE A WISH!", charge = &"star_charge", small = {damage = 6}},
 	# The wind staff's own strikes.
 	&"gust_sweep": {name = "Gust Sweep", damage = 11, push = 190, reach = 72, step = 90, limb = &"blade_f", rear = 55, high = 80, gust = 0.8},
 	&"leaf_spin": {name = "Falling Leaf", damage = 8, push = 70, reach = 70, step = 70, limb = &"blade_f", limbs = [&"blade_f", &"blade_f"], small = {push = 30}, high = 130, hits_down = true, gust = 0.9},
