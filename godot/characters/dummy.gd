@@ -2,13 +2,21 @@ class_name PracticeDummy
 extends CharacterBody2D
 ## Takes hits, falls, gets up and walks back to its spot. It never fights back.
 
-enum State { IDLE, HURT, AIR, DOWN, GET_UP, FROZEN }
+enum State { IDLE, HURT, AIR, DOWN, GET_UP, FROZEN, SKY }
 
 @export var gravity := 1500.0
 
 ## Small hits cannot lift anyone above this.
 const JUGGLE_HEIGHT := 95.0
+const FLING_DRAG := 3.0
+const FLING_PULL := 0.32
 ## How long the ice holds, in seconds.
+## Flying off into the sky takes this long, then the enemy is gone for a moment.
+const SKY_TIME := 0.85
+const SKY_GONE := 1.5
+## With a rebound: when they hit something up there, and how long the fall back takes.
+const SKY_CLANG := 0.45
+const SKY_DROP := 0.4
 const FREEZE_TIME := 2.6
 const ICE := Color("9fe3ff")
 
@@ -27,7 +35,23 @@ var _cracks := 0
 var _ice: Node2D
 ## Seconds left inside a tornado.
 var _wind := 0.0
+## Seconds of electricity left crawling over the body.
+var _shock := 0.0
+## Seconds left spinning helplessly in the air, waiting for the fireworks.
+var _twirl := 0.0
+var _stun := 0.0
+## Flying across the room after a big kick.
+var _hurled := false
+## Sent flying by a teleport strike: fast at first, then hanging in the air.
+var _flung := false
 var _slammed := false
+var _sky_from := Vector2.ZERO
+var _sky_star_at := Vector2.ZERO
+var _sky_way := 1.0
+var _sky_star := false
+var _sky_back := false
+var _sky_clang := false
+var _sky_cheer := ""
 ## Launched enemies hang in the air a little longer.
 var _pull := 1.0
 var _air_length := 1.0
@@ -57,10 +81,17 @@ func set_alight() -> void:
 
 ## Back to a calm stand, with no fire, ice or wind left.
 func reset() -> void:
+	if state == State.SKY:
+		_leave_sky()
 	velocity = Vector2.ZERO
 	_burn = 0.0
 	_chill = 0.0
 	_wind = 0.0
+	_shock = 0.0
+	_twirl = 0.0
+	_hurled = false
+	_flung = false
+	figure.position.x = 0.0
 	_go(State.IDLE)
 	_ice.queue_redraw()
 
@@ -96,12 +127,145 @@ func shatter() -> void:
 		_go(State.HURT)
 
 
-## A tornado lifts this enemy up and spins them round.
-func ride_wind(seconds: float) -> void:
+## Electricity crackles over the body for a moment.
+func electrify(seconds: float) -> void:
+	_shock = maxf(_shock, seconds)
+
+
+## Fly far and flat. Hitting a wall on the way hurts.
+func hurl() -> void:
+	if not is_frozen():
+		_hurled = true
+		_pull = 0.38
+
+
+## Knocked so far into the distance that only a twinkle is left.
+## The practice dummy drops back down. In the real game this is where an enemy would be beaten.
+## With rebound they hit something up there and crash back down right away.
+func to_the_sky(way: float, cheer := "HOME RUN!", rebound := false) -> void:
+	if is_frozen() or state == State.SKY:
+		return
+	_sky_from = global_position
+	_sky_way = way
+	_sky_cheer = cheer
+	_sky_star = false
+	_sky_back = rebound
+	_sky_clang = false
+	remove_from_group(&"foes")
+	_go(State.SKY)
+	figure.play(&"fly_back" if way != facing else &"fly_forward", 0.05, true)
+
+
+func _fly_away(delta: float) -> void:
+	_state_time += delta
+	var t := minf(1.0, _state_time / SKY_TIME)
+	if t < 1.0:
+		var out := 1.0 - pow(1.0 - t, 2.2)
+		global_position = _sky_from + Vector2(_sky_way * 185.0 * out, -(170.0 + _sky_from.y) * (1.0 - pow(1.0 - t, 3.0)))
+		figure.scale = Vector2.ONE * lerpf(1.0, 0.04, out)
+		figure.advance(delta)
+		figure.body.rotation = _sky_way * t * 26.0
+		figure.flash = Color.WHITE if _flash > 0.0 else Color(0, 0, 0, 0)
+		_flash -= delta
+		Effects.streak(global_position - Vector2(0, 24.0 * figure.scale.y), Vector2(_sky_way * 300.0, -260.0))
+		get_tree().call_group(&"camera", &"watch", self, 0.5)
+	elif not _sky_star:
+		_sky_star = true
+		figure.visible = false
+		Effects.twinkle(global_position, _sky_way, _sky_cheer)
+	elif _sky_back:
+		_crash_back(_state_time - SKY_TIME - SKY_CLANG, delta)
+	elif _state_time > SKY_TIME + SKY_GONE:
+		_leave_sky()
+		global_position = Vector2(_home, -330.0)
+		velocity = Vector2.ZERO
+		_pull = 1.0
+		_start_fall(-facing)
+	queue_redraw()
+
+
+## Out of the sky again, growing as they get closer, and down hard next to where they stood.
+func _crash_back(time: float, delta: float) -> void:
+	if time < 0.0:
+		return
+	if not _sky_clang:
+		_sky_clang = true
+		_sky_star_at = global_position
+		figure.visible = true
+		Effects.clang(global_position)
+	var t := minf(1.0, time / SKY_DROP)
+	var spot := Vector2(_sky_from.x + _sky_way * 55.0, _ground)
+	if test_move(Transform2D(0.0, Vector2(_sky_from.x, _ground - 2.0)), Vector2(_sky_way * 55.0, 0)):
+		spot.x = _sky_from.x
+	global_position = _sky_star_at.lerp(spot, t * t)
+	figure.scale = Vector2.ONE * lerpf(0.04, 1.0, t * t)
+	figure.advance(delta)
+	figure.body.rotation = -_sky_way * (1.0 - t) * 22.0
+	Effects.streak(global_position - Vector2(0, 24.0 * figure.scale.y), Vector2(-_sky_way * 200.0, 500.0))
+	get_tree().call_group(&"camera", &"watch", self, 0.3)
+	if t >= 1.0:
+		_leave_sky()
+		velocity = Vector2.ZERO
+		_pull = 1.0
+		_fell_forward = false
+		_go(State.DOWN)
+		figure.play(&"down_back", 0.0, true)
+		Effects.slam(global_position)
+		Effects.quake(global_position)
+		Effects.shake = maxf(Effects.shake, 14.0)
+		Effects.number(global_position - Vector2(0, 50), "CRASH 12", Color("ffd76a"))
+
+
+func _leave_sky() -> void:
+	figure.visible = true
+	figure.scale = Vector2.ONE
+	figure.body.rotation = 0.0
+	add_to_group(&"foes")
+
+
+func fling(speed: Vector2) -> void:
 	if is_frozen():
 		return
-	if _wind <= 0.0:
-		Effects.tornado(self, seconds)
+	velocity = speed
+	_pull = FLING_PULL
+	_flung = true
+	_start_fall(speed.x)
+
+
+## Stopped by the net of a goal.
+func caught() -> void:
+	_hurled = false
+	_flung = false
+	_pull = 1.0
+	velocity = Vector2(-signf(velocity.x) * 35.0, -90.0)
+
+
+## Where the enemy will be this many seconds from now.
+func path_ahead(seconds: float) -> Vector2:
+	if is_frozen() or state != State.AIR:
+		return global_position
+	var x := velocity.x * ((1.0 - exp(-FLING_DRAG * seconds)) / FLING_DRAG if _flung else seconds)
+	return global_position + Vector2(x, minf(-30.0 - global_position.y, velocity.y * seconds + 0.5 * gravity * _pull * seconds * seconds))
+
+
+## Too shocked to move for a while.
+func stun(seconds: float) -> void:
+	if state == State.HURT:
+		_stun = seconds
+
+
+## Hang in the air and spin on the spot.
+func twirl(seconds: float) -> void:
+	if not is_frozen():
+		_twirl = seconds
+
+
+## A tornado lifts this enemy up and spins them round.
+func ride_wind(seconds: float, size := 1.0, quiet := false) -> void:
+	if is_frozen():
+		return
+	if _wind <= 0.0 and not quiet:
+		Effects.tornado(self, seconds, size)
 	_wind = seconds
 	if state != State.AIR:
 		velocity = Vector2(0, -330)
@@ -120,6 +284,9 @@ func take_hit(_damage: int, push: float, up: float, on_head: bool, knock: bool) 
 		_cracks += 1
 		Effects.ice_chips(global_position - Vector2(0, 34), signf(push), 5)
 		return
+	_twirl = 0.0
+	_hurled = false
+	_flung = false
 	velocity.x = push
 	_slammed = up < 0.0
 	if is_on_floor():
@@ -137,6 +304,11 @@ func take_hit(_damage: int, push: float, up: float, on_head: bool, knock: bool) 
 	figure.flash = Color.WHITE
 	figure.queue_redraw()
 	_bounced = false
+
+
+## For a storm of small hits, so the enemy is not white all the time.
+func flash_briefly() -> void:
+	_flash = 0.02
 
 
 func _start_fall(push: float) -> void:
@@ -160,7 +332,14 @@ func _start_fall(push: float) -> void:
 func _physics_process(delta: float) -> void:
 	if Effects.hitstop > 0.0:
 		return
+	if state == State.SKY:
+		_fly_away(delta)
+		return
 	_flash -= delta
+	if _shock > 0.0:
+		_shock -= delta
+		# The body twitches while the current runs through it.
+		figure.position.x = randf_range(-1.3, 1.3) if _shock > 0.0 else 0.0
 	_ice.queue_redraw()
 	if is_frozen():
 		_state_time += delta
@@ -195,17 +374,40 @@ func _physics_process(delta: float) -> void:
 		_wind -= delta
 		velocity.y = minf(velocity.y, 45.0)
 		velocity.x *= exp(-5.0 * delta)
+	if _twirl > 0.0:
+		_twirl -= delta
+		velocity.y = minf(velocity.y, 14.0)
+		Effects.petals(global_position - Vector2(0, randf_range(0, 60)), signf(sin(_twirl * 22.0)))
+	if _flung:
+		if absf(velocity.x) > 150.0:
+			Effects.streak(global_position - Vector2(0, randf_range(8, 58)), velocity)
+		velocity.x *= exp(-FLING_DRAG * delta)
 	var falling_speed := velocity.y
 	velocity *= pace
 	move_and_slide()
 	velocity /= pace
+	if _hurled:
+		get_tree().call_group(&"camera", &"watch", self, 0.7)
+		Effects.petals(global_position - Vector2(0, randf_range(4, 40)), -signf(velocity.x))
+		if is_on_wall():
+			var side := -signf(get_wall_normal().x)
+			_hurled = false
+			_pull = 1.0
+			_flash = 0.12
+			Effects.wall_crash(global_position + Vector2(side * 10.0, -26), side)
+			velocity = Vector2(-side * 130.0, -230.0)
+			_start_fall(-side)
+		elif state != State.AIR:
+			_hurled = false
 	match state:
 		State.HURT:
 			velocity.x *= exp(-7.0 * delta)
-			if _state_time > 0.34:
+			_stun -= delta
+			if _state_time > 0.34 and _stun <= 0.0:
 				_go(State.IDLE)
 		State.AIR:
 			if is_on_floor() and falling_speed > 0.0 and _state_time > 0.03:
+				_flung = false
 				Effects.dust(global_position)
 				if _slammed:
 					_slammed = false
@@ -232,6 +434,10 @@ func _physics_process(delta: float) -> void:
 	figure.advance(delta, speed)
 	if _wind > 0.0 and state == State.AIR:
 		figure.turn = cos(_wind * 16.0)
+		figure.towards = signf(sin(_wind * 16.0))
+	if _twirl > 0.0 and state == State.AIR:
+		figure.turn = cos(_twirl * 24.0)
+		figure.towards = signf(sin(_twirl * 24.0))
 	figure.facing = facing
 	figure.flash = Color.WHITE if _flash > 0.0 else Color(0, 0, 0, 0)
 	queue_redraw()
@@ -252,19 +458,36 @@ func _walk_home() -> void:
 
 
 func _go(next: State) -> void:
+	_stun = 0.0
 	state = next
 	_state_time = 0.0
 
 
 func _draw() -> void:
+	if state == State.SKY:
+		return
 	var drop := maxf(0.0, -global_position.y)
 	var size := maxf(0.25, 1.0 - drop / 140.0)
 	draw_set_transform(Vector2(0, drop + 1.5), 0.0, Vector2(1.0, 0.21))
 	draw_circle(Vector2.ZERO, 15.0 * size, Color(0, 0, 0, 0.38 * size), true, -1.0, true)
 
 
+func _draw_shock() -> void:
+	var j := Stickman.solve(figure.read_pose())
+	var xf := figure.figure_transform()
+	var beat := int(_shock * 26.0)
+	var fade := minf(1.0, _shock * 3.0)
+	var links: Array[Array] = [[&"head", &"hip"], [&"hand_f", &"shoulder"], [&"hand_b", &"mid"], [&"hip", &"ankle_f"], [&"mid", &"ankle_b"], [&"head", &"hand_f"], [&"knee_b", &"hand_b"]]
+	for i in links.size():
+		# Only some arcs show at a time, so it flickers.
+		if (beat + i * 3) % 5 < 3:
+			Electric.draw(_ice, Electric.arc(xf * j[links[i][0]], xf * j[links[i][1]], 7.0, beat * 13 + i, 4), 0.9, fade)
+
+
 ## Frost creeping up, then a block of ice around the whole body.
 func _draw_ice() -> void:
+	if _shock > 0.0:
+		_draw_shock()
 	if not is_frozen():
 		return
 	var j := Stickman.solve(figure.read_pose())

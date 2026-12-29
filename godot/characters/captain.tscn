@@ -16,3 +16,4 @@ position = Vector2(0, -28)
 shape = SubResource("shape")
 
 [node name="Stickman" parent="." instance=ExtResource("2")]
+has_armour = true

@@ -7,16 +7,16 @@ class_name Weapons
 ## power: the special effect this weapon has when it lands
 const LIST: Array[Dictionary] = [
 	{name = "Unarmed", kind = &"none", grade = "Basic", damage = 1.0, reach = 0.0, colour = Color("#e6dcff"), power = &"", about = "Bare hands and feet."},
-	{name = "Tinline Katana", kind = &"katana", grade = "Common", damage = 1.08, reach = 9.0, colour = Color("#c0d7df"), power = &"edge", about = "Passing Cut reaches farther."},
-	{name = "Midnight Katana", kind = &"katana", grade = "Rare", damage = 1.19, reach = 12.0, colour = Color("#91b9ff"), power = &"storm", element = "Lightning", about = "Every two seconds a strike calls lightning."},
-	{name = "Harbor Twins", kind = &"dual", grade = "Common", damage = 1.11, reach = 5.0, colour = Color("#e7d5ff"), power = &"cross", about = "Both blades landing in one move hit much harder."},
+	{name = "Tinline Katana", kind = &"katana", grade = "Common", damage = 1.08, reach = 9.0, colour = Color("#c0d7df"), power = &"edge", element = "Lightning", about = "Electric blade. Passing Cut reaches farther."},
+	{name = "Midnight Katana", kind = &"katana", grade = "Rare", damage = 1.19, reach = 12.0, colour = Color("#91b9ff"), power = &"storm", element = "Lightning", about = "Electric blade. Every two seconds a strike calls lightning from the sky."},
+	{name = "Harbor Twins", kind = &"dual", grade = "Common", damage = 1.11, reach = 5.0, colour = Color("#e7d5ff"), power = &"cross", element = "Lightning", about = "Electric blades. Both landing in one move hit much harder."},
 	{name = "Rope Dart", kind = &"rope", grade = "Rare", damage = 1.13, reach = 20.0, colour = Color("#ade6c2"), power = &"weight", about = "Hits with the tip are stronger."},
-	{name = "Iron Staff", kind = &"staff", grade = "Common", damage = 1.13, reach = 13.0, colour = Color("#f4cb93"), power = &"brace", about = "Made to break armour, which the dummy does not wear."},
-	{name = "Rainglass Katana", kind = &"katana", grade = "Rare", damage = 1.25, reach = 10.0, colour = Color("#82e1f5"), power = &"glass", about = "Bursts into shards of light on every cut."},
-	{name = "Copper Twins", kind = &"dual", grade = "Rare", damage = 1.21, reach = 8.0, colour = Color("#ffac69"), power = &"copper", element = "Lightning", about = "Every third hit sends out a shock."},
+	{name = "Iron Staff", kind = &"staff", grade = "Common", damage = 1.13, reach = 13.0, colour = Color("#f4cb93"), power = &"breeze", element = "Air", about = "Hits blow a light gust. The last blow of a combo spins up a small whirlwind."},
+	{name = "Rainglass Katana", kind = &"katana", grade = "Rare", damage = 1.25, reach = 10.0, colour = Color("#82e1f5"), power = &"glass", element = "Lightning", about = "Electric blade. Every cut also bursts into shards of light."},
+	{name = "Copper Twins", kind = &"dual", grade = "Rare", damage = 1.21, reach = 8.0, colour = Color("#ffac69"), power = &"copper", element = "Lightning", about = "Electric blades. Every third hit sends out an extra shock."},
 	{name = "Silkglass Dart", kind = &"rope", grade = "Epic", damage = 1.27, reach = 20.0, colour = Color("#e2caff"), power = &"silk", about = "Snares the enemies it reels in."},
 	{name = "Cinder Maul", kind = &"staff", grade = "Epic", damage = 1.35, reach = 12.0, colour = Color("#fa816c"), power = &"ember", element = "Fire", about = "Sets enemies on fire."},
-	{name = "Quiet Chime Katana", kind = &"katana", grade = "Mythic", damage = 1.42, reach = 14.0, colour = Color("#ffe6a1"), power = &"chime", about = "Crescent Cut and Cleave send out a ringing wave."},
+	{name = "Quiet Chime Katana", kind = &"katana", grade = "Mythic", damage = 1.42, reach = 14.0, colour = Color("#ffe6a1"), power = &"chime", element = "Lightning", about = "Electric blade. Crescent Cut and Cleave send out a ringing wave."},
 	{name = "Alley Nunchucks", kind = &"nunchaku", grade = "Common", damage = 1.1, reach = 9.0, colour = Color("#d99a5b"), power = &"rhythm", about = "Hits harder once your combo reaches 8."},
 	{name = "Rookery Sai", kind = &"sai", grade = "Common", damage = 1.1, reach = 8.0, colour = Color("#d3dceb"), power = &"opening", about = "Punishes enemies who are about to attack. The dummy never does."},
 	{name = "Storm Fans", kind = &"fans", grade = "Rare", damage = 1.14, reach = 9.0, colour = Color("#c3a6f2"), power = &"gale", element = "Air", about = "Big hits call a tornado that lifts enemies off their feet."},
@@ -35,6 +35,7 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 		dash = &"pass_cut", counter = &"flash_draw", air = &"falling_edge",
 		rush = &"rain_step", turning = &"turning_cut", cyclone = &"blade_cyclone",
 		flurry = &"thousand_cuts", flip = &"moonlit_flip", rise = &"dragon_rise",
+		powers = {hold = &"storm_eye", front = &"thunderclap", down = &"thunder_rise", back = &"moon_blade"},
 	},
 	&"dual": {
 		title = "Twin blades", tip = "Stay close. Almost every move hits more than once.",
@@ -43,6 +44,7 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 		dash = &"twin_rush", counter = &"twin_reversal", air = &"twin_dive",
 		rush = &"needle_rush", turning = &"backhand_spin", cyclone = &"razor_cyclone",
 		flurry = &"hundred_bites", flip = &"hawk_flip", rise = &"rising_fangs",
+		powers = {hold = &"hundred_fangs", front = &"cross_fang", down = &"twin_cyclone", back = &"saw_moons"},
 	},
 	&"rope": {
 		title = "Rope dart", tip = "Hit with the far end of the line for a tip bonus.",
@@ -51,6 +53,7 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 		dash = &"dart_skip", counter = &"dart_snap", air = &"dart_dive",
 		rush = &"viper_steps", turning = &"turning_dart", cyclone = &"comet_ring",
 		flurry = &"raining_darts", flip = &"flipping_comet", rise = &"serpent_rise",
+		powers = {hold = &"star_orbit", front = &"dragon_tongue", down = &"serpent_pit", back = &"wrecking_ball"},
 	},
 	&"staff": {
 		title = "Staff and maul", tip = "Wide swings that hit on both sides.",
@@ -83,6 +86,7 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 		dash = &"fan_glide", counter = &"fan_fold", air = &"fan_fall",
 		rush = &"gale_step", turning = &"turning_leaf", cyclone = &"typhoon",
 		flurry = &"petal_storm", flip = &"swallow_flip", rise = &"rising_typhoon",
+		powers = {hold = &"titan_fan", front = &"send_tornado", down = &"tornado_dance", back = &"great_gale"},
 	},
 	&"axes": {
 		title = "Double axes", tip = "Slow and heavy. Every blow shakes them.",
@@ -154,13 +158,33 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 	},
 }
 
+## Tap Punch again while a power is still going, and it turns into something bigger.
+## from and until: when the tap counts, in seconds      move: what he does now      extra: what changes about it
+const AGAIN: Dictionary[StringName, Dictionary] = {
+	&"storm_eye": {name = "Heaven's Thunder", from = 0.0, until = 0.62, move = &"heavens_thunder"},
+	&"thunderclap": {name = "Double Thunderclap", from = 0.24, until = 0.88, move = &"thunderclap"},
+	&"thunder_rise": {name = "Thunder Dragon", from = 0.0, until = 0.53, extra = {dragon = true, cheer = "DRAGON FOOD!"}},
+	&"moon_blade": {name = "Twin Crescents", from = 0.24, until = 0.72, move = &"moon_blade", extra = {sky = true, cheer = "OVER THE MOON!"}},
+}
+
 ## The words are explained in moves.gd. Extra ones for weapons:
 ## limb: "blade_f" is the weapon in the front hand, "blade_b" the one in the back hand
 ## both: both weapons cut at once      rear: how far behind the Captain it also hits
 ## blaze: sends flames along the ground
 ## quake: ice spikes burst out of the ground      wave: sends out a crescent of wind
+## powers: what holding Punch does, alone and with each direction. Weapons without one charge their big ending.
+## past: dashes right through the nearest enemy      sheathe: the last hit lands on everyone the dash cut
+## bolts: the last hit calls lightning down on everyone the first one threw up
+## storm: cuts of light all round him      crescent: the flying blade      twister: sends a tornado forward
+## giant: the fan grows this big for one swing      ride: he goes up inside a tornado with whoever he hit
+## gale: wind blows across the whole room
+## fangs: huge cuts, then a spirit wolf bites      crossed: a giant cross lands on everyone the dash cut
+## cyclone: he rises inside a tower of blades      saws: throws both blades, which fly back
+## rope: the rope dart is let loose (orbit, reel, serpents or wreck)
 ## pull: drags the enemy closer        tip: hits harder at the far end
 const MOVES: Dictionary[StringName, Dictionary] = {
+	# Only after a second tap, see AGAIN.
+	&"heavens_thunder": {name = "Heaven's Thunder", damage = 46, push = 500, reach = 150, step = 60, rush = 900, seek = 250, limb = &"blade_f", up = 300, high = 150, heavy = true, finisher = true, hits_down = true, sky = true, rebound = true, pillar = true, cheer = "HEAVEN SENT!"},
 	&"draw_cut": {name = "Draw Cut", damage = 10, push = 105, reach = 53, step = 85, limb = &"blade_f", head = true, high = 75},
 	&"return_cut": {name = "Return Cut", damage = 13, push = 130, reach = 55, step = 78, limb = &"blade_f", head = true, high = 75},
 	&"rising_cut": {name = "Rising Cut", damage = 16, push = 85, reach = 52, step = 65, limb = &"blade_f", launch = true, up = 470, head = true, high = 75},
@@ -169,6 +193,49 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 	&"pass_cut": {name = "Passing Cut", damage = 16, push = 230, reach = 68, step = 215, limb = &"blade_f", head = true, high = 75},
 	&"flash_draw": {name = "Flash Draw", damage = 19, push = 300, reach = 74, step = 163, limb = &"blade_f", heavy = true, head = true, high = 75},
 	&"falling_edge": {name = "Falling Edge", damage = 20, push = 245, reach = 59, step = 260, limb = &"blade_f", heavy = true, head = true, high = 75},
+	# What holding Punch does with a katana.
+	&"thunderclap": {
+		name = "Thunderclap", damage = 42, push = 420, reach = 46, step = 0, limb = &"blade_f", up = 300, high = 100, heavy = true, finisher = true, hits_down = true, through = 1800, past = 460.0, sheathe = true, charge = &"thunder_charge",
+		limbs = [&"blade_f", &"blade_f"], small = {damage = 6, push = 0, up = 0, heavy = false, finisher = false, hits_down = false},
+	},
+	&"thunder_rise": {
+		name = "Thunder Rise", damage = 30, push = 30, reach = 62, step = 90, rush = 1500, seek = 270, limb = &"blade_f", up = 0, high = 140, heavy = true, finisher = true, hits_down = true, leap = 400, float = 0.62, bolts = true, slam = 900, charge = &"rise_charge",
+		limbs = [&"blade_f", &"blade_f"], small = {damage = 14, up = 540, slam = 0, finisher = false, hits_down = false},
+	},
+	&"moon_blade": {name = "Moonlit Crescent", damage = 46, push = 820, reach = 40, step = -60, limb = &"blade_f", up = 170, high = 90, heavy = true, finisher = true, hits_down = true, palm = true, crescent = true, eyes = true, charge = &"moon_charge"},
+	&"storm_eye": {
+		name = "Eye of the Storm", damage = 26, push = 560, reach = 84, rear = 84, step = 0, limb = &"blade_f", up = 260, high = 110, heavy = true, finisher = true, hits_down = true, hurls = true, storm = true, charge = &"eye_charge",
+		limbs = [&"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f"], small = {damage = 3, push = 8, up = 0, heavy = false, finisher = false, hits_down = false, hurls = false},
+	},
+	# What holding Punch does with the rope dart.
+	&"star_orbit": {name = "Star Orbit", damage = 36, push = 260, reach = 175, step = 0, limb = &"blade_f", up = 380, high = 100, heavy = true, finisher = true, hits_down = true, rope = &"orbit", cheer = "STARSTRUCK!", charge = &"orbit_charge", small = {damage = 4}},
+	&"dragon_tongue": {name = "Dragon's Tongue", damage = 40, push = 120, reach = 520, step = 0, limb = &"blade_f", up = 440, high = 100, heavy = true, finisher = true, hits_down = true, rope = &"reel", cheer = "SPAT OUT!", charge = &"tongue_charge", small = {damage = 12}},
+	&"serpent_pit": {name = "Serpent Pit", damage = 34, push = 60, reach = 420, step = 0, limb = &"blade_f", up = 420, high = 130, heavy = true, finisher = true, hits_down = true, rope = &"serpents", cheer = "SNAKE SNACK!", charge = &"pit_charge", small = {damage = 9}},
+	&"wrecking_ball": {name = "Wrecking Ball", damage = 30, push = 200, reach = 330, step = 0, limb = &"blade_f", up = 420, high = 100, heavy = true, finisher = true, hits_down = true, rope = &"wreck", cheer = "BYE BYE!", charge = &"wreck_charge", small = {damage = 8}},
+	# What holding Punch does with the twin blades.
+	&"hundred_fangs": {
+		name = "Wolf's Bite", damage = 30, push = 300, reach = 90, rear = 90, step = 0, seek = 250, rush = 900, limb = &"blade_f", up = 300, high = 120, heavy = true, finisher = true, hits_down = true, hurls = true, sky = true, fangs = true, cheer = "WOLF FOOD!", charge = &"fang_charge",
+		limbs = [&"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b"], small = {damage = 3, push = 8, up = 0, heavy = false, finisher = false, hits_down = false, hurls = false, sky = false},
+	},
+	&"cross_fang": {
+		name = "Cross Fang", damage = 46, push = 260, reach = 46, step = 0, limb = &"blade_f", up = 420, high = 100, heavy = true, finisher = true, hits_down = true, through = 1800, past = 460.0, sheathe = true, crossed = true, charge = &"cross_charge",
+		limbs = [&"blade_f", &"blade_b"], small = {damage = 7, push = 0, up = 0, heavy = false, finisher = false, hits_down = false},
+	},
+	&"twin_cyclone": {
+		name = "Twin Cyclone", damage = 34, push = 120, reach = 68, rear = 68, step = 60, rush = 1500, seek = 270, limb = &"blade_f", up = 380, high = 130, heavy = true, finisher = true, hits_down = true, sky = true, ride = true, cyclone = true, cheer = "INTO THE EYE!", charge = &"cyclone_charge",
+		limbs = [&"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f"], small = {damage = 4, push = 0, up = 420, sky = false, heavy = false, finisher = false, hits_down = false},
+	},
+	&"saw_moons": {name = "Saw Moons", damage = 40, push = 140, reach = 40, step = 0, limb = &"blade_f", up = 420, high = 90, heavy = true, finisher = true, hits_down = true, saws = true, eyes = true, charge = &"saw_charge", small = {damage = 5}},
+	# What holding Punch does with the fans.
+	&"send_tornado": {
+		name = "Runaway Tornado", damage = 26, push = 620, reach = 40, step = -50, limb = &"blade_f", up = 330, high = 120, heavy = true, finisher = true, hits_down = true, twister = true, cheer = "GONE WITH THE WIND!", charge = &"tornado_charge", small = {damage = 10, push = 0, up = 380},
+	},
+	&"titan_fan": {name = "Titan Fan", damage = 50, push = 500, reach = 120, step = 60, rush = 900, seek = 250, limb = &"blade_f", up = 300, high = 150, heavy = true, finisher = true, hits_down = true, sky = true, giant = 128.0, cheer = "SWATTED!", charge = &"titan_charge"},
+	&"tornado_dance": {
+		name = "Tornado Dance", damage = 32, push = 60, reach = 66, rear = 66, step = 90, rush = 1500, seek = 270, limb = &"blade_f", up = 0, slam = 1000, high = 130, heavy = true, finisher = true, hits_down = true, ride = true, charge = &"dance_charge",
+		limbs = [&"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f", &"blade_b", &"blade_f"], small = {damage = 5, push = 0, up = 420, slam = 0, heavy = false, finisher = false, hits_down = false},
+	},
+	&"great_gale": {name = "Great Gale", damage = 40, push = 900, reach = 40, step = -40, limb = &"blade_f", up = 190, high = 170, heavy = true, finisher = true, hits_down = true, gale = true, eyes = true, charge = &"gale_charge"},
 	&"twin_jab": {name = "Split Jab", damage = 8, push = 80, reach = 41, step = 120, limb = &"blade_f", head = true, high = 75},
 	&"twin_flurry": {name = "Twin Flurry", damage = 8, push = 62, reach = 47, step = 118, limb = &"blade_f", limbs = [&"blade_f", &"blade_b"], small = {heavy = false, up = 0}, head = true, high = 75},
 	&"twin_cross": {name = "Cross Cut", damage = 15, push = 145, reach = 50, step = 118, limb = &"blade_f", both = true, head = true, high = 75},
@@ -316,6 +383,11 @@ const AIR_END := {
 
 
 ## Looks up a strike, with or without a weapon.
+## The power a kind of weapon has for a direction: hold, front, down or back. Empty if it has none.
+static func power_of(kind: StringName, way: StringName) -> StringName:
+	return STYLES[kind].get("powers", {}).get(way, &"") if STYLES.has(kind) else &""
+
+
 static func find(key: StringName) -> Dictionary:
 	return MOVES[key] if MOVES.has(key) else Moves.LIST[key]
 

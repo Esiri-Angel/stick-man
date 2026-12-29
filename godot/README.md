@@ -6,7 +6,7 @@ Made with **Godot 4.8**. For now this is only the Captain, a plain room and a pr
 1. In Godot, choose **Import** and pick `project.godot` in this folder.
 2. Press **F5** to play.
 
-Keys: A/D run, W or Space jump, J punch, K kick, L dodge, E next weapon. A game controller works too.
+Keys: A/D run, W or Space jump, S down, J punch, K kick, L dodge, E next weapon. A game controller works too.
 
 You can also jump by pushing up: the touch stick or the controller stick. Push up and sideways to jump that way, and push up again in the air for the double jump.
 
@@ -20,8 +20,26 @@ Pause briefly after the second hit to get a different ending. Press **Combos** i
 
 Big moves:
 
+- **Daisy cutter:** hold Punch, then let go. A dash straight through everyone that tosses them up spinning. Then the Captain drops to one knee with his hands together, and they go off like a firework.
+- **Skyline home run:** hold away from the enemy and Punch, then let go. A bat of light, a big swing, and the enemy flies off until they are a twinkle in the sky. In the training room the dummy drops back down.
+- **Skybreaker uppercut:** hold Down and Punch, then let go. A flying uppercut that throws the enemy up. Then tap Punch for the normal air combo. Hold toward the enemy and press Kick to end it with a **Reverse roundhouse**, a jumping, spinning kick that sends them flying across the room and into the wall.
+- **Vanish strikes:** in the air next to a flying enemy, hold away and tap Punch or Kick. The Captain teleports ahead of them and hits them again, up to seven times. The eighth is a slam into the ground. Punches and kicks can be mixed. Keep the stick held to carry on, or let go and push toward the enemy with Kick to finish with the roundhouse. It works after the Skybreaker uppercut and in any bare-hand air fight.
+- **Cloudburst fists:** hold toward the enemy and Punch, then let go. Fourteen fast punches with one glowing fist while the other guards his face, then he turns away and swings one last hit. At full power it sends the enemy out of sight.
+- **Second powers:** let go of a hold and quickly press the same button again. The glow turns purple and he charges something else with the energy he already has:
+  - after Cloudburst fists, the **Rainbreaker palm**. A giant hand of light flies across the room and hits everyone in its way. The Captain learns it later in the game: the story calls `captain.learn(&"giant_palm")`. Until then it is a charged punch. In the training room, the Palm button locks and unlocks it.
+  - after the Skybreaker uppercut, the **Ground bomb**. He punches the ground and everyone round him goes up.
+  - after the Skyline home run, the **One drop punch**. A palm on the belly, a quiet moment, and a very short punch.
+  - after the kicks below, the move after "then".
+  - The pairs are in `SECOND` in `characters/moves.gd`.
+- **Rain dragon kick:** hold toward the enemy and Kick. He stands side-on with a glowing fist at his chin, takes one long step, leans back and kicks up at the face. Then he watches them go and strikes a pose. The enemy flies into the sky while the crowd cheers, bounces off something up there and crashes back down. Then **Triple crescent**: two spinning kicks, a leg straight up, and a push kick that sends the enemy across the room.
+- **Hailstorm kicks:** hold Down and Kick. Flat in the air, 4, 7 or 10 fast kicks depending on the charge, then both feet. Then **Thunder stomp**: three stomps that blow up the ground.
+- **Rooftop typhoon:** hold away from the enemy and Kick. He spins inside a tornado, pulls in everyone on both sides and throws them out. Then **Puddle samba**: a hop kick, legs over the top like a wheel, and one huge punch that sends the enemy across the room.
+- **Golden goal:** hold Kick. He juggles the enemy like a football with foot, knee and head, and volleys them into a net. Then **Boomerang boot**: his shoe flies off, hits everyone on the way out and back, and lands on his foot again.
+- While he charges, he powers up. The pictures for that are in `room/power_up.gd`.
+- The longer you hold any of these, the harder it hits. Blue means full power, or purple for a second power. Jump, Dodge or the other attack button cancels it. Weapons have their own hold powers (see Weapons below). Holding Punch with the others charges that weapon's big ending and holding Kick does the Crescent moon kick.
+- **Crescent moon kick:** hold Kick with a weapon in hand. A backflip that throws the enemy up for an air combo.
 - **Air combo:** land an Uppercut or Handspring kick and keep attacking. After any big upward hit you can also press jump to follow the enemy.
-- **Bicycle kick:** hold toward the enemy and kick. The Captain flies forward, pedalling kicks.
+- **Bicycle kick:** hold toward the enemy and kick. The Captain sits back in the air and flies forward with his feet going round at chest height.
 - **Backflip kick:** kick while jumping up, or press kick 6 times in a row.
 - **Hundred fists:** press punch 6 times in a row.
 - **Meteor kick:** kick while falling. **Comet dive:** punch in the air.
@@ -38,13 +56,50 @@ Each kind of weapon has its own way of standing, running and fighting. Punch use
 - **Punch in the air:** the weapon's diving attack.
 - **Air combo:** after a strike that throws the enemy up, press Jump and keep attacking.
 
+Katana powers. Hold the direction and Punch, then let go:
+
+- **Eye of the Storm:** just hold Punch. He spins, and cuts of light fly out all round him.
+- **Thunderclap:** toward the enemy. He flashes past them and slowly puts the sword away. When it clicks shut, every cut lands at once.
+- **Thunder Rise:** Down. A rising cut, then lightning drives the enemy back into the ground.
+- **Moonlit Crescent:** away from the enemy. A huge blade of light flies across the room.
+
+Tap Punch again while a katana power is still going, and it gets a second layer:
+
+- Eye of the Storm turns into **Heaven's Thunder:** he raises the sword, and a pillar of lightning crashes down and launches the enemy into the sky.
+- Thunderclap turns into **Double Thunderclap:** he flashes back through them before the sword clicks shut.
+- Thunder Rise turns into **Thunder Dragon:** a dragon of lightning bursts out of the ground and carries them into the sky.
+- Moonlit Crescent turns into **Twin Crescents:** a second blade of light follows the first and sends them into the sky.
+
+Twin blade powers, the same way:
+
+- **Wolf's Bite:** just hold Punch. A storm of cuts, then a spirit wolf made of light snaps its jaws on the enemy and they fly into the sky.
+- **Cross Fang:** toward + hold. He dashes through, and a giant cross explodes on everyone he passed.
+- **Twin Cyclone:** down + hold. He spins up inside a tower of blades with the enemy and sends them into the sky.
+- **Saw Moons:** away + hold. He throws both blades, which spin out as two moons of steel and fly back to his hands.
+
+Rope dart powers, the same way:
+
+- **Star Orbit:** just hold Punch. The dart circles him faster and wider in a ring of comet light, then launches everyone inside.
+- **Dragon's Tongue:** toward + hold. The dart shoots across the room, ties the enemy and drags them back to be launched.
+- **Serpent Pit:** down + hold. He stabs the dart into the floor and three great serpents burst up under the enemy.
+- **Wrecking Ball:** away + hold. He ties the enemy, swings them over his head, smashes them down on both sides and lets go.
+
+Fan powers, the same way:
+
+- **Titan Fan:** just hold Punch. The fan grows gigantic and swats the enemy into the sky.
+- **Runaway Tornado:** toward the enemy. A tornado runs forward, carries them along and spits them into the sky.
+- **Tornado Dance:** Down. He rides a tornado up with the enemy inside, hitting them all the way, and slams them back down into the ground.
+- **Great Gale:** away from the enemy. One sweep of wind blows everyone across the room.
+
+The other weapons get their own powers later. The big hold kicks work with every weapon.
+
 Some weapons have an element. The weapon list shows which:
 
 - **Fire (Cinder Maul, Wildfire Machetes):** sets enemies alight. The machetes' big hits send flames along the ground.
 - **Ice (Moon Chain Sickle):** every touch slows the enemy until they freeze solid. The combo's ending shatters the ice for extra damage.
-- **Air (Storm Fans):** big hits call a tornado that lifts the enemy.
+- **Air (Storm Fans, Iron Staff):** the fans' big hits call a tornado that lifts the enemy. The staff is lighter: small gusts, and a little whirlwind on the last blow.
 - **Earth (Foundry Axes):** big hits make stone spikes burst out of the ground.
-- **Lightning (Midnight Katana, Copper Twins):** bolts and shocks.
+- **Lightning (every katana, Harbor Twins, Copper Twins):** electricity crackles along the blades and over anyone they hit. Big hits burst out in every direction, and the Midnight Katana still calls bolts from the sky.
 
 The chain sickle and the machetes have their own longer combos, with six or seven strikes each.
 
@@ -54,10 +109,12 @@ The chain sickle and the machetes have their own longer combos, with six or seve
 | How a move looks | `characters/stickman.tscn`, click **AnimationPlayer**, choose the move, rotate a bone under **Body** and add a key |
 | When a move hits, or when the next one can start | The markers on that animation: `hit`, `hit_end`, `link` |
 | Damage, reach, push and combo order | `characters/moves.gd` |
+| How long to hold for a charge | `HOLD_TIME` and `FULL_CHARGE` in `characters/captain.gd` |
 | Run speed, jump height, dash | `characters/captain.tscn`, click **Captain**, look at the Inspector |
 | A weapon's damage, reach, colour or combos | `weapons/weapons.gd` |
 | How a weapon move looks | The same AnimationPlayer: the weapon moves are in the **armed** list |
 | How a weapon is drawn | `weapons/weapon_art.gd` |
 | Captain's colours | `characters/captain.tscn`, click **Stickman**, look at the Inspector |
 | Sparks, shake, impact picture, flames, spikes, tornado | `room/effects.gd` |
+| How electricity looks | `room/electric.gd` |
 | How long the ice lasts | `FREEZE_TIME` in `characters/dummy.gd` |

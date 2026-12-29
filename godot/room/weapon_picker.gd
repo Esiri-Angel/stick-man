@@ -92,4 +92,6 @@ func _draw_button(button: Button, weapon: Dictionary) -> void:
 	for text in lines:
 		button.draw_string(font, Vector2(54, y), text, HORIZONTAL_ALIGNMENT_LEFT, button.size.x - 56, 12, Color("f1eff8"))
 		y += 13.0
-	button.draw_string(font, Vector2(54, y + 1), weapon.grade + (" · " + weapon.element if weapon.has("element") else ""), HORIZONTAL_ALIGNMENT_LEFT, button.size.x - 56, 10, weapon.colour)
+	var grade: String = weapon.grade + (" · " + weapon.element if weapon.has("element") else "")
+	var small := 9 if grade.length() > 16 else 10
+	button.draw_string(font, Vector2(54, y + 1), grade, HORIZONTAL_ALIGNMENT_LEFT, button.size.x - 56, small, weapon.colour)

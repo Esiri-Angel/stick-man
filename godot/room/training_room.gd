@@ -12,6 +12,7 @@ var _speed := 0
 var _hits := 0
 var _hit_time := 0.0
 var _trail: PackedStringArray = []
+var _repeat := 1
 var _trail_time := 0.0
 var _tip_time := 0.0
 
@@ -26,9 +27,12 @@ func _ready() -> void:
 	%DummyButton.pressed.connect(_toggle_dummy)
 	%Reset.pressed.connect(_reset)
 	%CombosButton.pressed.connect(func() -> void: _open(%Combos))
+	%PalmButton.pressed.connect(func() -> void: _set_palm(not captain.knows(&"giant_palm")))
 	%WeaponButton.pressed.connect(func() -> void: _open(%Picker))
 	%Picker.picked.connect(_on_weapon_picked)
 	captain.weapon_changed.connect(_on_weapon_changed)
+	# Everything can be tried in the training room, even moves the story teaches later.
+	_set_palm(true)
 	_on_weapon_changed(captain.weapon)
 	%Keys.visible = not DisplayServer.is_touchscreen_available()
 	captain.move_started.connect(_on_move_started)
@@ -84,6 +88,14 @@ func _physics_process(delta: float) -> void:
 func _on_move_started(title: String) -> void:
 	if _trail_time <= 0.0:
 		_trail.clear()
+	# The same move again and again shows as one name with a number.
+	var last := _trail[-1] if not _trail.is_empty() else ""
+	if last == title or last.begins_with(title + " ×"):
+		_repeat += 1
+		_trail[-1] = "%s ×%d" % [title, _repeat]
+		_trail_time = 1.6
+		return
+	_repeat = 1
 	_trail.append(title)
 	if _trail.size() > 6:
 		_trail.remove_at(0)
@@ -120,10 +132,30 @@ func _combo_list() -> String:
 	for key: StringName in titles:
 		lines.append("[color=#7ef9e5]%s[/color]  %s" % [titles[key], _names(combos[key].quick)])
 		if combos[key].slow != combos[key].quick and (captain.armed() or not key.begins_with("mix")):
-			lines.append("[color=#c084fc]   pause after 2[/color]  %s" % _names(combos[key].slow.slice(2)))
+			var slow := "[color=#c084fc]   pause after 2[/color]  %s" % _names(combos[key].slow.slice(2))
+			if captain.armed() and key.begins_with("kick"):
+				# Weapons have more to list, and these are short.
+				lines[-1] += slow
+			else:
+				lines.append(slow)
 	lines.append("[color=#ffd76a]In the air (punch)[/color]  %s" % _names(air[&"punch"]))
-	lines.append("[color=#ffd76a]In the air (kick)[/color]  %s" % _names(air[&"kick"]))
-	lines.append("[color=#ffd76a]Air combo:[/color] land a launching strike, then keep attacking or press Jump.   [color=#ffd76a]Wall:[/color] push into it, then Jump or Kick.")
+	lines[-1] += "   [color=#ffd76a](kick)[/color]  %s" % _names(air[&"kick"])
+	var hold := func(way: String, key: StringName) -> String:
+		var next := Captain.second_of(key, captain.knows(&"giant_palm"))
+		var more: String = Weapons.AGAIN[key].name if Weapons.AGAIN.has(key) else _names([next]) if next else ""
+		return "[color=#ff9d5c]%s[/color]  %s" % [way, _names([key])] + ("  [color=#e29bff]tap again[/color] " + more if more else "")
+	if captain.armed():
+		var charged: StringName = combos[&"punch"].quick[-1]
+		for row: Array in [["Hold", &"hold", &"crescent_moon"], ["Toward + hold", &"front", &"dragon_kick"], ["Down + hold", &"down", &"hailstorm"], ["Away + hold", &"back", &"rain_typhoon"]]:
+			var power := Weapons.power_of(captain.weapon.kind, row[1])
+			if not power:
+				power = &"skybreaker" if row[1] == &"down" else charged
+			lines.append(hold.call(row[0] + " Punch", power) + "   " + hold.call("Kick", row[2]))
+	else:
+		for row: Array in [["Hold", &"daisy_cutter", &"golden_goal"], ["Toward + hold", &"cloudburst", &"dragon_kick"], ["Down + hold", &"skybreaker", &"hailstorm"], ["Away + hold", &"home_run", &"rain_typhoon"]]:
+			lines.append(hold.call(row[0] + " Punch", row[1]) + "   " + hold.call(row[0] + " Kick", row[2]))
+	if not captain.armed():
+		lines.append("[color=#7ef9e5]In the air fight:[/color] [color=#7ef9e5]Away + Punch or Kick[/color] to teleport, [color=#7ef9e5]Toward + Kick[/color] for the roundhouse.   [color=#ffd76a]Wall:[/color] Jump or Kick off it.")
 	return "\n".join(lines)
 
 
@@ -142,6 +174,12 @@ func _set_speed(index: int) -> void:
 	%Speed.text = "Speed: " + title
 
 
+func _set_palm(known: bool) -> void:
+	captain.learn(&"giant_palm", known)
+	%PalmButton.text = "Palm: " + ("on" if known else "locked")
+	%ComboText.text = _combo_list()
+
+
 func _toggle_dummy() -> void:
 	if dummy.is_inside_tree():
 		remove_child(dummy)
@@ -153,6 +191,7 @@ func _toggle_dummy() -> void:
 
 
 func _reset() -> void:
+	get_tree().call_group(&"blasts", &"queue_free")
 	Effects.clear()
 	captain.position = _captain_start
 	captain.velocity = Vector2.ZERO
