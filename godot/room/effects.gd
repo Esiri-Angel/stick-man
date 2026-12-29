@@ -3,6 +3,8 @@ extends Node2D
 ## This is always loaded, so any level can use it as "Effects".
 
 const TEAL := Color("46e6d1")
+## The slow motion final hit stays special: at most once in this many seconds.
+const SHOW_EVERY := 45.0
 
 ## While this is above zero, everybody freezes. It makes hits feel strong.
 var hitstop := 0.0
@@ -28,6 +30,8 @@ var _clock := 0.0
 var _impact := 0.0
 var _big_impact := false
 var _slow := 0.0
+## Seconds until a final hit may get slow motion again.
+var _show_wait := 0.0
 var _slow_speed := 1.0
 var _glow: Node2D
 var _rocks: Array[Dictionary] = []
@@ -68,6 +72,7 @@ func slow_motion(speed: float, seconds: float) -> void:
 
 func _process(delta: float) -> void:
 	_slow -= delta / maxf(Engine.time_scale, 0.01)
+	_show_wait -= delta / maxf(Engine.time_scale, 0.01)
 	var speed := base_speed * (_slow_speed if _slow > 0.0 and hitstop <= 0.0 else 1.0)
 	if not is_equal_approx(speed, Engine.time_scale):
 		# More, smaller steps keep slow motion smooth.
@@ -166,15 +171,21 @@ func hit(attacker: Captain, target: Node2D, damage: int, way: float, heavy: bool
 		_flare(point, 0.2, 58.0, 9.0, Color.WHITE, 0.3, true)
 		ring(point, 48.0, 0.24, accent)
 		_impact = 0.075
-		_big_impact = finisher
+		_big_impact = false
 		_impact_at = point
 		_attacker = attacker
 		_target = target
 		zoom = maxf(zoom, 0.07)
 	if finisher:
-		_impact = 0.15
-		zoom = 0.4
-		slow_motion(0.3, 0.75)
+		# Most final hits keep the game at full speed. Now and then one gets the whole show.
+		if _show_wait <= 0.0:
+			_show_wait = SHOW_EVERY
+			_big_impact = true
+			_impact = 0.15
+			zoom = 0.4
+			slow_motion(0.3, 0.75)
+		else:
+			zoom = maxf(zoom, 0.12)
 		ring(point, 110.0, 0.26, Color("ffd76a"))
 		ring(point, 72.0, 0.3, Color("c084fc"))
 		_break_ground(attacker.global_position + Vector2(way * 24.0, 0))
