@@ -566,6 +566,33 @@ func _retap() -> void:
 	_might = 1.4
 
 
+## Another tap while a weapon power is still going makes it bigger. True if it did.
+func _again() -> bool:
+	if not Weapons.AGAIN.has(move) or _data.has("again") or not _data.has("power"):
+		return false
+	var more := Weapons.AGAIN[move]
+	if move_time < more.from or move_time > more.until:
+		return false
+	Effects.sound(&"spark")
+	Effects.power_burst(global_position, PowerUp.colour_at(0.0, true))
+	var extra: Dictionary = {again = true, name = more.name}.merged(more.get("extra", {}))
+	if not more.has("move"):
+		_data.merge(extra, true)
+		move_started.emit(more.name)
+		return true
+	var power: float = _data.power
+	extra.power = power
+	if more.move == move:
+		extra.merge({damage = _data.damage * 1.25, push = _data.push})
+		if _data.has("small"):
+			extra.small = _data.small
+	else:
+		extra.damage = Weapons.MOVES[more.move].damage * weapon.damage * (1.0 + 1.2 * power)
+	_end_move()
+	_start_move(more.move, false, move != &"thunderclap" and more.move != &"thunderclap", extra)
+	return true
+
+
 ## Punch while holding down, and what can follow a launch. "launched" means the last move just threw them up.
 ## Away and punch or kick teleports to them, toward and kick sends them flying with the roundhouse.
 ## Plain punch and kick carry on with the normal air combo.
@@ -729,6 +756,8 @@ func _stop_charge() -> void:
 func _attack(button: StringName) -> void:
 	if move and move_time < _retap_until and button == _button_of(move):
 		_retap()
+	elif button == &"punch" and _again():
+		return
 	elif move:
 		_queued = button
 		_queued_stick = _direction()
@@ -1055,7 +1084,7 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			Effects.shake = maxf(Effects.shake, 10.0)
 			for i in 3:
 				Effects.kick_dust(global_position + Vector2(facing * 30.0 * i, 0), facing, 8)
-			for i in 30:
+			for i in (30 if weapon.kind == &"fans" else 0):
 				Effects.blossom(global_position + Vector2(facing * randf_range(10, 130), randf_range(-110, -5)), facing)
 		if data.has("ride") and number == _hit_times.size() - 1:
 			for side: float in [-1.0, 1.0]:
@@ -1235,6 +1264,9 @@ func _sheathe(data: Dictionary) -> void:
 
 ## Lightning drives everyone he threw up back into the ground.
 func _call_bolts(data: Dictionary) -> void:
+	if data.has("dragon"):
+		_call_dragon(data)
+		return
 	var hit_any := false
 	for foe in _cut:
 		if is_instance_valid(foe) and foe.is_inside_tree():
@@ -1244,6 +1276,25 @@ func _call_bolts(data: Dictionary) -> void:
 			_strike(foe, roundi(data.damage), facing * float(data.push), -float(data.slam), true, false, true, false, facing)
 	if not hit_any:
 		_bolts_on(Effects.ground_under(global_position + Vector2(facing * 60.0, 0)), data.power)
+
+
+## Or a dragon comes up under the first one he threw into the air.
+func _call_dragon(data: Dictionary) -> void:
+	var at := global_position + Vector2(facing * 60.0, 0)
+	for foe in _cut:
+		if is_instance_valid(foe) and foe.is_inside_tree():
+			at = foe.global_position
+			break
+	at = Effects.ground_under(at)
+	Effects.lightning(at - Vector2(0, 300), at, Electric.BLUE)
+	ThunderDragon.call_up(self, at, data)
+
+
+func dragon_hit(foe: Node2D, data: Dictionary, way: float) -> void:
+	foe.electrify(1.4)
+	Effects.discharge(foe.global_position - Vector2(0, 34))
+	_strike(foe, roundi(data.damage * 1.25), way * 200.0, 300.0, true, true, true, false, way)
+	foe.to_the_sky(way, data.cheer)
 
 
 func _bolts_on(at: Vector2, power: float) -> void:
@@ -1293,7 +1344,10 @@ func twister_hit(foe: Node2D, data: Dictionary, way: float, last: bool) -> void:
 ## The giant hand reached someone.
 func blast_hit(foe: Node2D, data: Dictionary, away: float) -> void:
 	_strike(foe, roundi(data.damage), away * float(data.push), data.up, true, true, true, false, away)
-	foe.hurl()
+	if data.get("sky", false):
+		foe.to_the_sky(away, data.cheer)
+	else:
+		foe.hurl()
 
 
 ## The shoe hits everyone on the way out and back. The way back throws them up.

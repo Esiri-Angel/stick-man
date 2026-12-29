@@ -156,6 +156,15 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 	},
 }
 
+## Tap Punch again while a power is still going, and it turns into something bigger.
+## from and until: when the tap counts, in seconds      move: what he does now      extra: what changes about it
+const AGAIN: Dictionary[StringName, Dictionary] = {
+	&"storm_eye": {name = "Skyline Slash", from = 0.0, until = 0.62, move = &"skyline_slash"},
+	&"thunderclap": {name = "Double Thunderclap", from = 0.24, until = 0.88, move = &"thunderclap"},
+	&"thunder_rise": {name = "Thunder Dragon", from = 0.0, until = 0.53, extra = {dragon = true, cheer = "DRAGON FOOD!"}},
+	&"moon_blade": {name = "Twin Crescents", from = 0.24, until = 0.72, move = &"moon_blade", extra = {sky = true, cheer = "OVER THE MOON!"}},
+}
+
 ## The words are explained in moves.gd. Extra ones for weapons:
 ## limb: "blade_f" is the weapon in the front hand, "blade_b" the one in the back hand
 ## both: both weapons cut at once      rear: how far behind the Captain it also hits
@@ -169,6 +178,8 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 ## gale: wind blows across the whole room
 ## pull: drags the enemy closer        tip: hits harder at the far end
 const MOVES: Dictionary[StringName, Dictionary] = {
+	# Only after a second tap, see AGAIN.
+	&"skyline_slash": {name = "Skyline Slash", damage = 46, push = 500, reach = 150, step = 60, rush = 900, seek = 250, limb = &"blade_f", up = 300, high = 150, heavy = true, finisher = true, hits_down = true, sky = true, rebound = true, giant = 170.0, cheer = "OVER THE SKYLINE!"},
 	&"draw_cut": {name = "Draw Cut", damage = 10, push = 105, reach = 53, step = 85, limb = &"blade_f", head = true, high = 75},
 	&"return_cut": {name = "Return Cut", damage = 13, push = 130, reach = 55, step = 78, limb = &"blade_f", head = true, high = 75},
 	&"rising_cut": {name = "Rising Cut", damage = 16, push = 85, reach = 52, step = 65, limb = &"blade_f", launch = true, up = 470, head = true, high = 75},

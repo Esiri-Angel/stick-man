@@ -142,7 +142,8 @@ func _combo_list() -> String:
 	lines[-1] += "   [color=#ffd76a](kick)[/color]  %s" % _names(air[&"kick"])
 	var hold := func(way: String, key: StringName) -> String:
 		var next := Captain.second_of(key, captain.knows(&"giant_palm"))
-		return "[color=#ff9d5c]%s[/color]  %s" % [way, _names([key])] + ("  [color=#e29bff]tap again[/color] " + _names([next]) if next else "")
+		var more: String = Weapons.AGAIN[key].name if Weapons.AGAIN.has(key) else _names([next]) if next else ""
+		return "[color=#ff9d5c]%s[/color]  %s" % [way, _names([key])] + ("  [color=#e29bff]tap again[/color] " + more if more else "")
 	if captain.armed():
 		var charged: StringName = combos[&"punch"].quick[-1]
 		for row: Array in [["Hold", &"hold", &"crescent_moon"], ["Toward + hold", &"front", &"dragon_kick"], ["Down + hold", &"down", &"hailstorm"], ["Away + hold", &"back", &"rain_typhoon"]]:

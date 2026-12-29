@@ -12,7 +12,7 @@ var _gone := 0.0
 
 
 static func grow(from: Captain, size: float) -> void:
-	var giant := GiantFan.new()
+	var giant: GiantFan = GiantFan.new() if from.weapon.kind == &"fans" else GiantBlade.new()
 	giant.captain = from
 	giant.key = from.move
 	giant.long = size
@@ -54,7 +54,7 @@ func _draw() -> void:
 	var now := captain.move_time if captain.move == key else captain.figure.length_of(key)
 	var size := long * (1.0 - pow(1.0 - minf(1.0, _age / 0.2), 3.0)) * (1.0 - _gone)
 	var fade := 1.0 - _gone
-	var light := PINKS[1]
+	var light := _light()
 	# The path of the swing, brightest at the weapon.
 	var last: Array[Vector2] = []
 	for i in 23:
@@ -68,10 +68,16 @@ func _draw() -> void:
 			draw_primitive([last[0], last[1], edge[1], edge[0]], [inner, outer, outer, inner], PackedVector2Array())
 		last = edge
 	var held := _hold_at(now)
-	_draw_fan(held[0], held[1].angle(), size, fade)
+	var tall := _reach(held[0], held[1], size)
+	_paint(held[0], held[1], tall, size, fade)
 
 
-func _draw_fan(hand: Vector2, angle: float, size: float, fade: float) -> void:
+func _light() -> Color:
+	return PINKS[1]
+
+
+func _paint(hand: Vector2, way: Vector2, _tall: float, size: float, fade: float) -> void:
+	var angle := way.angle()
 	const RIBS := 11
 	# It stays nearly shut behind him and snaps open in the swing.
 	var hit := captain.figure.marker(key, &"hit")
