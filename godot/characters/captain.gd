@@ -611,6 +611,8 @@ func _special_attack(button: StringName, stick := _direction(), launched := fals
 		# He changes sides with every teleport, so once it has started any direction carries on.
 		var away := absf(stick) > 0.3 if chain else stick * side < -0.3
 		var follows: bool = _bouncing or chain or (not armed() and (launched or not is_on_floor()))
+		# Every weapon can teleport. The roundhouse that ends it is bare hands, or a chain already going.
+		var can_blink: bool = follows or launched or not is_on_floor()
 		var toward := stick * side > 0.3
 		if button == &"kick" and chain:
 			# Letting go of the stick and pushing toward them ends the teleports with the roundhouse.
@@ -622,7 +624,7 @@ func _special_attack(button: StringName, stick := _direction(), launched := fals
 			_combo = &""
 			_start_move(&"send_off", false)
 			return true
-		if away and follows:
+		if away and can_blink:
 			_combo = &""
 			_vanish(foe, button)
 			_kept = signf(stick)
