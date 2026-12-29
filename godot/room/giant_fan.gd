@@ -12,7 +12,7 @@ var _gone := 0.0
 
 
 static func grow(from: Captain, size: float) -> void:
-	var giant: GiantFan = GiantFan.new() if from.weapon.kind == &"fans" else GiantBlade.new()
+	var giant := GiantFan.new()
 	giant.captain = from
 	giant.key = from.move
 	giant.long = size

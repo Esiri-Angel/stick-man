@@ -65,7 +65,7 @@ Katana powers. Hold the direction and Punch, then let go:
 
 Tap Punch again while a katana power is still going, and it gets a second layer:
 
-- Eye of the Storm turns into **Skyline Slash:** the sword grows gigantic and sends the enemy into the sky.
+- Eye of the Storm turns into **Heaven's Thunder:** he raises the sword, and a pillar of lightning crashes down and launches the enemy into the sky.
 - Thunderclap turns into **Double Thunderclap:** he flashes back through them before the sword clicks shut.
 - Thunder Rise turns into **Thunder Dragon:** a dragon of lightning bursts out of the ground and carries them into the sky.
 - Moonlit Crescent turns into **Twin Crescents:** a second blade of light follows the first and sends them into the sky.

@@ -1132,6 +1132,8 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 		if data.has("ups"):
 			data.up = data.ups[number]
 	_strike_foes(data)
+	if data.has("pillar"):
+		_call_pillar()
 
 
 ## How far to stand from the enemy so the fist or foot touches the front of their body
@@ -1282,6 +1284,18 @@ func _call_bolts(data: Dictionary) -> void:
 			_strike(foe, roundi(data.damage), facing * float(data.push), -float(data.slam), true, false, true, false, facing)
 	if not hit_any:
 		_bolts_on(Effects.ground_under(global_position + Vector2(facing * 60.0, 0)), data.power)
+
+
+## The sword is up, and the sky answers on top of whoever he cut.
+func _call_pillar() -> void:
+	var struck := false
+	for foe in _cut:
+		if is_instance_valid(foe) and foe.is_inside_tree():
+			struck = true
+			foe.electrify(1.4)
+			ThunderPillar.strike(self, foe.global_position)
+	if not struck:
+		ThunderPillar.strike(self, global_position + Vector2(facing * 70.0, 0))
 
 
 ## Or a dragon comes up under the first one he threw into the air.
@@ -1460,7 +1474,7 @@ func _weapon_power(foe: Node2D, away: float, heavy: bool) -> void:
 		&"gale":
 			var storm: bool = move == &"typhoon" and _hit_number == _hit_times.size() - 1
 			# His big fan powers bring their own wind.
-			if (heavy or storm) and not _power_used and not (_data.has("giant") or _data.has("ride")):
+			if (heavy or storm) and not _power_used and not (_data.has("giant") or _data.has("ride") or _data.has("pillar")):
 				_power_used = true
 				Effects.wave(global_position + Vector2(facing * 20.0, -36), facing, weapon.colour, 38.0)
 				if not _data.has("slam"):
