@@ -95,6 +95,8 @@ Wind staff powers:
 - **Mountain Rising:** down + hold. His slam sends stone pillars bursting out of the floor in both directions.
 - **Temple Bell:** away + hold. A great bell drops over the enemy, he rings it three times, and it bursts.
 
+Each weapon moves its own way when you tap Punch: the katana stands tall like a samurai, the twin blades stay low like a wolf, the rope dart fights from one leg, the nunchucks are side-on and snappy, the sai box, and the axes swing from a wide berserker stance.
+
 Sai powers, the same way:
 
 - **Needle Storm:** just hold Punch. A ring of glowing sai closes round the enemy, then they all dart in and toss them high.
