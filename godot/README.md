@@ -95,6 +95,13 @@ Wind staff powers:
 - **Mountain Rising:** down + hold. His slam sends stone pillars bursting out of the floor in both directions.
 - **Temple Bell:** away + hold. A great bell drops over the enemy, he rings it three times, and it bursts.
 
+Nunchuck powers, the same way:
+
+- **Drum Solo:** just hold Punch. He plays the enemy like a drum kit, notes flying, and ends on a giant cymbal crash.
+- **Pinball:** toward + hold. One whack and the enemy ricochets round the room off bumpers, scoring points, then pops up in front of him for more.
+- **Sky Chopper:** down + hold. He whirls the nunchucks like rotor blades, takes off with the enemy dangling below, and slams them down so they bounce back up.
+- **Delayed Thunder:** away + hold. One lazy tap, he turns his back, a countdown, and every hit lands at once.
+
 Rope dart powers, the same way:
 
 - **Star Orbit:** just hold Punch. The dart circles him faster and wider in a ring of comet light, then launches everyone inside.

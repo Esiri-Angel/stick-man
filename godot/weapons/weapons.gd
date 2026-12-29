@@ -99,6 +99,7 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 		dash = &"chain_rush", counter = &"chain_snap", air = &"chain_fall",
 		rush = &"rolling_thunder", turning = &"blind_whip", cyclone = &"chain_cyclone",
 		flurry = &"hornet_swarm", flip = &"thunder_flip", rise = &"rising_dragon_chain",
+		powers = {hold = &"drum_solo", front = &"pinball", down = &"sky_chopper", back = &"delayed_thunder"},
 	},
 	&"sai": {
 		title = "Sai", tip = "Fast thrusts that slip in close.",
@@ -237,6 +238,11 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 		name = "Eye of the Storm", damage = 26, push = 560, reach = 84, rear = 84, step = 0, limb = &"blade_f", up = 260, high = 110, heavy = true, finisher = true, hits_down = true, hurls = true, storm = true, charge = &"eye_charge",
 		limbs = [&"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f", &"blade_f"], small = {damage = 3, push = 8, up = 0, heavy = false, finisher = false, hits_down = false, hurls = false},
 	},
+	# What holding Punch does with the nunchucks.
+	&"drum_solo": {name = "Drum Solo", damage = 36, push = 180, reach = 460, step = 0, limb = &"blade_f", up = 440, high = 110, heavy = true, finisher = true, hits_down = true, special = &"drum", cheer = "ENCORE!", charge = &"drum_charge", small = {damage = 4}},
+	&"pinball": {name = "Pinball", damage = 40, push = 30, reach = 460, step = 0, limb = &"blade_f", up = 760, high = 110, heavy = true, finisher = true, hits_down = true, special = &"pinball", cheer = "JACKPOT!", charge = &"pinball_charge", small = {damage = 5}},
+	&"sky_chopper": {name = "Sky Chopper", damage = 44, push = 30, reach = 460, blast = 80, step = 0, limb = &"blade_f", up = 760, high = 120, heavy = true, finisher = true, hits_down = true, special = &"chopper", cheer = "BOING!", charge = &"chopper_charge", small = {damage = 4}},
+	&"delayed_thunder": {name = "Delayed Thunder", damage = 34, push = 220, reach = 460, step = 0, limb = &"blade_f", up = 450, high = 110, heavy = true, finisher = true, hits_down = true, special = &"delayed", cheer = "TOO SLOW!", charge = &"delayed_charge", small = {damage = 4}},
 	# The wind staff's own strikes.
 	&"gust_sweep": {name = "Gust Sweep", damage = 11, push = 190, reach = 72, step = 90, limb = &"blade_f", rear = 55, high = 80, gust = 0.8},
 	&"leaf_spin": {name = "Falling Leaf", damage = 8, push = 70, reach = 70, step = 70, limb = &"blade_f", limbs = [&"blade_f", &"blade_f"], small = {push = 30}, high = 130, hits_down = true, gust = 0.9},

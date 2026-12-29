@@ -25,6 +25,10 @@ static func begin(from: Captain, move_data: Dictionary) -> void:
 		&"fault": power = MaulFault.new()
 		&"fist": power = MaulFist.new()
 		&"pitch": power = MaulPitch.new()
+		&"drum": power = ChuckDrum.new()
+		&"pinball": power = ChuckPinball.new()
+		&"chopper": power = ChuckChopper.new()
+		&"delayed": power = ChuckDelayed.new()
 	power.captain = from
 	power.data = move_data
 	power.way = from.facing
