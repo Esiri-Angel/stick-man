@@ -33,6 +33,10 @@ static func begin(from: Captain, move_data: Dictionary) -> void:
 		&"wallpin": power = SaiWallPin.new()
 		&"trident": power = SaiTrident.new()
 		&"star": power = SaiStar.new()
+		&"anvil": power = AxeAnvil.new()
+		&"bull": power = AxeBull.new()
+		&"catapult": power = AxeCatapult.new()
+		&"swing": power = AxeSwing.new()
 	power.captain = from
 	power.data = move_data
 	power.way = from.facing
@@ -125,6 +129,27 @@ func tail(points: PackedVector2Array, wide: float) -> void:
 		draw_line(points[i], points[i + 1], Color(shades[2], 0.55 * s), wide * s, true)
 		draw_line(points[i], points[i + 1], Color(shades[1], 0.85 * s), wide * 0.55 * s, true)
 		draw_line(points[i], points[i + 1], Color(1, 1, 1, 0.8 * s), wide * 0.16 * s, true)
+
+
+## The one a power takes hold of: the nearest in reach, broken out of any ice, and he turns to them.
+func grab() -> Node2D:
+	var foe := nearest(float(data.reach))
+	if not foe:
+		return null
+	if foe.is_frozen():
+		foe.shatter()
+	var side := signf(foe.global_position.x - captain.global_position.x)
+	if side:
+		way = side
+		captain.facing = side
+	return foe
+
+
+## The x of the wall on one side, no further off than far.
+func wall_x(side: float, far := 270.0) -> float:
+	var from := captain.global_position - Vector2(0, 40)
+	var hit := captain.get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(from, from + Vector2(side * far, 0), 1))
+	return hit.position.x if hit else from.x + side * far
 
 
 ## Whoever stands nearest within reach, in front only if asked.

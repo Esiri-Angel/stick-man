@@ -97,6 +97,13 @@ Wind staff powers:
 
 Each weapon moves its own way when you tap Punch: the katana stands tall like a samurai, the twin blades stay low like a wolf, the rope dart fights from one leg, the nunchucks are side-on and snappy, the sai box, and the axes swing from a wide berserker stance.
 
+Double axe powers, the same way:
+
+- **Anvil Drop:** just hold Punch. A giant anvil falls out of the sky, flattens the enemy and bounces them high.
+- **Iron Bull:** toward + hold. He charges inside a bull of glowing iron and slams the enemy into the wall.
+- **Catapult:** down + hold. A slab of floor flips up under the enemy and flings them high.
+- **Giant Swing:** away + hold. He hooks them, whirls them round and round, and lets go into the stars.
+
 Sai powers, the same way:
 
 - **Needle Storm:** just hold Punch. A ring of glowing sai closes round the enemy, then they all dart in and toss them high.

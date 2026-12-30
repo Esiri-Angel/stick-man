@@ -126,6 +126,7 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 		dash = &"axe_charge", counter = &"axe_hook", air = &"axe_drop",
 		rush = &"rampage", turning = &"turning_chop", cyclone = &"iron_tornado",
 		flurry = &"timber_storm", flip = &"meteor_flip", rise = &"forge_eruption",
+		powers = {hold = &"anvil_drop", front = &"iron_bull", down = &"catapult", back = &"giant_swing"},
 	},
 	&"sickle": {
 		title = "Chain sickle", tip = "Ball and blade never rest. Drag them in with the chain, then reap.",
@@ -249,6 +250,11 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 	&"wall_pin": {name = "Wall Pin", damage = 34, push = 230, reach = 460, step = 0, limb = &"blade_f", up = 520, high = 110, heavy = true, finisher = true, hits_down = true, special = &"wallpin", cheer = "STUCK!", charge = &"wallpin_charge", small = {damage = 6}},
 	&"trident_rise": {name = "Trident Rise", damage = 40, push = 40, reach = 460, step = 0, limb = &"blade_f", up = 880, high = 120, heavy = true, finisher = true, hits_down = true, special = &"trident", cheer = "SKEWERED!", charge = &"trident_charge", small = {damage = 5}},
 	&"shooting_star": {name = "Shooting Star", damage = 44, push = 200, reach = 460, step = 0, limb = &"blade_f", up = 500, high = 110, heavy = true, finisher = true, hits_down = true, special = &"star", cheer = "MAKE A WISH!", charge = &"star_charge", small = {damage = 6}},
+	# What holding Punch does with the double axes.
+	&"anvil_drop": {name = "Anvil Drop", damage = 48, push = 30, reach = 460, step = 0, limb = &"blade_f", up = 800, high = 120, heavy = true, finisher = true, hits_down = true, special = &"anvil", cheer = "CLANG!", charge = &"anvil_charge", small = {damage = 6}},
+	&"iron_bull": {name = "Iron Bull", damage = 44, push = 230, reach = 460, step = 0, limb = &"blade_f", up = 520, high = 120, heavy = true, finisher = true, hits_down = true, special = &"bull", cheer = "OLE!", charge = &"bull_charge", small = {damage = 8}},
+	&"catapult": {name = "Catapult", damage = 40, push = 40, reach = 460, step = 0, limb = &"blade_f", up = 900, high = 110, heavy = true, finisher = true, hits_down = true, special = &"catapult", cheer = "AIRBORNE!", charge = &"catapult_charge", small = {damage = 5}},
+	&"giant_swing": {name = "Giant Swing", damage = 46, push = 220, reach = 460, step = 0, limb = &"blade_f", up = 500, high = 110, heavy = true, finisher = true, hits_down = true, special = &"swing", cheer = "GOODBYE!", charge = &"swing_charge", small = {damage = 5}},
 	# The wind staff's own strikes.
 	&"gust_sweep": {name = "Gust Sweep", damage = 11, push = 190, reach = 72, step = 90, limb = &"blade_f", rear = 55, high = 80, gust = 0.8},
 	&"leaf_spin": {name = "Falling Leaf", damage = 8, push = 70, reach = 70, step = 70, limb = &"blade_f", limbs = [&"blade_f", &"blade_f"], small = {push = 30}, high = 130, hits_down = true, gust = 0.9},
