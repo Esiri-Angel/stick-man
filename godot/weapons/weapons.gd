@@ -188,6 +188,7 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 			},
 		},
 		air_chain = [&"jungle_chop", &"brush_cutter", &"smoke_turn", &"wildfire_rush", &"firewheel", &"falling_embers"],
+		powers = {hold = &"tiger_pounce", front = &"vine_swing", down = &"phoenix_rise", back = &"fireworks"},
 	},
 }
 
@@ -261,6 +262,11 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 	&"ice_curling": {name = "Ice Curling", damage = 42, push = 230, reach = 460, step = 0, limb = &"blade_f", up = 520, high = 110, heavy = true, finisher = true, hits_down = true, special = &"curling", cheer = "SWEEP!", charge = &"curling_charge", small = {damage = 7}},
 	&"glacier_lift": {name = "Glacier Lift", damage = 40, push = 30, reach = 460, step = 0, limb = &"blade_f", up = 420, high = 120, heavy = true, finisher = true, hits_down = true, special = &"glacier", cheer = "BRAIN FREEZE!", charge = &"glacier_charge", small = {damage = 7}},
 	&"moonshot": {name = "Moonshot", damage = 46, push = 200, reach = 460, step = 0, limb = &"blade_f", up = 500, high = 110, heavy = true, finisher = true, hits_down = true, special = &"moonshot", cheer = "MOONWALK!", charge = &"moonshot_charge", small = {damage = 6}},
+	# What holding Punch does with the twin machetes.
+	&"tiger_pounce": {name = "Tiger Pounce", damage = 42, push = 40, reach = 460, step = 0, limb = &"blade_f", up = 820, high = 120, heavy = true, finisher = true, hits_down = true, special = &"tiger", cheer = "ROAR!", charge = &"tiger_charge", small = {damage = 8}},
+	&"vine_swing": {name = "Vine Swing", damage = 44, push = 230, reach = 460, step = 0, limb = &"blade_f", up = 520, high = 120, heavy = true, finisher = true, hits_down = true, special = &"vine", cheer = "TIMBER!", charge = &"vine_charge", small = {damage = 8}},
+	&"phoenix_rise": {name = "Phoenix Rise", damage = 42, push = 30, reach = 460, step = 0, limb = &"blade_f", up = 560, high = 120, heavy = true, finisher = true, hits_down = true, special = &"phoenix", cheer = "REBORN!", charge = &"phoenix_charge", small = {damage = 6}},
+	&"fireworks": {name = "Fireworks", damage = 46, push = 160, reach = 460, step = 0, limb = &"blade_f", up = 500, high = 110, heavy = true, finisher = true, hits_down = true, special = &"fireworks", cheer = "OOH! AAH!", charge = &"fireworks_charge", small = {damage = 6}},
 	# The wind staff's own strikes.
 	&"gust_sweep": {name = "Gust Sweep", damage = 11, push = 190, reach = 72, step = 90, limb = &"blade_f", rear = 55, high = 80, gust = 0.8},
 	&"leaf_spin": {name = "Falling Leaf", damage = 8, push = 70, reach = 70, step = 70, limb = &"blade_f", limbs = [&"blade_f", &"blade_f"], small = {push = 30}, high = 130, hits_down = true, gust = 0.9},

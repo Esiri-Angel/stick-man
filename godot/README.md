@@ -97,6 +97,13 @@ Wind staff powers:
 
 Each weapon moves its own way when you tap Punch: the katana stands tall like a samurai, the twin blades stay low like a wolf, the rope dart fights from one leg, the nunchucks are side-on and snappy, the sai box, and the axes swing from a wide berserker stance.
 
+Twin machete powers, the same way:
+
+- **Tiger Pounce:** just hold Punch. A tiger made of fire leaps out, claws the enemy and tosses them high.
+- **Vine Swing:** toward + hold. He swings in on a jungle vine and boots them into the wall.
+- **Phoenix Rise:** down + hold. A firebird bursts out of the floor and carries them up on its back.
+- **Fireworks:** away + hold. He lights their fuse; they shoot into the sky and go off in every colour.
+
 Chain sickle powers, the same way:
 
 - **Rag Doll:** just hold Punch. He hooks the enemy and slams them down on one side, then the other, then tosses them up.

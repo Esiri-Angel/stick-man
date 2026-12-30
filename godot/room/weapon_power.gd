@@ -41,6 +41,10 @@ static func begin(from: Captain, move_data: Dictionary) -> void:
 		&"curling": power = SickleCurling.new()
 		&"glacier": power = SickleGlacier.new()
 		&"moonshot": power = SickleMoonshot.new()
+		&"tiger": power = MacheteTiger.new()
+		&"vine": power = MacheteVine.new()
+		&"phoenix": power = MachetePhoenix.new()
+		&"fireworks": power = MacheteFireworks.new()
 	power.captain = from
 	power.data = move_data
 	power.way = from.facing
