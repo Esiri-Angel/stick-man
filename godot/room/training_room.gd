@@ -15,6 +15,9 @@ var _trail: PackedStringArray = []
 var _repeat := 1
 var _trail_time := 0.0
 var _tip_time := 0.0
+var _magic: Dictionary = Magic.LIST[0]
+var _magic_button: Button
+var _magic_picker: MagicPicker
 
 @onready var captain: Captain = $Captain
 @onready var dummy: PracticeDummy = $Dummy
@@ -31,6 +34,7 @@ func _ready() -> void:
 	%WeaponButton.pressed.connect(func() -> void: _open(%Picker))
 	%Picker.picked.connect(_on_weapon_picked)
 	captain.weapon_changed.connect(_on_weapon_changed)
+	_add_magic()
 	# Everything can be tried in the training room, even moves the story teaches later.
 	_set_palm(true)
 	_on_weapon_changed(captain.weapon)
@@ -40,11 +44,38 @@ func _ready() -> void:
 	_set_speed(0)
 
 
+## The magic button sits under the bar, with its own screen like the weapons have.
+func _add_magic() -> void:
+	_magic_button = Button.new()
+	_magic_button.focus_mode = Control.FOCUS_NONE
+	_magic_button.add_theme_font_size_override(&"font_size", 13)
+	_magic_button.position = Vector2(10, 40)
+	%Speed.get_parent().get_parent().add_child(_magic_button)
+	_magic_button.pressed.connect(func() -> void: _open(_magic_picker))
+	_magic_picker = MagicPicker.new()
+	_magic_picker.visible = false
+	_magic_picker.position = Vector2(70, 72)
+	%Speed.get_parent().get_parent().add_child(_magic_picker)
+	_magic_picker.picked.connect(func(magic: Dictionary) -> void:
+		_choose_magic(magic)
+		_open(null))
+	_choose_magic(Magic.LIST[0], false)
+
+
+func _choose_magic(magic: Dictionary, tell := true) -> void:
+	_magic = magic
+	_magic_button.text = "Magic: " + (magic.name as String)
+	_magic_picker.show_held(magic)
+	if tell:
+		%Tip.text = "%s. %s\nPress MAGIC (I on a keyboard) to cast it." % [magic.name, magic.about]
+		_tip_time = 7.0
+
+
 ## Opens one screen and closes the others. Pressing the same button again closes it.
 func _open(screen: Control) -> void:
-	for other: Control in [%Combos, %Picker]:
+	for other: Control in [%Combos, %Picker, _magic_picker]:
 		other.visible = other == screen and not other.visible
-	%TouchControls.set_active(not %Combos.visible and not %Picker.visible)
+	%TouchControls.set_active(not %Combos.visible and not %Picker.visible and not _magic_picker.visible)
 
 
 func _on_weapon_picked(weapon: Dictionary) -> void:
@@ -64,13 +95,17 @@ func _on_weapon_changed(weapon: Dictionary) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"next_magic"):
+		_choose_magic(Magic.LIST[(Magic.LIST.find(_magic) + 1) % Magic.LIST.size()])
 	if event.is_action_pressed(&"next_weapon"):
 		captain.equip(Weapons.LIST[(Weapons.LIST.find(captain.weapon) + 1) % Weapons.LIST.size()])
 
 
 func _physics_process(delta: float) -> void:
 	_tip_time -= delta / Engine.time_scale
-	%Tip.visible = _tip_time > 0.0 and _trail_time <= 0.0 and not %Combos.visible and not %Picker.visible
+	if Input.is_action_just_pressed(&"magic"):
+		captain.cast(_magic.key)
+	%Tip.visible = _tip_time > 0.0 and _trail_time <= 0.0 and not %Combos.visible and not %Picker.visible and not _magic_picker.visible
 	_hit_time -= delta
 	if _hit_time <= 0.0:
 		_hits = 0

@@ -14,6 +14,7 @@ const BUTTONS: Array[Dictionary] = [
 	{action = &"kick", text = "KICK", from_corner = Vector2(48, 92), size = 32.0},
 	{action = &"dodge", text = "DODGE", from_corner = Vector2(186, 40), size = 26.0},
 	{action = &"jump", text = "JUMP", from_corner = Vector2(122, 118), size = 27.0},
+	{action = &"magic", text = "MAGIC", from_corner = Vector2(52, 172), size = 27.0},
 ]
 
 ## Finger numbers can be anything, even below 0, so this says whether the stick is held.

@@ -1641,6 +1641,17 @@ func _tick_air_move(delta: float) -> void:
 				_strike(foe, 15, facing * 85.0, 330.0, true, false)
 
 
+## Casts a magic, if his feet are down and he is free to. Says whether he did.
+func cast(key: StringName) -> bool:
+	if not is_on_floor() or _dodge_time > 0.0 or _charge_move or (move and move_time < figure.marker(move, &"link")):
+		return false
+	if move:
+		_end_move()
+	_combo = &""
+	_start_move(key, false)
+	return true
+
+
 func foes() -> Array[Node]:
 	return get_tree().get_nodes_in_group(&"foes")
 

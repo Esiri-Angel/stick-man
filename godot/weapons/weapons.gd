@@ -21,8 +21,8 @@ const LIST: Array[Dictionary] = [
 	{name = "Rookery Sai", kind = &"sai", grade = "Common", damage = 1.1, reach = 8.0, colour = Color("#d3dceb"), power = &"opening", about = "Punishes enemies who are about to attack. The dummy never does."},
 	{name = "Storm Fans", kind = &"fans", grade = "Rare", damage = 1.14, reach = 9.0, colour = Color("#c3a6f2"), power = &"gale", element = "Air", about = "Big hits call a tornado that lifts enemies off their feet."},
 	{name = "Foundry Axes", kind = &"axes", grade = "Rare", damage = 1.18, reach = 9.0, colour = Color("#c9d2e0"), power = &"quake", element = "Earth", about = "Big hits make stone spikes burst out of the ground."},
-	{name = "Moon Chain Sickle", kind = &"sickle", grade = "Rare", damage = 1.15, reach = 16.0, colour = Color("#9fe3ff"), power = &"frost", element = "Ice", about = "Every touch slows them down until they freeze solid. End the combo to shatter the ice."},
 	{name = "Wildfire Machetes", kind = &"machete", grade = "Epic", damage = 1.24, reach = 9.0, colour = Color("#ff8a3c"), power = &"ember", element = "Fire", about = "Sets enemies on fire. Big hits send flames along the ground."},
+	{name = "Moon Chain Sickle", kind = &"sickle", grade = "Rare", damage = 1.15, reach = 16.0, colour = Color("#9fe3ff"), power = &"frost", element = "Ice", about = "Every touch slows them down until they freeze solid. End the combo to shatter the ice."},
 ]
 
 ## The strikes of each kind. combos() below puts them in order.
@@ -267,6 +267,15 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 	&"vine_swing": {name = "Vine Swing", damage = 44, push = 230, reach = 460, step = 0, limb = &"blade_f", up = 520, high = 120, heavy = true, finisher = true, hits_down = true, special = &"vine", cheer = "TIMBER!", charge = &"vine_charge", small = {damage = 8}},
 	&"phoenix_rise": {name = "Phoenix Rise", damage = 42, push = 30, reach = 460, step = 0, limb = &"blade_f", up = 560, high = 120, heavy = true, finisher = true, hits_down = true, special = &"phoenix", cheer = "REBORN!", charge = &"phoenix_charge", small = {damage = 6}},
 	&"fireworks": {name = "Fireworks", damage = 46, push = 160, reach = 460, step = 0, limb = &"blade_f", up = 500, high = 110, heavy = true, finisher = true, hits_down = true, special = &"fireworks", cheer = "OOH! AAH!", charge = &"fireworks_charge", small = {damage = 6}},
+	# Magic, cast with its own button whatever he holds.
+	&"magic_fire": {name = "Fire Blast", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mfire"},
+	&"magic_time": {name = "Time Stop", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mtime"},
+	&"magic_bless": {name = "Bless", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mbless"},
+	&"magic_clone": {name = "Shadow Clone", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mclone"},
+	&"magic_raise": {name = "Raise the Fallen", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mraise"},
+	&"magic_void": {name = "Black Hole", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mvoid"},
+	&"magic_wind": {name = "Wind Gust", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mwind"},
+	&"magic_lightning": {name = "Lightning Blast", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mbolt"},
 	# The wind staff's own strikes.
 	&"gust_sweep": {name = "Gust Sweep", damage = 11, push = 190, reach = 72, step = 90, limb = &"blade_f", rear = 55, high = 80, gust = 0.8},
 	&"leaf_spin": {name = "Falling Leaf", damage = 8, push = 70, reach = 70, step = 70, limb = &"blade_f", limbs = [&"blade_f", &"blade_f"], small = {push = 30}, high = 130, hits_down = true, gust = 0.9},

@@ -118,6 +118,19 @@ Double axe powers, the same way:
 - **Catapult:** down + hold. A slab of floor flips up under the enemy and flings them high.
 - **Giant Swing:** away + hold. He hooks them, whirls them round and round, and lets go into the stars.
 
+## Magic
+
+The **Magic** button picks one of eight; the **MAGIC** button (I on a keyboard, Q for the next one) casts it.
+
+- **Fire Blast:** a piercing fireball that leaves them burning.
+- **Time Stop:** they stop for five seconds while he carries on; every blow you land hits them at once when time starts.
+- **Bless:** a wave of light; they kneel and pray.
+- **Shadow Clone:** seven shadows fight beside him.
+- **Raise the Fallen:** soldiers climb out of golden circles and fight for him. The training room has no beaten enemies, so seven are called up as stand-ins.
+- **Black Hole:** drags them in, swallows them, then drops them out again.
+- **Wind Gust:** a wall of wind that throws them back.
+- **Lightning Blast:** ten seconds charged; every punch and kick sends out a shock, and fire and wind carry it too.
+
 Sai powers, the same way:
 
 - **Needle Storm:** just hold Punch. A ring of glowing sai closes round the enemy, then they all dart in and toss them high.
