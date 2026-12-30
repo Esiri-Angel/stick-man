@@ -37,6 +37,10 @@ static func begin(from: Captain, move_data: Dictionary) -> void:
 		&"bull": power = AxeBull.new()
 		&"catapult": power = AxeCatapult.new()
 		&"swing": power = AxeSwing.new()
+		&"ragdoll": power = SickleRagdoll.new()
+		&"curling": power = SickleCurling.new()
+		&"glacier": power = SickleGlacier.new()
+		&"moonshot": power = SickleMoonshot.new()
 	power.captain = from
 	power.data = move_data
 	power.way = from.facing

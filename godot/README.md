@@ -97,6 +97,13 @@ Wind staff powers:
 
 Each weapon moves its own way when you tap Punch: the katana stands tall like a samurai, the twin blades stay low like a wolf, the rope dart fights from one leg, the nunchucks are side-on and snappy, the sai box, and the axes swing from a wide berserker stance.
 
+Chain sickle powers, the same way:
+
+- **Rag Doll:** just hold Punch. He hooks the enemy and slams them down on one side, then the other, then tosses them up.
+- **Ice Curling:** toward + hold. He freezes them in a block, boots it across the floor and it smashes on the wall.
+- **Glacier Lift:** down + hold. A pillar of ice grows under the enemy, carries them high and shatters.
+- **Moonshot:** away + hold. A great moon rises, he swings them up into it, and they are gone.
+
 Double axe powers, the same way:
 
 - **Anvil Drop:** just hold Punch. A giant anvil falls out of the sky, flattens the enemy and bounces them high.

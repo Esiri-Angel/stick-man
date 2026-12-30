@@ -159,6 +159,7 @@ const STYLES: Dictionary[StringName, Dictionary] = {
 			},
 		},
 		air_chain = [&"ball_cast", &"ball_reel", &"harvest_rush", &"turning_reaper", &"moon_ring", &"ball_drop"],
+		powers = {hold = &"rag_doll", front = &"ice_curling", down = &"glacier_lift", back = &"moonshot"},
 	},
 	&"machete": {
 		title = "Twin machetes", tip = "Wild double chops that never let up. Everything you hit catches fire.",
@@ -255,6 +256,11 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 	&"iron_bull": {name = "Iron Bull", damage = 44, push = 230, reach = 460, step = 0, limb = &"blade_f", up = 520, high = 120, heavy = true, finisher = true, hits_down = true, special = &"bull", cheer = "OLE!", charge = &"bull_charge", small = {damage = 8}},
 	&"catapult": {name = "Catapult", damage = 40, push = 40, reach = 460, step = 0, limb = &"blade_f", up = 900, high = 110, heavy = true, finisher = true, hits_down = true, special = &"catapult", cheer = "AIRBORNE!", charge = &"catapult_charge", small = {damage = 5}},
 	&"giant_swing": {name = "Giant Swing", damage = 46, push = 220, reach = 460, step = 0, limb = &"blade_f", up = 500, high = 110, heavy = true, finisher = true, hits_down = true, special = &"swing", cheer = "GOODBYE!", charge = &"swing_charge", small = {damage = 5}},
+	# What holding Punch does with the chain sickle.
+	&"rag_doll": {name = "Rag Doll", damage = 36, push = 30, reach = 460, step = 0, limb = &"blade_f", up = 800, high = 120, heavy = true, finisher = true, hits_down = true, special = &"ragdoll", cheer = "WHEEE!", charge = &"ragdoll_charge", small = {damage = 9}},
+	&"ice_curling": {name = "Ice Curling", damage = 42, push = 230, reach = 460, step = 0, limb = &"blade_f", up = 520, high = 110, heavy = true, finisher = true, hits_down = true, special = &"curling", cheer = "SWEEP!", charge = &"curling_charge", small = {damage = 7}},
+	&"glacier_lift": {name = "Glacier Lift", damage = 40, push = 30, reach = 460, step = 0, limb = &"blade_f", up = 420, high = 120, heavy = true, finisher = true, hits_down = true, special = &"glacier", cheer = "BRAIN FREEZE!", charge = &"glacier_charge", small = {damage = 7}},
+	&"moonshot": {name = "Moonshot", damage = 46, push = 200, reach = 460, step = 0, limb = &"blade_f", up = 500, high = 110, heavy = true, finisher = true, hits_down = true, special = &"moonshot", cheer = "MOONWALK!", charge = &"moonshot_charge", small = {damage = 6}},
 	# The wind staff's own strikes.
 	&"gust_sweep": {name = "Gust Sweep", damage = 11, push = 190, reach = 72, step = 90, limb = &"blade_f", rear = 55, high = 80, gust = 0.8},
 	&"leaf_spin": {name = "Falling Leaf", damage = 8, push = 70, reach = 70, step = 70, limb = &"blade_f", limbs = [&"blade_f", &"blade_f"], small = {push = 30}, high = 130, hits_down = true, gust = 0.9},
