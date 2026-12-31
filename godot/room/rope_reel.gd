@@ -1,5 +1,5 @@
 class_name RopeReel
-extends RopePower
+extends WeaponPower
 ## Dragon's Tongue: the dart shoots across the room, bites, and drags them back to be launched.
 
 const FLY := 0.12
@@ -52,7 +52,8 @@ func run() -> void:
 			_launched = true
 			if is_instance_valid(_prey):
 				captain.rope_hit(_prey, data.damage, way * data.push, data.up, true)
-				_prey.to_the_sky(way, data.cheer)
+				_prey.into_the_wall(way, false)
+				Effects.number(_prey.global_position - Vector2(0, 100), data.cheer, shades[0])
 				Effects.quake(captain.global_position + Vector2(way * 40.0, 0))
 				Effects.shake = maxf(Effects.shake, 16.0)
 	else:

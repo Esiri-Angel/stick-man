@@ -77,17 +77,97 @@ Twin blade powers, the same way:
 - **Twin Cyclone:** down + hold. He spins up inside a tower of blades with the enemy and sends them into the sky.
 - **Saw Moons:** away + hold. He throws both blades, which spin out as two moons of steel and fly back to his hands.
 
+The staff and the maul are two different weapons, each with its own way of fighting.
+
+The **wind staff** (Iron Staff) is light and flowing: floating spins that trail curls of wind.
+
+The **magma maul** (Cinder Maul) stands its ground: slow, heavy blows that burst rock and fire out of the floor. Its powers:
+
+- **Volcano Heart:** just hold Punch. A volcano heaves up under the enemy and blasts them high into the air.
+- **Magma Fault:** toward + hold. A crack races along the floor, fire stands up out of it and blasts the enemy into the wall.
+- **Stone Colossus:** down + hold. A giant arm of molten rock climbs out of the floor and uppercuts them high into the air.
+- **Meteor Pitch:** away + hold. He rips up a boulder and bats it across the room.
+
+Wind staff powers:
+
+- **Echo Monks:** just hold Punch. Copies of him made of light leap in from every side, then three strike at once and knock them up.
+- **Comet Vault:** toward + hold. He vaults high over the room and crashes down on the enemy like a burning comet. The only staff power that sends them to space.
+- **Mountain Rising:** down + hold. His slam sends stone pillars bursting out of the floor in both directions, throwing them high.
+- **Temple Bell:** away + hold. A great bell drops over the enemy, he rings it three times, and it bursts, blasting them into the wall.
+
+Each weapon moves its own way when you tap Punch: the katana stands tall like a samurai, the twin blades stay low like a wolf, the rope dart fights from one leg, the nunchucks are side-on and snappy, the sai box, and the axes swing from a wide berserker stance.
+
+Twin machete powers, the same way:
+
+- **Tiger Pounce:** just hold Punch. A tiger made of fire leaps out, claws the enemy and tosses them high.
+- **Vine Swing:** toward + hold. He swings in on a jungle vine and boots them into the wall.
+- **Phoenix Rise:** down + hold. A firebird bursts out of the floor and carries them up on its back.
+- **Fireworks:** away + hold. He lights their fuse; they shoot into the sky and go off in every colour.
+
+Chain sickle powers, the same way:
+
+- **Rag Doll:** just hold Punch. He seals them in ice and slams them down on one side, then the other, leaving bigger ice crowns, until a flower of crystals throws them up.
+- **Ice Curling:** toward + hold. He freezes them in a block, boots it across the floor, a glacier rising behind it, and it bursts into a star of ice on the wall.
+- **Glacier Lift:** down + hold. A whole mountain of ice grows under the enemy, carries them high and bursts.
+- **Moonshot:** away + hold. Night falls, he flings them into a great moon, it breaks, and spears of ice rain down.
+
+Double axe powers, the same way:
+
+- **Anvil Drop:** just hold Punch. A giant anvil falls out of the sky, flattens the enemy and bounces them high.
+- **Iron Bull:** toward + hold. He charges inside a bull of glowing iron and slams the enemy into the wall.
+- **Catapult:** down + hold. A slab of floor flips up under the enemy and flings them high.
+- **Giant Swing:** away + hold. He hooks them, whirls them round and round, and lets go into the stars.
+
+## Magic
+
+The **Magic** button picks one of eight; the **MAGIC** button (I on a keyboard, Q for the next one) casts it.
+
+- **Fire Blast:** tap for a piercing fireball that leaves them burning. Hold for more, and keep holding past the flash for the blue flame, bigger and stronger:
+  - hold: **Great Fireball**, taller than he is, that goes off where it lands;
+  - toward + hold: **Fire Eagle**, an eagle of flame that seizes them and hurls them into the wall;
+  - down + hold: **Eruption**, pillars of fire down the room that throw them up;
+  - away + hold: **Falling Sun**, a little sun that carries them to the stars.
+- **Time Stop:** they stop for five seconds while he carries on; every blow you land hits them at once when time starts.
+- **Bless:** a wave of light; they kneel and pray.
+- **Shadow Clone:** seven shadows fight beside him.
+- **Raise the Fallen:** soldiers climb out of golden circles and fight for him. The training room has no beaten enemies, so seven are called up as stand-ins.
+- **Black Hole:** drags them in, swallows them, then drops them out again.
+- **Wind Gust:** tap for a wall of wind that throws them back. Hold for more, and keep holding past the flash for a tempest, bigger and stronger:
+  - hold: **Razor Wind**, blades of air and then a great one that lifts them;
+  - toward + hold: **Air Drill**, which bores them into the wall;
+  - down + hold: **Sky Geyser**, two blasts straight up;
+  - away + hold: **Heaven's Twister**, which spins them off to the stars.
+- **Lightning Blast:** tap to be charged for ten seconds; every punch and kick sends out a shock, and fire and wind carry it too. Hold for more, and keep holding past the flash for golden thunder, bigger and stronger:
+  - hold: **Storm Cloud**, stinging bolts and then one great one;
+  - toward + hold: **Flash Step**, he cuts through them as lightning and puts them in the wall;
+  - down + hold: **Thunder Cage**, which snaps shut and fires them up;
+  - away + hold: **Sky Spear**, a spear of lightning that drives them into the wall.
+
+Sai powers, the same way:
+
+- **Needle Storm:** just hold Punch. A ring of glowing sai closes round the enemy, then they all dart in and toss them high.
+- **Wall Pin:** toward + hold. A thrown sai carries the enemy to the wall and pins them there; he dashes over and kicks them loose, back toward him.
+- **Trident Rise:** down + hold. He stabs the floor and a giant three-pronged blade bursts up under the enemy.
+- **Shooting Star:** away + hold. One blazing sai hooks the enemy and carries them off to the stars.
+
+Nunchuck powers, the same way:
+
+- **Drum Solo:** just hold Punch. He plays the enemy like a drum kit, notes flying, and ends on a giant cymbal crash that blasts them into the wall.
+- **Pinball:** toward + hold. One whack and the enemy ricochets round the room off bumpers, scoring points, then pops up in front of him for more.
+- **Sky Chopper:** down + hold. He whirls the nunchucks like rotor blades, takes off with the enemy dangling below, and slams them down so they bounce back up.
+- **Delayed Thunder:** away + hold. One lazy tap, he turns his back, a countdown, and every hit lands at once.
+
 Rope dart powers, the same way:
 
-- **Star Orbit:** just hold Punch. The dart circles him faster and wider in a ring of comet light, then launches everyone inside.
-- **Dragon's Tongue:** toward + hold. The dart shoots across the room, ties the enemy and drags them back to be launched.
-- **Serpent Pit:** down + hold. He stabs the dart into the floor and three great serpents burst up under the enemy.
-- **Wrecking Ball:** away + hold. He ties the enemy, swings them over his head, smashes them down on both sides and lets go.
+- **Star Orbit:** just hold Punch. The dart circles him faster and wider in a ring of comet light, then launches everyone inside high into the air.
+- **Dragon's Tongue:** toward + hold. The dart shoots across the room, ties the enemy and drags them back and blasts them into the wall.
+- **Serpent Pit:** down + hold. He stabs the dart into the floor and three great serpents burst up under the enemy and throw them high.
+- **Wrecking Ball:** away + hold. He ties the enemy, swings them over his head, smashes them down on both sides and lets go, into the wall.
 
 Fan powers, the same way:
 
 - **Titan Fan:** just hold Punch. The fan grows gigantic and swats the enemy into the sky.
-- **Runaway Tornado:** toward the enemy. A tornado runs forward, carries them along and spits them into the sky.
+- **Runaway Tornado:** toward the enemy. A tornado runs forward, carries them along and blasts them into the wall.
 - **Tornado Dance:** Down. He rides a tornado up with the enemy inside, hitting them all the way, and slams them back down into the ground.
 - **Great Gale:** away from the enemy. One sweep of wind blows everyone across the room.
 

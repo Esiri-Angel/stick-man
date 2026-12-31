@@ -29,6 +29,16 @@ const RIDE_HEIGHT := 125.0
 const LONG_HOLD := 0.36
 ## Holding the charge this long gives full power.
 const FULL_CHARGE := 0.9
+## Far enough to find an enemy anywhere in the room.
+const ANYWHERE := 900.0
+## How long a direction is remembered after the stick is let go while holding Magic.
+const WAY_MEMORY := 0.22
+## The magics that can be held: what each way of the stick gives, and its two colours.
+var HELD_MAGIC := {
+	&"magic_fire": {&"hold": &"magic_fire_great", &"front": &"magic_fire_eagle", &"down": &"magic_fire_erupt", &"back": &"magic_fire_sun", &"plain": FirePower.ORANGE, &"strong": FirePower.BLUE},
+	&"magic_wind": {&"hold": &"magic_wind_razor", &"front": &"magic_wind_drill", &"down": &"magic_wind_geyser", &"back": &"magic_wind_twister", &"plain": WindPower.BREEZE, &"strong": WindPower.TEMPEST},
+	&"magic_lightning": {&"hold": &"magic_lightning_storm", &"front": &"magic_lightning_flash", &"down": &"magic_lightning_cage", &"back": &"magic_lightning_spear", &"plain": BoltPower.SKY_BLUE, &"strong": BoltPower.GOLD},
+}
 const GOLD := Color("ffd76a")
 ## A teleport strike hides the Captain for this long.
 const GONE := 0.045
@@ -77,6 +87,9 @@ var _held_for: Dictionary[StringName, float] = {&"punch": -1.0, &"kick": -1.0}
 ## Building up a charged punch: the strike it will become, and how long so far.
 var _charge_move: StringName = &""
 var _charge := 0.0
+var _hold_facing := 1.0
+var _way_kept: StringName = &"hold"
+var _way_left := 0.0
 ## Time in the powering-up animation, and how strongly the scene reacts to it.
 var _charge_pose := 0.0
 ## Size of the ball of light in his palm, 0 to 1.
@@ -524,9 +537,11 @@ func _held_special(button: StringName) -> StringName:
 
 
 func _held_way() -> StringName:
-	var foe := _nearest_foe(global_position.x, 420.0)
+	if _away_foe():
+		return &"back"
+	# With no enemy standing, away means behind him as he was when the charge began.
 	var stick := _direction()
-	if foe and absf(stick) > 0.3 and stick * (foe.global_position.x - global_position.x) < 0.0:
+	if _charge_move and absf(stick) > 0.3 and stick * _hold_facing < 0.0 and not _nearest_foe(global_position.x, ANYWHERE):
 		return &"back"
 	if _aim() == "_front":
 		return &"front"
@@ -544,6 +559,8 @@ func _start_charge(key: StringName) -> void:
 	_combo = &""
 	_charge = 0.0
 	_charge_move = key
+	_hold_facing = facing
+	_way_left = 0.0
 	_charge_pose = 0.0
 	_second = false
 	figure.play(Weapons.find(key).get("charge", key), 0.12, true)
@@ -611,6 +628,8 @@ func _special_attack(button: StringName, stick := _direction(), launched := fals
 		# He changes sides with every teleport, so once it has started any direction carries on.
 		var away := absf(stick) > 0.3 if chain else stick * side < -0.3
 		var follows: bool = _bouncing or chain or (not armed() and (launched or not is_on_floor()))
+		# Every weapon can teleport. The roundhouse that ends it is bare hands, or a chain already going.
+		var can_blink: bool = follows or launched or not is_on_floor()
 		var toward := stick * side > 0.3
 		if button == &"kick" and chain:
 			# Letting go of the stick and pushing toward them ends the teleports with the roundhouse.
@@ -622,7 +641,7 @@ func _special_attack(button: StringName, stick := _direction(), launched := fals
 			_combo = &""
 			_start_move(&"send_off", false)
 			return true
-		if away and follows:
+		if away and can_blink:
 			_combo = &""
 			_vanish(foe, button)
 			_kept = signf(stick)
@@ -678,15 +697,55 @@ func _plain_hold() -> StringName:
 	return power if power else _combos[&"punch"].quick[-1]
 
 
+## These magics build while Magic is held. A tap is the plain one; a hold is picked by
+## the stick, and held past the flash it is stronger still.
+func _tick_held_magic(delta: float) -> void:
+	var before := _charge
+	_charge += delta
+	velocity.x *= pow(0.75, delta * 60.0)
+	var way := _held_way()
+	if way == &"back":
+		if _nearest_foe(global_position.x, ANYWHERE):
+			_face_foe()
+		else:
+			facing = _hold_facing
+	elif absf(_direction()) > 0.3:
+		facing = signf(_direction())
+	# Thumbs often leave the stick a moment before the button: the last way still counts.
+	_way_left -= delta
+	if way != &"hold":
+		_way_kept = way
+		_way_left = WAY_MEMORY
+	elif _way_left > 0.0:
+		way = _way_kept
+	if before < FULL_CHARGE and _charge >= FULL_CHARGE:
+		Effects.sound(&"spark")
+		Effects.power_burst(global_position, HELD_MAGIC[_charge_move].strong[1])
+		_might = 1.6
+	if not is_on_floor() or _jump_buffer > 0.0 or _wanted.has(&"punch") or _wanted.has(&"kick"):
+		_stop_charge()
+	elif _charge > 0.1 and not Input.is_action_pressed(&"magic"):
+		var key := _charge_move
+		if _charge >= HOLD_TIME:
+			key = HELD_MAGIC[key][way]
+		var full := _charge >= FULL_CHARGE
+		_stop_charge()
+		_start_move(key, false, true, {strong = full})
+
+
 func _tick_charge(delta: float) -> void:
+	if HELD_MAGIC.has(_charge_move):
+		_tick_held_magic(delta)
+		return
 	var before := _charge
 	_charge += delta
 	velocity.x *= pow(0.75, delta * 60.0)
 	# The direction can come a little late: it still picks the move until the button is let go.
 	var button := _button_of(_charge_move)
 	var plain: StringName = &"golden_goal" if button == &"kick" else _plain_hold()
-	if _charge_move == plain and not _second and _held_special(button) != plain and not (armed() and button == &"kick"):
-		_charge_move = _held_special(button)
+	var wanted := _held_special(button)
+	if not _second and wanted != plain and wanted != _charge_move and not (armed() and button == &"kick"):
+		_charge_move = wanted
 		_charge_pose = 0.0
 		figure.play(Weapons.find(_charge_move).get("charge", _charge_move), 0.12, true)
 	if Weapons.find(_charge_move).has("eyes"):
@@ -695,6 +754,10 @@ func _tick_charge(delta: float) -> void:
 		var foe := _nearest_foe(global_position.x, 420.0)
 		if foe and absf(foe.global_position.x - global_position.x) > 3.0:
 			facing = signf(foe.global_position.x - global_position.x)
+	elif _away_foe():
+		_face_foe()
+	elif _held_way() == &"back":
+		facing = _hold_facing
 	elif absf(_direction()) > 0.3:
 		facing = signf(_direction())
 	var room: float = Weapons.find(_charge_move).get("room", 0.0)
@@ -748,7 +811,11 @@ func _release_charge() -> void:
 		extra.small = {damage = data.small.damage * (1.0 + 1.2 * power)}
 	if data.has("wind"):
 		extra.merge({reach = data.reach + 40.0 * power, rear = data.rear + 40.0 * power})
-	_start_move(key, false, data.has("eyes"), extra)
+	# Pushing away: he keeps facing them instead of turning round with the stick.
+	var away := _held_way() == &"back" or _away_foe() != null
+	if away:
+		_face_foe()
+	_start_move(key, false, away or data.has("eyes"), extra)
 	if not _second and Moves.SECOND.has(key):
 		_retap_until = _hit_times[0] - 0.035
 
@@ -845,13 +912,31 @@ func _airborne_foe(within := 150.0) -> Node2D:
 
 ## "_front" when the stick points at an enemy, "_back" when it points away from one.
 func _aim() -> String:
+	if absf(_direction()) <= 0.3:
+		return ""
+	return "_back" if _away_foe() else "_front"
+
+
+## The enemy the stick is pushing away from, at any distance, or null. Away from them is
+## always the back move: he used to turn round and attack the empty side instead.
+func _away_foe() -> Node2D:
 	var stick := _direction()
 	if absf(stick) <= 0.3:
-		return ""
-	var ahead := _nearest_foe(global_position.x + signf(stick) * 62.0, 60.0)
-	if ahead:
-		return "_front"
-	return "_back" if _nearest_foe(global_position.x, 95.0) else "_front"
+		return null
+	var foe := _nearest_foe(global_position.x, ANYWHERE)
+	if not foe:
+		return null
+	var gap := foe.global_position.x - global_position.x
+	# Right on top of each other, the way he faces decides.
+	var side := signf(gap) if absf(gap) > 24.0 else facing
+	return foe if stick * side < 0.0 else null
+
+
+## Turns him to the enemy, if there is one.
+func _face_foe() -> void:
+	var foe := _nearest_foe(global_position.x, ANYWHERE)
+	if foe and absf(foe.global_position.x - global_position.x) > 24.0:
+		facing = signf(foe.global_position.x - global_position.x)
 
 
 func _next_move(button: StringName, pause: float, from_dodge := false) -> void:
@@ -936,7 +1021,7 @@ func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {
 	elif absf(stick) > 0.3 and not behind:
 		facing = signf(stick)
 	else:
-		var near := _nearest_foe(global_position.x, 145.0)
+		var near := _nearest_foe(global_position.x, ANYWHERE if behind else 145.0)
 		if near and near.global_position.x != global_position.x:
 			facing = signf(near.global_position.x - global_position.x)
 	_mark = _nearest_foe(global_position.x + facing * 50.0, maxf(72.0, _data.reach - 20.0))
@@ -952,7 +1037,7 @@ func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {
 		var target := _nearest_foe(global_position.x + facing * float(data.past) / 2.0, float(data.past) / 2.0)
 		var far := absf(target.global_position.x - global_position.x) + 85.0 if target else 210.0
 		_data.through = minf(far, float(data.past)) / DASH_TIME
-	if data.has("through") or data.has("storm") or data.has("gale") or data.has("twister") or data.has("palm") or data.has("bomb") or data.has("boot") or data.has("wind") or data.has("saws") or data.has("rope"):
+	if data.has("through") or data.has("storm") or data.has("gale") or data.has("twister") or data.has("palm") or data.has("bomb") or data.has("boot") or data.has("wind") or data.has("saws") or data.has("special"):
 		_mark = null
 	if data.get("heavy", false) or from_dodge:
 		_ghost(TEAL, 0.42, 0.18)
@@ -1020,6 +1105,8 @@ func _tick_move(delta: float) -> void:
 		velocity.y = -leap
 	if data.has("ride") and move_time >= hit and move_time < last_hit + 0.05:
 		_ride_up(last_hit)
+	if data.has("vault"):
+		_vault(hit, delta)
 	if data.get("heavy", false) and striking:
 		_ghost_trail(_colour_of(data.limb), 0.32, 0.13)
 	_tick_hits(data, hit_end)
@@ -1086,8 +1173,10 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 		if data.has("cyclone") and number == 0:
 			BladeCyclone.spin(self, _hit_times[-1] - _hit_times[0] + 0.3)
 			Effects.sound(&"heavy")
-		if data.has("rope"):
-			RopePower.begin(self, data)
+		if data.has("special"):
+			WeaponPower.begin(self, data)
+		if data.has("gust") or data.has("magma"):
+			_style_pictures(data, number)
 		if data.has("saws"):
 			SawMoons.throw(self, global_position + Vector2(facing * 26.0, -38), data)
 			Effects.sound(&"heavy")
@@ -1137,7 +1226,7 @@ func _tick_hits(data: Dictionary, hit_end: float) -> void:
 			_kick_pictures(data, number)
 		if data.get("moon", false) and number == _hit_times.size() - 1:
 			Effects.moon(global_position + Vector2(facing * 14.0, -44), facing)
-	if data.has("rope") or data.has("saws") or data.has("palm") or data.has("boot") or data.has("gale") or data.has("twister") or ((data.has("sheathe") or data.has("bolts")) and number == 1) or (data.get("clap", false) and number == _hit_times.size() - 1):
+	if data.has("special") or data.has("saws") or data.has("palm") or data.has("boot") or data.has("gale") or data.has("twister") or ((data.has("sheathe") or data.has("bolts")) and number == 1) or (data.get("clap", false) and number == _hit_times.size() - 1):
 		return
 	if number < _hit_times.size() - 1:
 		data = data.merged(data.small, true)
@@ -1386,6 +1475,43 @@ func _call_wolf(data: Dictionary) -> void:
 	WolfJaws.bite(self, prey)
 
 
+## Wind curls off the staff; rock and fire burst where the maul lands.
+func _style_pictures(data: Dictionary, number: int) -> void:
+	var last := number == _hit_times.size() - 1
+	if data.has("gust"):
+		var size: float = float(data.gust) * (1.0 if last else 0.75)
+		StyleBurst.gust(self, global_position + Vector2(facing * 40.0, -38), size)
+		if last and size > 1.0:
+			StyleBurst.gust(self, global_position + Vector2(-facing * 40.0, -30), size)
+		return
+	var size: float = float(data.magma) * (1.0 if last else 0.7)
+	var ahead := 30.0 + number * 22.0
+	StyleBurst.magma(self, global_position + Vector2(facing * ahead, 0), size)
+	if data.has("rear") and float(data.rear) > 40.0:
+		StyleBurst.magma(self, global_position - Vector2(facing * ahead, 0), size * 0.8)
+	if size >= 1.2:
+		Effects.quake(global_position + Vector2(facing * ahead, 0))
+		Effects.shake = maxf(Effects.shake, 11.0)
+
+
+## Pole vaults in a high arc and comes down on the nearest enemy ahead.
+func _vault(start: float, delta: float) -> void:
+	var s := (move_time - start) / StaffComet.FLIGHT
+	if s < 0.0 or s >= 1.0:
+		if s >= 1.0 and s < 1.6:
+			velocity.x = 0.0
+		return
+	if not _data.has("from"):
+		var prey := _nearest_foe(global_position.x + facing * 240.0, 250.0)
+		var far := clampf((prey.global_position.x - global_position.x) * facing - 14.0, 20.0, 470.0) if prey else 220.0
+		while far > 30.0 and _wall_between(global_position, global_position + Vector2(facing * (far + 24.0), 0)):
+			far -= 12.0
+		_data.from = global_position
+		_data.to = Effects.ground_under(global_position + Vector2(facing * far, -20))
+	var spot: Vector2 = (_data.from as Vector2).lerp(_data.to, s) - Vector2(0, sin(PI * s) * 165.0)
+	velocity = (spot - global_position) / delta
+
+
 ## Up inside the tornado, with everyone he caught flying round him.
 func _ride_up(last_hit: float) -> void:
 	velocity.x = 0.0
@@ -1405,7 +1531,8 @@ func twister_hit(foe: Node2D, data: Dictionary, way: float, last: bool) -> void:
 	var part: Dictionary = data if last else data.merged(data.small, true)
 	_strike(foe, roundi(part.damage), way * float(part.push), part.up, last, true, last, false, way)
 	if last:
-		foe.to_the_sky(way, data.cheer)
+		foe.into_the_wall(way, false)
+		Effects.number(foe.global_position - Vector2(0, 100), data.cheer, Color("b9ffe6"))
 
 
 ## The giant hand reached someone.
@@ -1596,6 +1723,31 @@ func _tick_air_move(delta: float) -> void:
 				_strike(foe, 17, facing * 230.0, 130.0, true, false)
 			else:
 				_strike(foe, 15, facing * 85.0, 330.0, true, false)
+
+
+## A blow from one of his helpers. It lands without stopping the game: with seven of
+## them, a freeze on every punch made the whole room stutter.
+func ally_hit(foe: Node2D, damage: int, colour: Color) -> void:
+	foe.take_hit(damage, 0.0, 0.0, randf() < 0.5, false)
+	Effects.tap(foe.global_position - Vector2(randf_range(-14, 14), randf_range(30, 56)), damage, colour)
+	_landed = _landed + 1 if _clock - _landed_time < 1.6 else 1
+	_landed_time = _clock
+	hit_landed.emit()
+
+
+## Casts a magic, if his feet are down and he is free to. Says whether he did.
+func cast(key: StringName) -> bool:
+	if not is_on_floor() or _dodge_time > 0.0 or _charge_move or (move and move_time < figure.marker(move, &"link")):
+		return false
+	if move:
+		_end_move()
+	_combo = &""
+	if HELD_MAGIC.has(key):
+		# This one can be held: see _tick_held_magic.
+		_start_charge(key)
+	else:
+		_start_move(key, false)
+	return true
 
 
 func foes() -> Array[Node]:
@@ -1804,6 +1956,16 @@ func _draw_charge() -> void:
 			j[key] = xf * j[key]
 	var power := minf(1.0, _charge / FULL_CHARGE)
 	var colour := PowerUp.colour_at(power, _second)
+	if HELD_MAGIC.has(_charge_move):
+		# It grows in his hand, and changes colour when it is full.
+		var held: Dictionary = HELD_MAGIC[_charge_move]
+		var flame: Array[Color] = held.strong if power >= 1.0 else held.plain
+		PowerUp.draw_back(_glow, j, power, flame[1], _clock, 0.6)
+		var size := 6.0 + 12.0 * power
+		for i in 3:
+			PowerUp.light(_glow, j.hand_f + Vector2(sin(_clock * 23.0 + i * 2.0) * 3.0, -i * size * 0.6), Vector2.ONE * size * (1.6 - i * 0.35), Color(flame[2 - i], 0.9))
+		PowerUp.draw_core(_glow, j.hand_f, power, flame[1], _clock)
+		return
 	# For the palm the ball of light is the star, so the flames stay low.
 	PowerUp.draw_back(_glow, j, power, colour, _clock, 0.22 if _charge_move == &"giant_palm" else 1.0)
 	if _charge_move == &"giant_palm":
