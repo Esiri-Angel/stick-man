@@ -183,6 +183,22 @@ Some weapons have an element. The weapon list shows which:
 
 The chain sickle and the machetes have their own longer combos, with six or seven strikes each.
 
+## The look
+Everything about the look lives in `graphics/`. None of it decides how anybody fights.
+
+| I want to change | Open |
+|---|---|
+| Glow, colour grade, shock waves, heat shimmer | `graphics/screen.gdshader`, driven by `graphics/post_fx.gd` |
+| The city, moon and neon signs | `graphics/backdrop.gd` |
+| Reflections, puddles, floor light, cracks | `graphics/ground_fx.gd` |
+| Crates, plants and steam vents | `graphics/scenery.gd` |
+| Health, energy, combo counter, K.O. | `graphics/hud.gd` |
+| Title, victory and defeat | `graphics/title_screen.gd`, `graphics/result_screen.gd` |
+| Buttons and letters | `graphics/ui_theme.gd` |
+| Shading on the fighters | `characters/figure_light.gdshader` |
+
+**Menu** has the stage (Rooftops or the grey room), graphics from Low to Ultra, a slow finish (off to begin with) and the **K.O. trial**: knock the dummy out in 45 seconds. A device that cannot keep up is moved to a lower level by itself, unless you chose one.
+
 ## Change things
 | I want to change | Open |
 |---|---|

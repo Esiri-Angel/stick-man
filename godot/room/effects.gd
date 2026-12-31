@@ -4,6 +4,9 @@ extends Node2D
 
 const TEAL := Color("46e6d1")
 
+## A blow landed, for the graphics to answer. power: 0 light, 1 heavy, 2 finisher or slam.
+signal impact(at: Vector2, power: int, way: float, damage: int, who: Node2D)
+
 ## While this is above zero, everybody freezes. It makes hits feel strong.
 var hitstop := 0.0
 var shake := 0.0
@@ -144,6 +147,7 @@ func hit(attacker: Captain, target: Node2D, damage: int, way: float, heavy: bool
 	hitstop = 0.17 if finisher else (0.1 if heavy else (0.022 if flurry else 0.052))
 	shake = maxf(shake, 13.0 if finisher else (7.5 if heavy else 3.2))
 	focus = point
+	impact.emit(point, 2 if finisher else (1 if heavy else 0), way, damage, target)
 	sound(&"finisher" if finisher else (&"heavy" if heavy else &"hit"))
 	var colour := Color("ffd76a") if finisher else (Color("7ef9e5") if heavy else Color.WHITE)
 	_numbers.append({at = at - Vector2(randf_range(-14, 14) if flurry else 0.0, 74), text = str(damage), colour = colour, life = 1.1 if finisher else 0.8, size = 24 if finisher else (17 if heavy else 13)})
@@ -211,6 +215,7 @@ func slam(at: Vector2) -> void:
 	zoom = maxf(zoom, 0.12)
 	focus = at
 	sound(&"heavy")
+	impact.emit(at, 2, 0.0, 0, null)
 	ring(at - Vector2(0, 3), 90.0, 0.35, TEAL, true)
 	_throw_rocks(at)
 
@@ -233,6 +238,12 @@ func attacker_height() -> float:
 	return found.position.y - _attacker.global_position.y if found else 0.0
 
 
+## Bits of something that broke, in its own colours.
+func debris(at: Vector2, colours: Array, amount: int) -> void:
+	for i in amount:
+		_rocks.append({at = at + Vector2(randf_range(-9, 9), randf_range(-10, 8)), floor = ground_under(at).y - 1.5, speed = Vector2(randf_range(-190, 190), randf_range(-340, -60)), angle = randf() * TAU, spin = randf_range(-16, 16), size = randf_range(2.0, 5.5), life = randf_range(0.8, 1.5), colour = colours[i % colours.size()]})
+
+
 ## Extra damage from a weapon's power.
 func number(at: Vector2, text: String, colour: Color) -> void:
 	_numbers.append({at = at, text = text, colour = colour, life = 0.8, size = 12, wide = 220.0})
@@ -240,6 +251,7 @@ func number(at: Vector2, text: String, colour: Color) -> void:
 
 ## A light touch: a small number and a couple of sparks, with no freeze or shake.
 func tap(at: Vector2, damage: int, colour: Color) -> void:
+	impact.emit(at, 0, 0.0, damage, null)
 	number(at - Vector2(0, 26), str(damage), colour.lightened(0.6))
 	_spark(at, colour.lightened(0.4), 3)
 	if _clock - _tapped > 0.15:
@@ -560,7 +572,7 @@ func _draw() -> void:
 		var s: float = rock.size
 		draw_colored_polygon([Vector2(-s, -s * 0.5), Vector2(s * 0.3, -s), Vector2(s, s * 0.2), Vector2(-s * 0.2, s * 0.8)], Color(rock.get("colour", Color(0.2, 0.21, 0.27)), clampf(rock.life * 3.0, 0.0, 1.0)))
 	draw_set_transform_matrix(Transform2D.IDENTITY)
-	var font := ThemeDB.fallback_font
+	var font := UITheme.heading()
 	for number in _numbers:
 		var colour: Color = number.colour
 		colour.a = minf(1.0, number.life * 2.0)

@@ -18,6 +18,7 @@ var _tip_time := 0.0
 var _magic: Dictionary = Magic.LIST[0]
 var _magic_button: Button
 var _magic_picker: MagicPicker
+var _graphics := Graphics.new()
 
 @onready var captain: Captain = $Captain
 @onready var dummy: PracticeDummy = $Dummy
@@ -42,6 +43,8 @@ func _ready() -> void:
 	captain.move_started.connect(_on_move_started)
 	captain.hit_landed.connect(_on_hit_landed)
 	_set_speed(0)
+	_graphics.room = self
+	add_child(_graphics)
 
 
 ## The magic button sits under the bar, with its own screen like the weapons have.
@@ -73,9 +76,9 @@ func _choose_magic(magic: Dictionary, tell := true) -> void:
 
 ## Opens one screen and closes the others. Pressing the same button again closes it.
 func _open(screen: Control) -> void:
-	for other: Control in [%Combos, %Picker, _magic_picker]:
+	for other: Control in [%Combos, %Picker, _magic_picker, _graphics.menu]:
 		other.visible = other == screen and not other.visible
-	%TouchControls.set_active(not %Combos.visible and not %Picker.visible and not _magic_picker.visible)
+	%TouchControls.set_active(not %Combos.visible and not %Picker.visible and not _magic_picker.visible and not _graphics.menu.visible)
 
 
 func _on_weapon_picked(weapon: Dictionary) -> void:
@@ -105,7 +108,7 @@ func _physics_process(delta: float) -> void:
 	_tip_time -= delta / Engine.time_scale
 	if Input.is_action_just_pressed(&"magic"):
 		captain.cast(_magic.key)
-	%Tip.visible = _tip_time > 0.0 and _trail_time <= 0.0 and not %Combos.visible and not %Picker.visible and not _magic_picker.visible
+	%Tip.visible = _tip_time > 0.0 and _trail_time <= 0.0 and not %Combos.visible and not %Picker.visible and not _magic_picker.visible and not _graphics.menu.visible
 	_hit_time -= delta
 	if _hit_time <= 0.0:
 		_hits = 0
@@ -228,6 +231,7 @@ func _toggle_dummy() -> void:
 func _reset() -> void:
 	get_tree().call_group(&"blasts", &"queue_free")
 	Effects.clear()
+	_graphics.reset()
 	captain.position = _captain_start
 	captain.velocity = Vector2.ZERO
 	dummy.position = _dummy_start
@@ -242,6 +246,9 @@ func _exit_tree() -> void:
 
 
 func _draw() -> void:
+	if GFX.rooftops:
+		_draw_rooftop()
+		return
 	draw_rect(Rect2(-2000, 0, 5600, 2000), Color("3a3e4a"))
 	# Walls to slide on, jump from and kick off.
 	for side: float in [-1.0, 1.0]:
@@ -253,3 +260,31 @@ func _draw() -> void:
 	draw_rect(Rect2(LEFT, 0, RIGHT - LEFT, 1.5), Color("5b6070"))
 	for x in range(400, int(RIGHT), 100):
 		draw_rect(Rect2(x - 0.5, 0, 1, 12 if x % 500 == 0 else 6), Color("5b6070"))
+
+
+## The wet rooftop under the fight, with a brick tower at each end to jump from.
+func _draw_rooftop() -> void:
+	var deep := Color("13172b")
+	draw_rect(Rect2(LEFT - 1200.0, 0, RIGHT - LEFT + 2400.0, 2000), deep)
+	draw_rect(Rect2(LEFT, 0, RIGHT - LEFT, 2.0), Color("8fa8e8"))
+	draw_rect(Rect2(LEFT, 2, RIGHT - LEFT, 3.0), Color("2b3358"))
+	for i in 3:
+		var y := 14.0 + i * i * 9.0 + i * 8.0
+		draw_rect(Rect2(LEFT, y, RIGHT - LEFT, 1), Color(0.35, 0.42, 0.7, 0.22))
+		for x in range(int(LEFT) + 30 + i * 37, int(RIGHT), 110 + i * 26):
+			draw_rect(Rect2(x, y, 1, 10 + i * 8), Color(0.35, 0.42, 0.7, 0.18))
+	for side: float in [-1.0, 1.0]:
+		var edge := LEFT if side < 0.0 else RIGHT
+		var from := edge - 1200.0 if side < 0.0 else edge
+		draw_rect(Rect2(from, WALL_TOP, 1200, -WALL_TOP), Color("181c33"))
+		for y in range(int(WALL_TOP), 0, 14):
+			draw_rect(Rect2(edge - (150.0 if side < 0.0 else 0.0), y, 150, 1), Color(0.02, 0.02, 0.06, 0.55))
+			for x in range(0, 150, 30):
+				var at := edge + side * (x + (15 if int(y / 14.0) % 2 else 0))
+				draw_rect(Rect2(at, y, 1, 14), Color(0.02, 0.02, 0.06, 0.45))
+		for y in range(int(WALL_TOP) + 40, -60, 76):
+			var window := Rect2(edge + side * 46.0 - (26.0 if side < 0.0 else 0.0), y, 26, 34)
+			draw_rect(window, Color("ffcf87") if (y / 76) % 3 == 0 else Color("253058"))
+			draw_rect(window, Color("0a0c18"), false, 2.0)
+			draw_rect(Rect2(window.position.x + 12, window.position.y, 2, 34), Color("0a0c18"))
+		draw_rect(Rect2(edge - (3.0 if side < 0.0 else 0.0), WALL_TOP, 3, -WALL_TOP), Color("7f98d8"))

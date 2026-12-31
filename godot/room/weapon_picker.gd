@@ -11,7 +11,10 @@ var _buttons: Array[Button] = []
 
 func _ready() -> void:
 	var back := StyleBoxFlat.new()
-	back.bg_color = Color(0.09, 0.09, 0.13, 0.96)
+	back.bg_color = Color(0.04, 0.055, 0.13, 0.95)
+	back.border_color = Color(0.27, 0.9, 0.82, 0.6)
+	back.set_border_width_all(1)
+	back.border_width_top = 3
 	back.set_corner_radius_all(8)
 	back.set_content_margin_all(8)
 	add_theme_stylebox_override(&"panel", back)
@@ -37,7 +40,7 @@ func _make_button(weapon: Dictionary) -> Button:
 	button.toggle_mode = true
 	button.focus_mode = Control.FOCUS_NONE
 	button.tooltip_text = weapon.about
-	for state: Array in [[&"normal", Color("2a2c39"), 0], [&"hover", Color("363949"), 0], [&"pressed", Color("3b3a56"), 2], [&"hover_pressed", Color("3b3a56"), 2]]:
+	for state: Array in [[&"normal", Color("131a33"), 0], [&"hover", Color("1d274a"), 0], [&"pressed", Color("22406a"), 2], [&"hover_pressed", Color("22406a"), 2]]:
 		var box := StyleBoxFlat.new()
 		box.bg_color = state[1]
 		box.border_color = weapon.colour

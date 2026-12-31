@@ -23,8 +23,8 @@ static func colour_at(power: float, second := false) -> Color:
 	return between.lerp(SECOND_FULL if second else FULL, smoothstep(0.7, 0.9, t))
 
 
-## A soft round light.
-static func light(on: CanvasItem, at: Vector2, size: Vector2, colour: Color) -> void:
+## The round fade every light is made of.
+static func soft() -> Texture2D:
 	if not _soft:
 		var fade := Gradient.new()
 		fade.offsets = PackedFloat32Array([0.0, 0.35, 0.7, 1.0])
@@ -36,7 +36,12 @@ static func light(on: CanvasItem, at: Vector2, size: Vector2, colour: Color) -> 
 		_soft.fill_to = Vector2(1.0, 0.5)
 		_soft.width = 64
 		_soft.height = 64
-	on.draw_texture_rect(_soft, Rect2(at - size, size * 2.0), false, colour)
+	return _soft
+
+
+## A soft round light.
+static func light(on: CanvasItem, at: Vector2, size: Vector2, colour: Color) -> void:
+	on.draw_texture_rect(soft(), Rect2(at - size, size * 2.0), false, colour)
 
 
 static func draw_back(on: CanvasItem, j: Dictionary[StringName, Vector2], power: float, colour: Color, clock: float, strength := 1.0) -> void:

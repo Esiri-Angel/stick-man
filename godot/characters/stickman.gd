@@ -92,6 +92,8 @@ var wind := 0.0
 var updraft := 0.0
 ## Paint the whole figure in one colour (alpha 0 means normal colours).
 var flash := Color(0, 0, 0, 0)
+## Light falling on the figure's edge. Its alpha is how strongly it takes over the rim.
+var lit := Color(0, 0, 0, 0)
 ## Name and time of the animation that is showing.
 var current: StringName = &""
 var time := 0.0
@@ -310,7 +312,8 @@ func figure_transform(turned := turn) -> Transform2D:
 func _draw() -> void:
 	if _bones.is_empty():
 		return
-	paint(self, solve(read_pose()), figure_transform(), flash)
+	var edge := outline if lit.a <= 0.0 else Color(lit, maxf(outline.a, lit.a)) if outline.a <= 0.0 else outline.lerp(Color(lit, 1.0), lit.a)
+	paint(self, solve(read_pose()), figure_transform(), flash, edge)
 
 
 ## Draw the figure on any canvas. `one_colour` paints a silhouette when it is not see-through.
