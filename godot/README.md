@@ -141,7 +141,7 @@ The **Magic** button picks one of eight; the **MAGIC** button (I on a keyboard, 
   - hold: **Storm Cloud**, stinging bolts and then one great one;
   - toward + hold: **Flash Step**, he cuts through them as lightning and puts them in the wall;
   - down + hold: **Thunder Cage**, which snaps shut and fires them up;
-  - away + hold: **Sky Spear**, a spear of lightning that carries them to the stars.
+  - away + hold: **Sky Spear**, a spear of lightning that drives them into the wall.
 
 Sai powers, the same way:
 

@@ -1,7 +1,7 @@
 class_name BoltSpear
 extends BoltPower
 ## Away and hold: the sky hands him a spear of pure lightning. He hurls it, and it
-## carries whoever it strikes off to the stars.
+## carries whoever it strikes across the room into the wall.
 
 const FORM := 0.5
 const SPEED := 900.0
@@ -48,7 +48,8 @@ func run() -> void:
 		for foe: Node2D in captain.foes():
 			if (foe.global_position - Vector2(0, 34)).distance_to(_at) < (90.0 if gold else 60.0):
 				shock(foe, 140 if gold else 85, way * 200.0, 500.0, true)
-				foe.to_the_sky(way, "THUNDERSTRUCK!" if gold else "SKEWERED!")
+				foe.into_the_wall(way, false)
+				Effects.number(foe.global_position - Vector2(0, 100), "THUNDERSTRUCK!" if gold else "SKEWERED!", spark[1])
 		Effects.ring(_at, 220.0 if gold else 150.0, 0.45, spark[1])
 		Effects.shake = maxf(Effects.shake, 24.0 if gold else 17.0)
 		Effects.sound(&"crack")
