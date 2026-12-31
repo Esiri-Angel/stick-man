@@ -56,6 +56,10 @@ static func begin(from: Captain, move_data: Dictionary) -> void:
 		&"mvoid": power = MagicVoid.new()
 		&"mwind": power = MagicWind.new()
 		&"mbolt": power = MagicBolt.new()
+		&"wrazor": power = WindRazor.new()
+		&"wdrill": power = WindDrill.new()
+		&"wgeyser": power = WindGeyser.new()
+		&"wtwister": power = WindTwister.new()
 	power.captain = from
 	power.data = move_data
 	power.way = from.facing

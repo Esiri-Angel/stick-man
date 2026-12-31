@@ -29,6 +29,11 @@ const RIDE_HEIGHT := 125.0
 const LONG_HOLD := 0.36
 ## Holding the charge this long gives full power.
 const FULL_CHARGE := 0.9
+## The magics that can be held: what each way of the stick gives, and its two colours.
+var HELD_MAGIC := {
+	&"magic_fire": {&"hold": &"magic_fire_great", &"front": &"magic_fire_eagle", &"down": &"magic_fire_erupt", &"back": &"magic_fire_sun", &"plain": FirePower.ORANGE, &"strong": FirePower.BLUE},
+	&"magic_wind": {&"hold": &"magic_wind_razor", &"front": &"magic_wind_drill", &"down": &"magic_wind_geyser", &"back": &"magic_wind_twister", &"plain": WindPower.BREEZE, &"strong": WindPower.TEMPEST},
+}
 const GOLD := Color("ffd76a")
 ## A teleport strike hides the Captain for this long.
 const GONE := 0.045
@@ -680,9 +685,9 @@ func _plain_hold() -> StringName:
 	return power if power else _combos[&"punch"].quick[-1]
 
 
-## Fire builds while Magic is held. A tap is the fireball; a hold is picked by the
-## stick, and held past the flash it burns blue.
-func _tick_fire(delta: float) -> void:
+## These magics build while Magic is held. A tap is the plain one; a hold is picked by
+## the stick, and held past the flash it is stronger still.
+func _tick_held_magic(delta: float) -> void:
 	var before := _charge
 	_charge += delta
 	velocity.x *= pow(0.75, delta * 60.0)
@@ -695,22 +700,22 @@ func _tick_fire(delta: float) -> void:
 		facing = signf(_direction())
 	if before < FULL_CHARGE and _charge >= FULL_CHARGE:
 		Effects.sound(&"spark")
-		Effects.power_burst(global_position, FirePower.BLUE[1])
+		Effects.power_burst(global_position, HELD_MAGIC[_charge_move].strong[1])
 		_might = 1.6
 	if not is_on_floor() or _jump_buffer > 0.0 or _wanted.has(&"punch") or _wanted.has(&"kick"):
 		_stop_charge()
 	elif _charge > 0.1 and not Input.is_action_pressed(&"magic"):
-		var key: StringName = &"magic_fire"
+		var key := _charge_move
 		if _charge >= HOLD_TIME:
-			key = {&"hold": &"magic_fire_great", &"front": &"magic_fire_eagle", &"down": &"magic_fire_erupt", &"back": &"magic_fire_sun"}[way]
-		var blue := _charge >= FULL_CHARGE
+			key = HELD_MAGIC[key][way]
+		var full := _charge >= FULL_CHARGE
 		_stop_charge()
-		_start_move(key, false, true, {blue = blue})
+		_start_move(key, false, true, {strong = full})
 
 
 func _tick_charge(delta: float) -> void:
-	if _charge_move == &"magic_fire":
-		_tick_fire(delta)
+	if HELD_MAGIC.has(_charge_move):
+		_tick_held_magic(delta)
 		return
 	var before := _charge
 	_charge += delta
@@ -1689,8 +1694,8 @@ func cast(key: StringName) -> bool:
 	if move:
 		_end_move()
 	_combo = &""
-	if key == &"magic_fire":
-		# Fire can be held: see _tick_fire.
+	if HELD_MAGIC.has(key):
+		# This one can be held: see _tick_held_magic.
 		_start_charge(key)
 	else:
 		_start_move(key, false)
@@ -1903,9 +1908,10 @@ func _draw_charge() -> void:
 			j[key] = xf * j[key]
 	var power := minf(1.0, _charge / FULL_CHARGE)
 	var colour := PowerUp.colour_at(power, _second)
-	if _charge_move == &"magic_fire":
-		# The flame in his hand: orange, growing, and then blue.
-		var flame := FirePower.BLUE if power >= 1.0 else FirePower.ORANGE
+	if HELD_MAGIC.has(_charge_move):
+		# It grows in his hand, and changes colour when it is full.
+		var held: Dictionary = HELD_MAGIC[_charge_move]
+		var flame: Array[Color] = held.strong if power >= 1.0 else held.plain
 		PowerUp.draw_back(_glow, j, power, flame[1], _clock, 0.6)
 		var size := 6.0 + 12.0 * power
 		for i in 3:

@@ -9,7 +9,7 @@ const LIST: Array[Dictionary] = [
 	{key = &"magic_clone", name = "Shadow Clone", colour = Color("9d7bff"), about = "Seven shadows of himself fight beside him."},
 	{key = &"magic_raise", name = "Raise the Fallen", colour = Color("ffcf6b"), about = "Fallen soldiers stand up again and fight for him."},
 	{key = &"magic_void", name = "Black Hole", colour = Color("b072ff"), about = "A hole in the air that drags them in and swallows them."},
-	{key = &"magic_wind", name = "Wind Gust", colour = Color("b9ffe6"), about = "A blast of wind that throws them back."},
+	{key = &"magic_wind", name = "Wind Gust", colour = Color("b9ffe6"), about = "Tap for a gust. Hold for razor wind; with toward, down or away for three more. Hold past the flash for a tempest."},
 	{key = &"magic_lightning", name = "Lightning Blast", colour = Color("91eaff"), about = "Ten seconds charged: every punch and kick sends out a shock."},
 ]
 

@@ -10,7 +10,7 @@ var flame: Array[Color] = ORANGE
 
 
 func start() -> void:
-	blue = data.get("blue", false)
+	blue = data.get("strong", false)
 	flame = BLUE if blue else ORANGE
 	if blue:
 		Effects.number(captain.global_position - Vector2(0, 112), "BLUE FLAME!", BLUE[1].lightened(0.3))

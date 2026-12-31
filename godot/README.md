@@ -132,7 +132,11 @@ The **Magic** button picks one of eight; the **MAGIC** button (I on a keyboard, 
 - **Shadow Clone:** seven shadows fight beside him.
 - **Raise the Fallen:** soldiers climb out of golden circles and fight for him. The training room has no beaten enemies, so seven are called up as stand-ins.
 - **Black Hole:** drags them in, swallows them, then drops them out again.
-- **Wind Gust:** a wall of wind that throws them back.
+- **Wind Gust:** tap for a wall of wind that throws them back. Hold for more, and keep holding past the flash for a tempest, bigger and stronger:
+  - hold: **Razor Wind**, blades of air and then a great one that lifts them;
+  - toward + hold: **Air Drill**, which bores them into the wall;
+  - down + hold: **Sky Geyser**, two blasts straight up;
+  - away + hold: **Heaven's Twister**, which spins them off to the stars.
 - **Lightning Blast:** ten seconds charged; every punch and kick sends out a shock, and fire and wind carry it too.
 
 Sai powers, the same way:

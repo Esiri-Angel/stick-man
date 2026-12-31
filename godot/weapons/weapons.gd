@@ -278,7 +278,11 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 	&"magic_clone": {name = "Shadow Clone", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mclone"},
 	&"magic_raise": {name = "Raise the Fallen", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mraise"},
 	&"magic_void": {name = "Black Hole", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mvoid"},
-	&"magic_wind": {name = "Wind Gust", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mwind"},
+	&"magic_wind": {name = "Wind Gust", button = &"magic", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mwind"},
+	&"magic_wind_razor": {name = "Razor Wind", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"wrazor"},
+	&"magic_wind_drill": {name = "Air Drill", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"wdrill"},
+	&"magic_wind_geyser": {name = "Sky Geyser", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"wgeyser"},
+	&"magic_wind_twister": {name = "Heaven's Twister", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"wtwister"},
 	&"magic_lightning": {name = "Lightning Blast", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mbolt"},
 	# The wind staff's own strikes.
 	&"gust_sweep": {name = "Gust Sweep", damage = 11, push = 190, reach = 72, step = 90, limb = &"blade_f", rear = 55, high = 80, gust = 0.8},
