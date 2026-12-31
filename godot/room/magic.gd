@@ -3,7 +3,7 @@ class_name Magic
 ## Each is cast with its own pose, and plays out as a WeaponPower of its own.
 
 const LIST: Array[Dictionary] = [
-	{key = &"magic_fire", name = "Fire Blast", colour = Color("ff8a3c"), about = "A piercing fireball that leaves them burning."},
+	{key = &"magic_fire", name = "Fire Blast", colour = Color("ff8a3c"), about = "Tap for a fireball. Hold for a great one; with toward, down or away for three more. Hold past the flash and it burns blue."},
 	{key = &"magic_time", name = "Time Stop", colour = Color("cfe0ff"), about = "The enemy stops for five seconds. Hit them while they cannot move."},
 	{key = &"magic_bless", name = "Bless", colour = Color("ffe7a3"), about = "A wave of light. Those it reaches kneel and pray."},
 	{key = &"magic_clone", name = "Shadow Clone", colour = Color("9d7bff"), about = "Seven shadows of himself fight beside him."},

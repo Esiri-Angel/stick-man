@@ -56,7 +56,7 @@ func run() -> void:
 			if not ally.struck and float(ally.time) >= figure.marker(ally.anim, &"hit"):
 				ally.struck = true
 				if prey and absf(prey.global_position.x - at.x) < 90.0 and at.y - prey.global_position.y < 120.0:
-					captain.rope_hit(prey, 10 if _raised else 9, 0.0, 0.0, false)
+					captain.ally_hit(prey, 10 if _raised else 9, _colour)
 			if float(ally.time) >= figure.length_of(ally.anim):
 				ally.anim = &"walk"
 				ally.time = 0.0
@@ -111,9 +111,24 @@ func paint() -> void:
 				for j in 5:
 					draw_circle(at + Vector2((j - 2) * 11.0, -18.0 - 40.0 * (1.0 - k) - (j % 2) * 16.0), 11.0 * k, Color(0.16, 0.08, 0.31, k), true, -1.0, true)
 		var body := Color("3a2470") if not _raised else Color("8a6a2c")
-		figure.paint(self, Stickman.solve(pose), xf, Color(body, 0.9 * fade), Color(_colour, fade))
-		draw_set_transform_matrix(get_global_transform().affine_inverse())
+		_shadow(Stickman.solve(pose), xf, Color(body, 0.95 * fade), Color(_colour, fade))
 		# Burning eyes.
 		var head := at + Vector2(float(ally.face) * 5.0, -55.0)
 		if anim != &"get_up":
 			draw_circle(head, 2.6, Color(_colour.lightened(0.5), fade), true, -1.0, true)
+
+
+## A plain shadow of him: a few thick lines. Seven full figures were too much for a phone.
+func _shadow(j: Dictionary[StringName, Vector2], xf: Transform2D, body: Color, rim: Color) -> void:
+	var back := [xf * j.hip, xf * j.knee_b, xf * j.ankle_b]
+	var front := [xf * j.hip, xf * j.knee_f, xf * j.ankle_f]
+	var arm_b := [xf * j.shoulder, xf * j.elbow_b, xf * j.hand_b]
+	var arm_f := [xf * j.shoulder, xf * j.elbow_f, xf * j.hand_f]
+	var torso := [xf * j.hip, xf * j.mid, xf * j.neck]
+	var head: Vector2 = xf * j.head
+	for layer: Array in [[rim, 2.4], [body, 0.0]]:
+		var colour: Color = layer[0]
+		var more: float = layer[1]
+		for part: Array in [[back, 5.5], [arm_b, 4.5], [torso, 10.0], [front, 5.5], [arm_f, 4.5]]:
+			draw_polyline(PackedVector2Array(part[0]), colour, float(part[1]) + more)
+		draw_circle(head, 7.0 + more / 2.0, colour)

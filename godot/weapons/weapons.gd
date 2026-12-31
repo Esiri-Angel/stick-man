@@ -268,7 +268,11 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 	&"phoenix_rise": {name = "Phoenix Rise", damage = 42, push = 30, reach = 460, step = 0, limb = &"blade_f", up = 560, high = 120, heavy = true, finisher = true, hits_down = true, special = &"phoenix", cheer = "REBORN!", charge = &"phoenix_charge", small = {damage = 6}},
 	&"fireworks": {name = "Fireworks", damage = 46, push = 160, reach = 460, step = 0, limb = &"blade_f", up = 500, high = 110, heavy = true, finisher = true, hits_down = true, special = &"fireworks", cheer = "OOH! AAH!", charge = &"fireworks_charge", small = {damage = 6}},
 	# Magic, cast with its own button whatever he holds.
-	&"magic_fire": {name = "Fire Blast", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mfire"},
+	&"magic_fire": {name = "Fire Blast", button = &"magic", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mfire"},
+	&"magic_fire_great": {name = "Great Fireball", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"fgreat"},
+	&"magic_fire_eagle": {name = "Fire Eagle", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"feagle"},
+	&"magic_fire_erupt": {name = "Eruption", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"ferupt"},
+	&"magic_fire_sun": {name = "Falling Sun", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"fsun"},
 	&"magic_time": {name = "Time Stop", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mtime"},
 	&"magic_bless": {name = "Bless", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mbless"},
 	&"magic_clone": {name = "Shadow Clone", damage = 1, push = 0, reach = 60, step = 0, limb = &"hand_f", high = 120, special = &"mclone"},

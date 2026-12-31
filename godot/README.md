@@ -122,7 +122,11 @@ Double axe powers, the same way:
 
 The **Magic** button picks one of eight; the **MAGIC** button (I on a keyboard, Q for the next one) casts it.
 
-- **Fire Blast:** a piercing fireball that leaves them burning.
+- **Fire Blast:** tap for a piercing fireball that leaves them burning. Hold for more, and keep holding past the flash for the blue flame, bigger and stronger:
+  - hold: **Great Fireball**, taller than he is, that goes off where it lands;
+  - toward + hold: **Fire Eagle**, an eagle of flame that seizes them and hurls them into the wall;
+  - down + hold: **Eruption**, pillars of fire down the room that throw them up;
+  - away + hold: **Falling Sun**, a little sun that carries them to the stars.
 - **Time Stop:** they stop for five seconds while he carries on; every blow you land hits them at once when time starts.
 - **Bless:** a wave of light; they kneel and pray.
 - **Shadow Clone:** seven shadows fight beside him.

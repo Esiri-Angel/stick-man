@@ -680,7 +680,38 @@ func _plain_hold() -> StringName:
 	return power if power else _combos[&"punch"].quick[-1]
 
 
+## Fire builds while Magic is held. A tap is the fireball; a hold is picked by the
+## stick, and held past the flash it burns blue.
+func _tick_fire(delta: float) -> void:
+	var before := _charge
+	_charge += delta
+	velocity.x *= pow(0.75, delta * 60.0)
+	var way := _held_way()
+	var foe := _nearest_foe(global_position.x, 420.0)
+	if way == &"back" and foe:
+		if absf(foe.global_position.x - global_position.x) > 3.0:
+			facing = signf(foe.global_position.x - global_position.x)
+	elif absf(_direction()) > 0.3:
+		facing = signf(_direction())
+	if before < FULL_CHARGE and _charge >= FULL_CHARGE:
+		Effects.sound(&"spark")
+		Effects.power_burst(global_position, FirePower.BLUE[1])
+		_might = 1.6
+	if not is_on_floor() or _jump_buffer > 0.0 or _wanted.has(&"punch") or _wanted.has(&"kick"):
+		_stop_charge()
+	elif _charge > 0.1 and not Input.is_action_pressed(&"magic"):
+		var key: StringName = &"magic_fire"
+		if _charge >= HOLD_TIME:
+			key = {&"hold": &"magic_fire_great", &"front": &"magic_fire_eagle", &"down": &"magic_fire_erupt", &"back": &"magic_fire_sun"}[way]
+		var blue := _charge >= FULL_CHARGE
+		_stop_charge()
+		_start_move(key, false, true, {blue = blue})
+
+
 func _tick_charge(delta: float) -> void:
+	if _charge_move == &"magic_fire":
+		_tick_fire(delta)
+		return
 	var before := _charge
 	_charge += delta
 	velocity.x *= pow(0.75, delta * 60.0)
@@ -1641,6 +1672,16 @@ func _tick_air_move(delta: float) -> void:
 				_strike(foe, 15, facing * 85.0, 330.0, true, false)
 
 
+## A blow from one of his helpers. It lands without stopping the game: with seven of
+## them, a freeze on every punch made the whole room stutter.
+func ally_hit(foe: Node2D, damage: int, colour: Color) -> void:
+	foe.take_hit(damage, 0.0, 0.0, randf() < 0.5, false)
+	Effects.tap(foe.global_position - Vector2(randf_range(-14, 14), randf_range(30, 56)), damage, colour)
+	_landed = _landed + 1 if _clock - _landed_time < 1.6 else 1
+	_landed_time = _clock
+	hit_landed.emit()
+
+
 ## Casts a magic, if his feet are down and he is free to. Says whether he did.
 func cast(key: StringName) -> bool:
 	if not is_on_floor() or _dodge_time > 0.0 or _charge_move or (move and move_time < figure.marker(move, &"link")):
@@ -1648,7 +1689,11 @@ func cast(key: StringName) -> bool:
 	if move:
 		_end_move()
 	_combo = &""
-	_start_move(key, false)
+	if key == &"magic_fire":
+		# Fire can be held: see _tick_fire.
+		_start_charge(key)
+	else:
+		_start_move(key, false)
 	return true
 
 
@@ -1858,6 +1903,15 @@ func _draw_charge() -> void:
 			j[key] = xf * j[key]
 	var power := minf(1.0, _charge / FULL_CHARGE)
 	var colour := PowerUp.colour_at(power, _second)
+	if _charge_move == &"magic_fire":
+		# The flame in his hand: orange, growing, and then blue.
+		var flame := FirePower.BLUE if power >= 1.0 else FirePower.ORANGE
+		PowerUp.draw_back(_glow, j, power, flame[1], _clock, 0.6)
+		var size := 6.0 + 12.0 * power
+		for i in 3:
+			PowerUp.light(_glow, j.hand_f + Vector2(sin(_clock * 23.0 + i * 2.0) * 3.0, -i * size * 0.6), Vector2.ONE * size * (1.6 - i * 0.35), Color(flame[2 - i], 0.9))
+		PowerUp.draw_core(_glow, j.hand_f, power, flame[1], _clock)
+		return
 	# For the palm the ball of light is the star, so the flames stay low.
 	PowerUp.draw_back(_glow, j, power, colour, _clock, 0.22 if _charge_move == &"giant_palm" else 1.0)
 	if _charge_move == &"giant_palm":

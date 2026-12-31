@@ -24,6 +24,7 @@ var _tornados: Array[Dictionary] = []
 var _blossoms: Array[Dictionary] = []
 var _moons: Array[Dictionary] = []
 var _daisies: Array[Dictionary] = []
+var _tapped := 0.0
 var _clock := 0.0
 var _impact := 0.0
 var _glow: Node2D
@@ -235,6 +236,15 @@ func attacker_height() -> float:
 ## Extra damage from a weapon's power.
 func number(at: Vector2, text: String, colour: Color) -> void:
 	_numbers.append({at = at, text = text, colour = colour, life = 0.8, size = 12, wide = 220.0})
+
+
+## A light touch: a small number and a couple of sparks, with no freeze or shake.
+func tap(at: Vector2, damage: int, colour: Color) -> void:
+	number(at - Vector2(0, 26), str(damage), colour.lightened(0.6))
+	_spark(at, colour.lightened(0.4), 3)
+	if _clock - _tapped > 0.15:
+		_tapped = _clock
+		sound(&"hit")
 
 
 ## A bolt of lightning with forks.
