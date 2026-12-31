@@ -170,7 +170,7 @@ func _draw() -> void:
 	arrow = middle + Vector2(0, 42)
 	bright.a = 0.9 if _stick.y > DOWN_AT else 0.25
 	draw_polyline([arrow + Vector2(-7, -5), arrow, arrow + Vector2(7, -5)], bright, 2.0, true)
-	var font := ThemeDB.fallback_font
+	var font := UITheme.heading()
 	for button in BUTTONS:
 		var at := _place(button)
 		_circle(at, button.size, button.action in _fingers.values())
@@ -178,5 +178,9 @@ func _draw() -> void:
 
 
 func _circle(at: Vector2, radius: float, on: bool) -> void:
-	draw_circle(at, radius, Color(0.45, 0.42, 0.6, 0.8) if on else Color(0.12, 0.13, 0.17, 0.6), true, -1.0, true)
-	draw_arc(at, radius, 0.0, TAU, 48, Color(1, 1, 1, 0.4), 1.6, true)
+	var edge := Color("46e6d1")
+	if on:
+		PowerUp.light(self, at, Vector2.ONE * radius * 1.7, Color(edge, 0.55))
+	draw_circle(at, radius, Color(0.1, 0.45, 0.45, 0.82) if on else Color(0.04, 0.06, 0.14, 0.55), true, -1.0, true)
+	draw_arc(at, radius, 0.0, TAU, 48, Color(edge, 1.0 if on else 0.55), 2.0, true)
+	draw_arc(at, radius - 4.0, -2.6, -0.9, 16, Color(1, 1, 1, 0.28), 1.6, true)
