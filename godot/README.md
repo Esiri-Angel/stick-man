@@ -137,7 +137,11 @@ The **Magic** button picks one of eight; the **MAGIC** button (I on a keyboard, 
   - toward + hold: **Air Drill**, which bores them into the wall;
   - down + hold: **Sky Geyser**, two blasts straight up;
   - away + hold: **Heaven's Twister**, which spins them off to the stars.
-- **Lightning Blast:** ten seconds charged; every punch and kick sends out a shock, and fire and wind carry it too.
+- **Lightning Blast:** tap to be charged for ten seconds; every punch and kick sends out a shock, and fire and wind carry it too. Hold for more, and keep holding past the flash for golden thunder, bigger and stronger:
+  - hold: **Storm Cloud**, stinging bolts and then one great one;
+  - toward + hold: **Flash Step**, he cuts through them as lightning and puts them in the wall;
+  - down + hold: **Thunder Cage**, which snaps shut and fires them up;
+  - away + hold: **Sky Spear**, a spear of lightning that carries them to the stars.
 
 Sai powers, the same way:
 

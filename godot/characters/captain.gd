@@ -37,6 +37,7 @@ const WAY_MEMORY := 0.22
 var HELD_MAGIC := {
 	&"magic_fire": {&"hold": &"magic_fire_great", &"front": &"magic_fire_eagle", &"down": &"magic_fire_erupt", &"back": &"magic_fire_sun", &"plain": FirePower.ORANGE, &"strong": FirePower.BLUE},
 	&"magic_wind": {&"hold": &"magic_wind_razor", &"front": &"magic_wind_drill", &"down": &"magic_wind_geyser", &"back": &"magic_wind_twister", &"plain": WindPower.BREEZE, &"strong": WindPower.TEMPEST},
+	&"magic_lightning": {&"hold": &"magic_lightning_storm", &"front": &"magic_lightning_flash", &"down": &"magic_lightning_cage", &"back": &"magic_lightning_spear", &"plain": BoltPower.SKY_BLUE, &"strong": BoltPower.GOLD},
 }
 const GOLD := Color("ffd76a")
 ## A teleport strike hides the Captain for this long.
