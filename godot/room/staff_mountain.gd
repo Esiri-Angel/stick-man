@@ -42,7 +42,7 @@ func run() -> void:
 				continue
 			_hit.append(foe)
 			captain.rope_hit(foe, data.damage, pillar.side * data.push, data.up, true)
-			foe.to_the_sky(pillar.side, data.cheer)
+			Effects.number(foe.global_position - Vector2(0, 100), data.cheer, shades[0])
 	# Anyone right beside him is caught by the slam itself.
 	if _age < EACH:
 		for foe: Node2D in captain.foes():
@@ -51,7 +51,7 @@ func run() -> void:
 			_hit.append(foe)
 			var away := signf(foe.global_position.x - captain.global_position.x)
 			captain.rope_hit(foe, data.damage, away * data.push, data.up, true)
-			foe.to_the_sky(away, data.cheer)
+			Effects.number(foe.global_position - Vector2(0, 100), data.cheer, shades[0])
 	if _age > latest + HOLD + 0.2:
 		queue_free()
 

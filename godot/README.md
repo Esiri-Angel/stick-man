@@ -90,10 +90,10 @@ The **magma maul** (Cinder Maul) stands its ground: slow, heavy blows that burst
 
 Wind staff powers:
 
-- **Echo Monks:** just hold Punch. Copies of him made of light leap in from every side, then three strike at once.
-- **Comet Vault:** toward + hold. He vaults high over the room and crashes down on the enemy like a burning comet.
-- **Mountain Rising:** down + hold. His slam sends stone pillars bursting out of the floor in both directions.
-- **Temple Bell:** away + hold. A great bell drops over the enemy, he rings it three times, and it bursts.
+- **Echo Monks:** just hold Punch. Copies of him made of light leap in from every side, then three strike at once and knock them up.
+- **Comet Vault:** toward + hold. He vaults high over the room and crashes down on the enemy like a burning comet. The only staff power that sends them to space.
+- **Mountain Rising:** down + hold. His slam sends stone pillars bursting out of the floor in both directions, throwing them high.
+- **Temple Bell:** away + hold. A great bell drops over the enemy, he rings it three times, and it bursts, blasting them into the wall.
 
 Each weapon moves its own way when you tap Punch: the katana stands tall like a samurai, the twin blades stay low like a wolf, the rope dart fights from one leg, the nunchucks are side-on and snappy, the sai box, and the axes swing from a wide berserker stance.
 

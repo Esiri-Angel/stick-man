@@ -40,7 +40,7 @@ func run() -> void:
 					continue
 				if final:
 					captain.rope_hit(foe, data.damage, way * data.push, data.up, true)
-					foe.to_the_sky(way, data.cheer)
+					Effects.number(foe.global_position - Vector2(0, 100), data.cheer, shades[0])
 				else:
 					# Each blow keeps them up for the next one.
 					captain.rope_hit(foe, data.small.damage, 0.0, 190.0, false)

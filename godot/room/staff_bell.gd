@@ -54,7 +54,8 @@ func run() -> void:
 		_burst = true
 		if is_instance_valid(_prey):
 			captain.rope_hit(_prey, data.damage, way * data.push, data.up, true)
-			_prey.to_the_sky(way, data.cheer)
+			_prey.into_the_wall(way, false)
+			Effects.number(_prey.global_position - Vector2(0, 100), data.cheer, shades[0])
 		for i in 16:
 			var out := Vector2.from_angle(randf() * TAU)
 			_shards.append({at = _floor - Vector2(0, 46) + out * 24.0, speed = out * randf_range(220, 460) - Vector2(0, 120), turn = randf() * TAU, size = randf_range(8, 17)})
