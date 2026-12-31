@@ -316,9 +316,9 @@ const MOVES: Dictionary[StringName, Dictionary] = {
 	&"mountain_rising": {name = "Mountain Rising", damage = 44, push = 90, reach = 330, step = 0, limb = &"blade_f", up = 760, high = 120, heavy = true, finisher = true, hits_down = true, special = &"mountain", leap = 330, cheer = "KING OF THE HILL!", charge = &"mountain_charge", small = {damage = 10}},
 	&"temple_bell": {name = "Temple Bell", damage = 36, push = 160, reach = 420, step = 0, limb = &"blade_f", up = 470, high = 130, heavy = true, finisher = true, hits_down = true, special = &"bell", cheer = "DING DONG!", charge = &"bell_charge", small = {damage = 9}},
 	# What holding Punch does with the rope dart.
-	&"star_orbit": {name = "Star Orbit", damage = 36, push = 260, reach = 175, step = 0, limb = &"blade_f", up = 380, high = 100, heavy = true, finisher = true, hits_down = true, special = &"orbit", cheer = "STARSTRUCK!", charge = &"orbit_charge", small = {damage = 4}},
+	&"star_orbit": {name = "Star Orbit", damage = 36, push = 260, reach = 175, step = 0, limb = &"blade_f", up = 640, high = 100, heavy = true, finisher = true, hits_down = true, special = &"orbit", cheer = "STARSTRUCK!", charge = &"orbit_charge", small = {damage = 4}},
 	&"dragon_tongue": {name = "Dragon's Tongue", damage = 40, push = 120, reach = 520, step = 0, limb = &"blade_f", up = 440, high = 100, heavy = true, finisher = true, hits_down = true, special = &"reel", cheer = "SPAT OUT!", charge = &"tongue_charge", small = {damage = 12}},
-	&"serpent_pit": {name = "Serpent Pit", damage = 34, push = 60, reach = 420, step = 0, limb = &"blade_f", up = 420, high = 130, heavy = true, finisher = true, hits_down = true, special = &"serpents", cheer = "SNAKE SNACK!", charge = &"pit_charge", small = {damage = 9}},
+	&"serpent_pit": {name = "Serpent Pit", damage = 34, push = 60, reach = 420, step = 0, limb = &"blade_f", up = 760, high = 130, heavy = true, finisher = true, hits_down = true, special = &"serpents", cheer = "SNAKE SNACK!", charge = &"pit_charge", small = {damage = 9}},
 	&"wrecking_ball": {name = "Wrecking Ball", damage = 30, push = 200, reach = 330, step = 0, limb = &"blade_f", up = 420, high = 100, heavy = true, finisher = true, hits_down = true, special = &"wreck", cheer = "BYE BYE!", charge = &"wreck_charge", small = {damage = 8}},
 	# What holding Punch does with the twin blades.
 	&"hundred_fangs": {

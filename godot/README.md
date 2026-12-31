@@ -159,15 +159,15 @@ Nunchuck powers, the same way:
 
 Rope dart powers, the same way:
 
-- **Star Orbit:** just hold Punch. The dart circles him faster and wider in a ring of comet light, then launches everyone inside.
-- **Dragon's Tongue:** toward + hold. The dart shoots across the room, ties the enemy and drags them back to be launched.
-- **Serpent Pit:** down + hold. He stabs the dart into the floor and three great serpents burst up under the enemy.
-- **Wrecking Ball:** away + hold. He ties the enemy, swings them over his head, smashes them down on both sides and lets go.
+- **Star Orbit:** just hold Punch. The dart circles him faster and wider in a ring of comet light, then launches everyone inside high into the air.
+- **Dragon's Tongue:** toward + hold. The dart shoots across the room, ties the enemy and drags them back and blasts them into the wall.
+- **Serpent Pit:** down + hold. He stabs the dart into the floor and three great serpents burst up under the enemy and throw them high.
+- **Wrecking Ball:** away + hold. He ties the enemy, swings them over his head, smashes them down on both sides and lets go, into the wall.
 
 Fan powers, the same way:
 
 - **Titan Fan:** just hold Punch. The fan grows gigantic and swats the enemy into the sky.
-- **Runaway Tornado:** toward the enemy. A tornado runs forward, carries them along and spits them into the sky.
+- **Runaway Tornado:** toward the enemy. A tornado runs forward, carries them along and blasts them into the wall.
 - **Tornado Dance:** Down. He rides a tornado up with the enemy inside, hitting them all the way, and slams them back down into the ground.
 - **Great Gale:** away from the enemy. One sweep of wind blows everyone across the room.
 

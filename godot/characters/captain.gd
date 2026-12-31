@@ -1531,7 +1531,8 @@ func twister_hit(foe: Node2D, data: Dictionary, way: float, last: bool) -> void:
 	var part: Dictionary = data if last else data.merged(data.small, true)
 	_strike(foe, roundi(part.damage), way * float(part.push), part.up, last, true, last, false, way)
 	if last:
-		foe.to_the_sky(way, data.cheer)
+		foe.into_the_wall(way, false)
+		Effects.number(foe.global_position - Vector2(0, 100), data.cheer, Color("b9ffe6"))
 
 
 ## The giant hand reached someone.

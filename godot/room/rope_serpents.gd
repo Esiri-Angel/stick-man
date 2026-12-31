@@ -31,7 +31,7 @@ func run() -> void:
 				continue
 			if big:
 				captain.rope_hit(foe, data.damage, way * 60.0, data.up, true)
-				foe.to_the_sky(way, data.cheer)
+				Effects.number(foe.global_position - Vector2(0, 100), data.cheer, shades[0])
 			else:
 				captain.rope_hit(foe, data.small.damage, 0.0, 330.0, false)
 		if big:

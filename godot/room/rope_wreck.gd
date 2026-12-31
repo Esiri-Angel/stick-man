@@ -58,7 +58,8 @@ func run() -> void:
 		_let_go = _age
 		if is_instance_valid(_prey):
 			captain.rope_hit(_prey, data.damage, -from * data.push, data.up, true)
-			_prey.to_the_sky(-from, data.cheer)
+			_prey.into_the_wall(-from, false)
+			Effects.number(_prey.global_position - Vector2(0, 100), data.cheer, shades[0])
 		Effects.shake = maxf(Effects.shake, 16.0)
 		Effects.sound(&"crack")
 		return
