@@ -29,6 +29,10 @@ const RIDE_HEIGHT := 125.0
 const LONG_HOLD := 0.36
 ## Holding the charge this long gives full power.
 const FULL_CHARGE := 0.9
+## Far enough to find an enemy anywhere in the room.
+const ANYWHERE := 900.0
+## How long a direction is remembered after the stick is let go while holding Magic.
+const WAY_MEMORY := 0.22
 ## The magics that can be held: what each way of the stick gives, and its two colours.
 var HELD_MAGIC := {
 	&"magic_fire": {&"hold": &"magic_fire_great", &"front": &"magic_fire_eagle", &"down": &"magic_fire_erupt", &"back": &"magic_fire_sun", &"plain": FirePower.ORANGE, &"strong": FirePower.BLUE},
@@ -82,6 +86,9 @@ var _held_for: Dictionary[StringName, float] = {&"punch": -1.0, &"kick": -1.0}
 ## Building up a charged punch: the strike it will become, and how long so far.
 var _charge_move: StringName = &""
 var _charge := 0.0
+var _hold_facing := 1.0
+var _way_kept: StringName = &"hold"
+var _way_left := 0.0
 ## Time in the powering-up animation, and how strongly the scene reacts to it.
 var _charge_pose := 0.0
 ## Size of the ball of light in his palm, 0 to 1.
@@ -529,9 +536,11 @@ func _held_special(button: StringName) -> StringName:
 
 
 func _held_way() -> StringName:
-	var foe := _nearest_foe(global_position.x, 420.0)
+	if _away_foe():
+		return &"back"
+	# With no enemy standing, away means behind him as he was when the charge began.
 	var stick := _direction()
-	if foe and absf(stick) > 0.3 and stick * (foe.global_position.x - global_position.x) < 0.0:
+	if _charge_move and absf(stick) > 0.3 and stick * _hold_facing < 0.0 and not _nearest_foe(global_position.x, ANYWHERE):
 		return &"back"
 	if _aim() == "_front":
 		return &"front"
@@ -549,6 +558,8 @@ func _start_charge(key: StringName) -> void:
 	_combo = &""
 	_charge = 0.0
 	_charge_move = key
+	_hold_facing = facing
+	_way_left = 0.0
 	_charge_pose = 0.0
 	_second = false
 	figure.play(Weapons.find(key).get("charge", key), 0.12, true)
@@ -692,12 +703,20 @@ func _tick_held_magic(delta: float) -> void:
 	_charge += delta
 	velocity.x *= pow(0.75, delta * 60.0)
 	var way := _held_way()
-	var foe := _nearest_foe(global_position.x, 420.0)
-	if way == &"back" and foe:
-		if absf(foe.global_position.x - global_position.x) > 3.0:
-			facing = signf(foe.global_position.x - global_position.x)
+	if way == &"back":
+		if _nearest_foe(global_position.x, ANYWHERE):
+			_face_foe()
+		else:
+			facing = _hold_facing
 	elif absf(_direction()) > 0.3:
 		facing = signf(_direction())
+	# Thumbs often leave the stick a moment before the button: the last way still counts.
+	_way_left -= delta
+	if way != &"hold":
+		_way_kept = way
+		_way_left = WAY_MEMORY
+	elif _way_left > 0.0:
+		way = _way_kept
 	if before < FULL_CHARGE and _charge >= FULL_CHARGE:
 		Effects.sound(&"spark")
 		Effects.power_burst(global_position, HELD_MAGIC[_charge_move].strong[1])
@@ -723,8 +742,9 @@ func _tick_charge(delta: float) -> void:
 	# The direction can come a little late: it still picks the move until the button is let go.
 	var button := _button_of(_charge_move)
 	var plain: StringName = &"golden_goal" if button == &"kick" else _plain_hold()
-	if _charge_move == plain and not _second and _held_special(button) != plain and not (armed() and button == &"kick"):
-		_charge_move = _held_special(button)
+	var wanted := _held_special(button)
+	if not _second and wanted != plain and wanted != _charge_move and not (armed() and button == &"kick"):
+		_charge_move = wanted
 		_charge_pose = 0.0
 		figure.play(Weapons.find(_charge_move).get("charge", _charge_move), 0.12, true)
 	if Weapons.find(_charge_move).has("eyes"):
@@ -733,6 +753,10 @@ func _tick_charge(delta: float) -> void:
 		var foe := _nearest_foe(global_position.x, 420.0)
 		if foe and absf(foe.global_position.x - global_position.x) > 3.0:
 			facing = signf(foe.global_position.x - global_position.x)
+	elif _away_foe():
+		_face_foe()
+	elif _held_way() == &"back":
+		facing = _hold_facing
 	elif absf(_direction()) > 0.3:
 		facing = signf(_direction())
 	var room: float = Weapons.find(_charge_move).get("room", 0.0)
@@ -786,7 +810,11 @@ func _release_charge() -> void:
 		extra.small = {damage = data.small.damage * (1.0 + 1.2 * power)}
 	if data.has("wind"):
 		extra.merge({reach = data.reach + 40.0 * power, rear = data.rear + 40.0 * power})
-	_start_move(key, false, data.has("eyes"), extra)
+	# Pushing away: he keeps facing them instead of turning round with the stick.
+	var away := _held_way() == &"back" or _away_foe() != null
+	if away:
+		_face_foe()
+	_start_move(key, false, away or data.has("eyes"), extra)
 	if not _second and Moves.SECOND.has(key):
 		_retap_until = _hit_times[0] - 0.035
 
@@ -883,13 +911,31 @@ func _airborne_foe(within := 150.0) -> Node2D:
 
 ## "_front" when the stick points at an enemy, "_back" when it points away from one.
 func _aim() -> String:
+	if absf(_direction()) <= 0.3:
+		return ""
+	return "_back" if _away_foe() else "_front"
+
+
+## The enemy the stick is pushing away from, at any distance, or null. Away from them is
+## always the back move: he used to turn round and attack the empty side instead.
+func _away_foe() -> Node2D:
 	var stick := _direction()
 	if absf(stick) <= 0.3:
-		return ""
-	var ahead := _nearest_foe(global_position.x + signf(stick) * 62.0, 60.0)
-	if ahead:
-		return "_front"
-	return "_back" if _nearest_foe(global_position.x, 95.0) else "_front"
+		return null
+	var foe := _nearest_foe(global_position.x, ANYWHERE)
+	if not foe:
+		return null
+	var gap := foe.global_position.x - global_position.x
+	# Right on top of each other, the way he faces decides.
+	var side := signf(gap) if absf(gap) > 24.0 else facing
+	return foe if stick * side < 0.0 else null
+
+
+## Turns him to the enemy, if there is one.
+func _face_foe() -> void:
+	var foe := _nearest_foe(global_position.x, ANYWHERE)
+	if foe and absf(foe.global_position.x - global_position.x) > 24.0:
+		facing = signf(foe.global_position.x - global_position.x)
 
 
 func _next_move(button: StringName, pause: float, from_dodge := false) -> void:
@@ -974,7 +1020,7 @@ func _start_move(next: StringName, from_dodge: bool, behind := false, extra := {
 	elif absf(stick) > 0.3 and not behind:
 		facing = signf(stick)
 	else:
-		var near := _nearest_foe(global_position.x, 145.0)
+		var near := _nearest_foe(global_position.x, ANYWHERE if behind else 145.0)
 		if near and near.global_position.x != global_position.x:
 			facing = signf(near.global_position.x - global_position.x)
 	_mark = _nearest_foe(global_position.x + facing * 50.0, maxf(72.0, _data.reach - 20.0))
