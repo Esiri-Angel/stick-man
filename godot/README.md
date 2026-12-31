@@ -106,10 +106,10 @@ Twin machete powers, the same way:
 
 Chain sickle powers, the same way:
 
-- **Rag Doll:** just hold Punch. He hooks the enemy and slams them down on one side, then the other, then tosses them up.
-- **Ice Curling:** toward + hold. He freezes them in a block, boots it across the floor and it smashes on the wall.
-- **Glacier Lift:** down + hold. A pillar of ice grows under the enemy, carries them high and shatters.
-- **Moonshot:** away + hold. A great moon rises, he swings them up into it, and they are gone.
+- **Rag Doll:** just hold Punch. He seals them in ice and slams them down on one side, then the other, leaving bigger ice crowns, until a flower of crystals throws them up.
+- **Ice Curling:** toward + hold. He freezes them in a block, boots it across the floor, a glacier rising behind it, and it bursts into a star of ice on the wall.
+- **Glacier Lift:** down + hold. A whole mountain of ice grows under the enemy, carries them high and bursts.
+- **Moonshot:** away + hold. Night falls, he flings them into a great moon, it breaks, and spears of ice rain down.
 
 Double axe powers, the same way:
 

@@ -1,12 +1,14 @@
 class_name SickleMoonshot
-extends WeaponPower
+extends SickleFrost
 ## Moonshot: a huge moon comes up behind them. He hooks them, swings them round once
-## and flings them straight into it.
+## and flings them straight into it, frozen like a comet. The moon breaks apart and
+## comes down in spears of ice.
 
 const HOOK := 0.34
 const SWUNG := 0.86
 const HIT := 1.24
 const END := 1.75
+const LINGER := 2.5
 
 var _prey: Node2D
 var _from := Vector2.ZERO
@@ -19,7 +21,7 @@ var _tail := PackedVector2Array()
 func start() -> void:
 	_prey = grab()
 	_from = _prey.global_position if _prey else captain.global_position + Vector2(way * 120.0, 0)
-	_moon = Vector2(clampf(_from.x + way * 40.0, captain.global_position.x - 180.0, captain.global_position.x + 180.0), Effects.ground_under(_from - Vector2(0, 10)).y - 165.0)
+	_moon = Vector2(clampf(_from.x + way * 40.0, captain.global_position.x - 180.0, captain.global_position.x + 180.0), Effects.ground_under(_from - Vector2(0, 10)).y - 138.0)
 	Effects.sound(&"spark")
 
 
@@ -38,7 +40,8 @@ func _spot() -> Vector2:
 
 
 func run() -> void:
-	captain.velocity = Vector2.ZERO
+	if _age < END:
+		captain.velocity = Vector2.ZERO
 	if _age >= HOOK and not _gone:
 		var at := _spot()
 		if is_instance_valid(_prey):
@@ -61,31 +64,59 @@ func run() -> void:
 		Effects.shake = maxf(Effects.shake, 22.0)
 		Effects.sound(&"finisher")
 		Effects.sound(&"crack")
-	if _age >= END:
+		Effects.quake(Effects.ground_under(Vector2(_moon.x, captain.global_position.y - 20.0)))
+	if _age >= LINGER:
 		queue_free()
 
 
 func paint() -> void:
 	var rise := 1.0 - pow(1.0 - clampf(_age / HOOK, 0.0, 1.0), 3.0)
-	var fade := 1.0 - clampf((_age - HIT - 0.2) / 0.3, 0.0, 1.0)
-	var alpha := rise * fade
-	var at := _moon + Vector2(0, 80.0 * (1.0 - rise))
-	var jolt := clampf(1.0 - (_age - HIT) / 0.25, 0.0, 1.0) if _gone else 0.0
-	PowerUp.light(self, at, Vector2.ONE * (130.0 + 60.0 * jolt), Color(shades[1], 0.55 * alpha))
-	draw_circle(at, 68.0 * (1.0 + 0.18 * jolt), Color(0.9, 0.97, 1.0, 0.92 * alpha), true, -1.0, true)
-	for crater: Array in [[Vector2(-24, -18), 14.0], [Vector2(20, 8), 19.0], [Vector2(-12, 30), 9.0], [Vector2(26, -32), 7.0]]:
-		draw_circle(at + (crater[0] as Vector2), float(crater[1]), Color(shades[1], 0.5 * alpha), true, -1.0, true)
-	draw_arc(at, 68.0, -0.6, 2.2, 36, Color(shades[2], 0.8 * alpha), 8.0, true)
+	var gone := 1.0 - clampf((_age - LINGER + 0.4) / 0.4, 0.0, 1.0)
+	var dark := 0.62 * rise * gone
+	night(dark)
+	aurora(_moon.y + 6.0, dark * 1.2)
+	for i in 46:
+		var star := _moon + Vector2(fposmod(i * 193.0, 720.0) - 360.0, fposmod(i * 89.0, 170.0) - 90.0)
+		Shine.sparkle(self, star, 2.5 + 3.5 * absf(sin(_age * 3.0 + i)), Color(1, 1, 1, dark * 1.4), 0.0)
+	flurry(dark * 1.3, 36)
+	var time := _age - HIT
+	var floor_y := Effects.ground_under(Vector2(_moon.x, captain.global_position.y - 20.0)).y
 	if not _gone:
+		var at := _moon + Vector2(0, 80.0 * (1.0 - rise))
+		PowerUp.light(self, at, Vector2.ONE * 170.0, Color(shades[1], 0.6 * rise))
+		draw_circle(at, 70.0, Color(0.9, 0.97, 1.0, 0.95 * rise), true, -1.0, true)
+		for crater: Array in [[Vector2(-24, -18), 15.0], [Vector2(20, 8), 20.0], [Vector2(-12, 30), 9.0], [Vector2(27, -32), 7.0]]:
+			draw_circle(at + (crater[0] as Vector2), float(crater[1]), Color(shades[1], 0.5 * rise), true, -1.0, true)
+		draw_arc(at, 64.0, -0.6, 2.2, 40, Color(shades[2], 0.8 * rise), 11.0, true)
 		if _age >= HOOK:
-			tail(_tail, 40.0)
+			tail(_tail, 66.0)
 		var end := _spot() if _age >= HOOK else hand().lerp(_from - Vector2(0, 36), _age / HOOK)
 		if _age < SWUNG:
 			cord(hand(), end, 0.0, 2.0)
-		draw_arc(end, 19.0, 0, TAU, 24, Color.WHITE, 4.0, true)
+		if _age >= HOOK:
+			shell(end, 38.0, _age * 11.0)
 		return
-	if jolt > 0.0:
-		for i in 10:
-			var out := Vector2.from_angle(i * TAU / 10.0)
-			draw_line(_moon + out * (80.0 + 50.0 * (1.0 - jolt)), _moon + out * (100.0 + 120.0 * (1.0 - jolt)), Color(1, 1, 1, jolt), 7.0 * jolt, true)
-		Shine.sparkle(self, _moon, 110.0 * jolt, Color(1, 1, 1, jolt), 0.2)
+	# The moon splits and its pieces fly apart.
+	var part := clampf(time / 0.55, 0.0, 1.0)
+	for i in 7:
+		var from := i * TAU / 7.0
+		var out := Vector2.from_angle(from + PI / 7.0)
+		var spot := _moon + out * 190.0 * time + Vector2(0, 340.0 * time * time)
+		var piece := PackedVector2Array([spot])
+		for k in 4:
+			piece.append(spot + Vector2.from_angle(from + k * TAU / 21.0 + time * 2.0) * 70.0 * (1.0 - part * 0.4))
+		draw_colored_polygon(piece, Color(0.9, 0.97, 1.0, (1.0 - part) * 0.95))
+		piece.append(spot)
+		draw_polyline(piece, Color(shades[1], 1.0 - part), 3.4, true)
+	burst(_moon, 150.0, 1.0 - pow(1.0 - clampf(time / 0.16, 0.0, 1.0), 3.0), gone * (1.0 - clampf((time - 0.3) / 0.35, 0.0, 1.0)))
+	# Spears of ice come down and stand in the floor.
+	for i in 9:
+		var wait := 0.14 + fposmod(i * 0.381, 1.0) * 0.35
+		var fall := clampf((time - wait) / 0.2, 0.0, 1.0)
+		if time < wait:
+			continue
+		var x := _moon.x + (i - 4) * 58.0
+		var tip := Vector2(x, lerpf(_moon.y - 40.0, floor_y + 6.0, fall * fall))
+		crystal(tip - Vector2(0, 84), PI / 2.0, 84.0, 13.0, gone)
+		if fall >= 1.0:
+			crown(Vector2(x, floor_y), 0.55, clampf((time - wait - 0.2) / 0.08, 0.0, 1.0), gone)

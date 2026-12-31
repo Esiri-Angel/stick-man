@@ -1,13 +1,16 @@
 class_name SickleRagdoll
-extends WeaponPower
+extends SickleFrost
 ## Rag Doll: the chain has them by the middle, and he throws them over his head from
-## one side of the floor to the other, and back, before letting go upwards.
+## one side of the floor to the other, and back, before letting go upwards. They are
+## sealed in ice as they go, every slam leaves a bigger crown of it, and a great
+## flower of crystals bursts up to throw them.
 
 const HOOK := 0.16
 const SWING := 0.3
 const SLAMS := 3
 const TOSS := 1.14
 const END := 1.45
+const LINGER := 2.15
 const FAR := 96.0
 
 var _prey: Node2D
@@ -36,7 +39,8 @@ func _landing(n: int) -> Vector2:
 
 
 func run() -> void:
-	captain.velocity = Vector2.ZERO
+	if _age < END:
+		captain.velocity = Vector2.ZERO
 	if not is_instance_valid(_prey):
 		if _age >= END:
 			queue_free()
@@ -65,6 +69,7 @@ func run() -> void:
 			captain.rope_hit(_prey, data.small.damage, 0.0, 0.0, false)
 			_marks.append({at = spot, born = _age})
 			Effects.slam(spot)
+			Effects.ring(spot - Vector2(0, 30), 60.0 + _hits * 30.0, 0.3, Color.WHITE)
 			Effects.ice_chips(spot - Vector2(0, 10), 1.0, 10)
 			Effects.ice_chips(spot - Vector2(0, 10), -1.0, 10)
 			Effects.number(spot - Vector2(0, 96), ["BAM!", "BOOM!", "CRUNCH!"][_hits - 1], shades[1])
@@ -75,28 +80,42 @@ func run() -> void:
 		captain.rope_hit(_prey, data.damage, way * data.push, data.up, true)
 		Effects.number(_prey.global_position - Vector2(0, 110), data.cheer, shades[1])
 		Effects.sound(&"finisher")
-	if _age >= END:
+		Effects.sound(&"crack")
+		Effects.ice_chips(_base - Vector2(0, 30), 1.0, 24)
+		Effects.ice_chips(_base - Vector2(0, 30), -1.0, 24)
+		Effects.shake = maxf(Effects.shake, 22.0)
+		Effects.quake(_base)
+	if _age >= LINGER:
 		queue_free()
 
 
 func paint() -> void:
-	for mark in _marks:
-		var time: float = _age - float(mark.born)
-		var k := clampf(1.0 - (time - 0.4) / 0.4, 0.0, 1.0)
-		var at: Vector2 = mark.at
-		var grow := clampf(time / 0.08, 0.0, 1.0)
-		for i in 7:
-			var x := (i - 3) * 15.0
-			var tall := (40.0 - absf(i - 3) * 8.0) * grow * k
-			if tall > 3.0:
-				draw_colored_polygon(PackedVector2Array([at + Vector2(x - 9, 0), at + Vector2(x * 1.35, -tall), at + Vector2(x + 9, 0)]), Color(shades[1], 0.9 * k))
-				draw_line(at + Vector2(x - 3, -2), at + Vector2(x * 1.3, -tall * 0.85), Color(1, 1, 1, k), 2.4, true)
-	if not _tossed and is_instance_valid(_prey):
+	var gone := 1.0 - clampf((_age - LINGER + 0.35) / 0.35, 0.0, 1.0)
+	var dark := 0.42 * clampf(_age / 0.25, 0.0, 1.0) * gone
+	night(dark)
+	aurora(_base.y - 190.0, dark * 1.6)
+	flurry(dark * 2.0)
+	for i in _marks.size():
+		var mark := _marks[i]
+		var grow := clampf((_age - float(mark.born)) / 0.09, 0.0, 1.0)
+		crown(mark.at, 0.85 + i * 0.3, grow, gone)
+	if _tossed:
+		# The flower that throws them.
+		var time := _age - TOSS
+		var foot := _landing(SLAMS - 1)
+		var grow := 1.0 - pow(1.0 - clampf(time / 0.16, 0.0, 1.0), 3.0)
+		for i: int in [0, 8, 1, 7, 2, 6, 3, 5, 4]:
+			var off := i - 4
+			crystal(foot + Vector2(off * 9.0, 4), -PI / 2.0 + off * 0.25, (200.0 - absf(off) * 30.0) * grow, 20.0 * grow, gone)
+		shards(foot - Vector2(0, 60), time, 14, 430.0, gone)
+		Shine.sparkle(self, foot - Vector2(0, 140), 90.0 * clampf(1.0 - time / 0.3, 0.0, 1.0), Color.WHITE, 0.3)
+		return
+	if is_instance_valid(_prey):
 		if _age >= HOOK:
-			tail(_tail, 34.0)
+			tail(_tail, 58.0)
 		var end := _prey.global_position - Vector2(0, 36)
 		if _age < HOOK:
 			end = hand().lerp(end, _age / HOOK)
 		cord(hand(), end, 0.0, 2.0)
-		draw_arc(end, 17.0, 0, TAU, 24, Color.WHITE, 4.0, true)
-		draw_arc(end, 22.0, _age * 9.0, _age * 9.0 + 3.0, 18, shades[1], 5.0, true)
+		if _age >= HOOK:
+			shell(end, 34.0 + _hits * 5.0, _age * 9.0)
